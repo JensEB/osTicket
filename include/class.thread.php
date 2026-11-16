@@ -1683,6 +1683,13 @@ implements TemplateVariable {
         if (!$vars['threadId'] || !$vars['type'])
             return false;
 
+// Anpassung Anfang: TimeRecordingPlugin - a plugin may reject an entry before it is saved (required processing time)
+        $reject = false;
+        Signal::send('threadentry.create.before', $vars, $reject);
+        if ($reject)
+            return false;
+// Anpassung Ende: TimeRecordingPlugin - a plugin may reject an entry before it is saved
+
         if (!$vars['body'] instanceof ThreadEntryBody) {
             if ($cfg->isRichTextEnabled())
                 $vars['body'] = new HtmlThreadEntryBody($vars['body']);
