@@ -915,13 +915,13 @@ class Plugin extends VerySimpleModel {
     }
 */
     function disable() {
-        $errors = [];
-        $this->update(['isactive' => 0], $errors);
+        $this->isactive = 0;
+        return $this->save(true);
     }
 
     function enable() {
-        $errors = [];
-        $this->update(['isactive' => 1], $errors);
+        $this->isactive = 1;
+        return $this->save(true);
     }
 // Anpassung Ende: call update/uninstall functions from Plugin itself
 
