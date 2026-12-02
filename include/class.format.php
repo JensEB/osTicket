@@ -228,7 +228,7 @@ class Format {
         if ($current !== false && $current !== null)
             @setlocale(LC_CTYPE, $current);
     }
-// Anpassung Anfang: fix empty mail bodies from htmLawed
+// Anpassung Ende: fix empty mail bodies from htmLawed
     }
 
     static function html2text($html, $width=74, $tidy=true) {
