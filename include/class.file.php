@@ -424,7 +424,9 @@ class AttachmentFile extends VerySimpleModel
 /* Anpassung Anfang: inline Attachments auch für PDFs
               && $this->isInlineSafeImage())
 */
-              && ($this->isInlineSafeImage() || strpos($this->getType(), 'pdf') !== false))
+              // 1.18.5-Review: nur exakt application/pdf (Typ kommt vom Uploader;
+              // strpos() hätte z. B. "text/html; x=pdf" inline ausgeliefert -> XSS)
+              && ($this->isInlineSafeImage() || !strcasecmp(trim((string) $this->getType()), 'application/pdf')))
 // Anpassung Ende: inline Attachments auch für PDFs
             ? 'inline' : 'attachment';
         $ttl = ($expires) ? max(0, $expires - Misc::gmtime()) : false;
