@@ -1921,7 +1921,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $this->isanswered = 0;
         $this->lastupdate = SqlFunction::NOW();
 // Anpassung Anfang: sla_from_last_message
-        if($cfg->get('sla_from_last_message')) { 
+        if($cfg->get('sla_from_last_message')) {
             $this->clearOverdue();
             $this->updateEstDueDate();
         }
