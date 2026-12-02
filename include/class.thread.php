@@ -536,7 +536,15 @@ implements Searchable {
               $mailinfo['userId'] = $object->getUserId();
           }
           // responding agent?
-          elseif($staffSenderId) {
+          // 1.18.5: nur hochstufen, wenn der Agent aktiv ist und Zugriff auf das
+          // Ticket/den Task hat (wie Thread::getEmailSender()). Sonst bleibt die
+          // upstream-Zuordnung bestehen (z. B. Collaborator).
+          elseif($staffSenderId
+                 && ($senderStaff = Staff::lookup($staffSenderId))
+                 && $senderStaff->isActive()
+                 && ($object instanceof Ticket || $object instanceof Task)
+                 && $object->checkStaffPerm($senderStaff)
+          ) {
               $mailinfo['staffId'] = $staffSenderId;
               $mailinfo['userClass'] = 'S';
           }
