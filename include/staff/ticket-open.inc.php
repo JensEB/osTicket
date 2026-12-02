@@ -536,16 +536,18 @@ $(function() {
     if($_GET['tel']) {
         //$searchValue = 'Anrufer-Tel.: '.rawurldecode($_GET['tel']);
         #$searchValue = rawurldecode($_GET['search']);
-        $searchValue = rawurldecode($_GET['tel']);
-        $callerDivValue = '<strong>Eingehender Anfruf!</strong> Tel: '.rawurldecode($_GET['tel']);
+        // 1.18.5-Review: GET-Parameter escapen (reflektiertes XSS)
+        $searchValue = rawurldecode((string) $_GET['tel']);
+        $callerDivValue = '<strong>Eingehender Anfruf!</strong> Tel: '.Format::htmlchars($searchValue);
         if($_GET['name']) {
             //$searchValue .= ' - Anrufer-Name: '.rawurldecode($_GET['name']);
-            $callerDivValue .= ' '.preg_replace("/[ ]/", "&nbsp;", '(Name: '.rawurldecode($_GET['name']).')');
+            $callerDivValue .= ' '.preg_replace("/[ ]/", "&nbsp;", '(Name: '.Format::htmlchars(rawurldecode((string) $_GET['name'])).')');
         }
+        $jsFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
         ?>
         setTimeout(function() {
-            $("#user-search").val('<?php echo $searchValue; ?>');
-            $('<div id="msg_notice"><?php echo $callerDivValue; ?></div>').insertBefore("#user-search"); 
+            $("#user-search").val(<?php echo json_encode($searchValue, $jsFlags); ?>);
+            $('<div id="msg_notice"></div>').html(<?php echo json_encode($callerDivValue, $jsFlags); ?>).insertBefore("#user-search");
         }, 1000);
     <?php } ?>
 // Anpassung Ende: TAPI-Funktion
