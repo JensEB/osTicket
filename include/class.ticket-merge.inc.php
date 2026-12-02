@@ -27,6 +27,9 @@ class ticket_merge_quick {
                    );
         }
         $mVars = [
+            // osTicket 1.18.5: Ticket::prepareMergeTickets() verlangt 'title'
+            // und prüft dann für alle Tickets checkStaffPerm() (inkl. PERM_DELETE bei delete-child)
+            'title'         => 'merge',
             'tids'          => [
                 $parentTicket->getNumber(),
                 $ticket->getNumber()
