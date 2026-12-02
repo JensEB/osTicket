@@ -88,7 +88,7 @@ class OverviewReport {
     function getPlotData() {
         list($start, $stop) = $this->getDateRange();
         $states = array("created", "closed", "reopened", "assigned", "overdue", "transferred");
-        $event_ids = Event::getIds();
+        $event_ids = ThreadEventType::getIds();
 
         # Fetch all types of events over the timeframe
         $res = db_query('SELECT DISTINCT(E.name) FROM '.THREAD_EVENT_TABLE
@@ -152,7 +152,7 @@ class OverviewReport {
     function getTabularData($group='dept') {
         global $thisstaff;
 
-        $event_ids = Event::getIds();
+        $event_ids = ThreadEventType::getIds();
         $event = function ($name) use ($event_ids) {
             return $event_ids[$name];
         };
@@ -160,6 +160,7 @@ class OverviewReport {
                               __('Deleted'),__('Service Time'),__('Response Time'));
 
         list($start, $stop) = $this->getDateRange();
+        $sqlDateRange = array(new SqlCode($start), new SqlCode($stop));
         $times = ThreadEvent::objects()
             ->constrain(array(
                 'thread__entries' => array(
@@ -174,7 +175,7 @@ class OverviewReport {
                     ),
                 ))
             ->filter(array(
-                    'timestamp__range' => array($start, $stop, true),
+                    'timestamp__range' => $sqlDateRange,
                ))
             ->aggregate(array(
                 'ServiceTime' => SqlAggregate::AVG(SqlFunction::timestampdiff(
@@ -188,7 +189,7 @@ class OverviewReport {
             $stats = ThreadEvent::objects()
                 ->filter(array(
                         'annulled' => 0,
-                        'timestamp__range' => array($start, $stop, true),
+                        'timestamp__range' => $sqlDateRange,
                         'thread_type' => 'T',
                    ))
                 ->aggregate(array(

@@ -193,6 +193,7 @@ if($_POST && !$errors):
                 $errors['err'] = __('Action denied. Contact admin for access');
             } else {
                 $vars = $_POST;
+                unset($vars['attachments'], $vars['files']);
                 $vars['files'] = $response_form->getField('attachments')->getFiles();
                 $vars['response'] = ThreadEntryBody::clean($vars['response']);
                 if(!$vars['response'])
@@ -278,6 +279,7 @@ if($_POST && !$errors):
             break;
         case 'postnote': /* Post Internal Note */
             $vars = $_POST;
+            unset($vars['attachments'], $vars['files']);
             $vars['files'] = $note_form->getField('attachments')->getFiles();
             $vars['note'] = ThreadEntryBody::clean($vars['note']);
 
@@ -387,7 +389,7 @@ if($_POST && !$errors):
                     } elseif(BanList::includes($ticket->getEmail())) {
                         $errors['err']=__('Email already in banlist');
                     } elseif(Banlist::add($ticket->getEmail(),$thisstaff->getName())) {
-                        $msg=sprintf(__('Email %s added to banlist'),$ticket->getEmail());
+                        $msg=sprintf(__('Email %s added to banlist'),Format::htmlchars($ticket->getEmail()));
                     } else {
                         $errors['err']=__('Unable to add the email to banlist');
                     }
@@ -450,6 +452,7 @@ if($_POST && !$errors):
                              __('Contact admin for such access'));
                 } else {
                     $vars = $_POST;
+                    unset($vars['attachments'], $vars['files']);
 
                     if ($vars['uid'] && !($user=User::lookup($vars['uid'])))
                         $vars['uid'] = 0;
