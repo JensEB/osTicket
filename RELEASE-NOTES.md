@@ -30,7 +30,8 @@ Die Patch-Nummer beginnt mit dieser upstream-Version wieder bei 0.
 
 Zusätzlich in der deutschen Version korrigiert:
 
-- Cross-Site-Scripting im Tab „Dateianhänge“, in der Anrufanzeige (TAPI) und im Rücklink der Task-Ansicht.
+- Cross-Site-Scripting im Tab „Dateianhänge“, in der Anrufanzeige (TAPI), im Rücklink der Task-Ansicht und in den
+  hervorgehobenen Wissensdatenbank-Artikeln auf der Startseite des Kundenportals.
 - Inline-Anzeige von PDF-Anhängen nur noch für echte PDFs (`application/pdf`).
 - Antworten von Agenten per E-Mail werden nur noch als Agentenbeitrag gebucht, wenn der Agent aktiv ist und
   Zugriff auf das Ticket hat.
