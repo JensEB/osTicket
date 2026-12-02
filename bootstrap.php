@@ -368,7 +368,7 @@ define('CLI_DIR', INCLUDE_DIR.'cli/');
 #Current version && schema signature (Changes from version to version)
 define('GIT_VERSION', '8d38b06'); // Set by installer
 define('MAJOR_VERSION', '1.18');
-define('THIS_VERSION', 'v1.18.4'); // Set by installer
+define('THIS_VERSION', 'v1.18.5'); // Set by installer
 // Anpassung Anfang: set de-Version
 define('DE_VERSION', '0');
 // set type
