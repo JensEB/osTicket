@@ -37,6 +37,9 @@ Zusätzlich in der deutschen Version korrigiert:
   Zugriff auf das Ticket hat.
 - Der Update-Check prüft das Zertifikat des Update-Servers.
 - Die Ticket-Schnellzusammenführung funktioniert mit den neuen Prüfungen von osTicket 1.18.5.
+- Ticket-Zugangslinks führten in eine Endlosschleife, wenn für das Kundenkonto eine Passwortänderung ausstand
+  (z. B. nach einem nicht abgeschlossenen Passwort-Reset). Die Passwortänderung wird jetzt erst bei der Anmeldung
+  mit dem Konto verlangt.
 - E-Mail-Versand: Anhänge, die Plugins als Datenstring übergeben, können jetzt auch als Inline-Bild eingebettet werden.
 
 ### Was sich für Nutzer ändert
