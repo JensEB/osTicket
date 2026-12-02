@@ -77,6 +77,11 @@ Zusätzlich in der deutschen Version korrigiert:
    ```
    Der Proxy muss einen vom Browser mitgeschickten `X-Forwarded-Proto`-Header überschreiben.
 
+   **Kein `*` verwenden:** Für HTTPS wird `*` ignoriert, für die Client-IP aber weiterhin als „jedem vertrauen“
+   ausgewertet. Dann kann jeder Besucher über einen `X-Forwarded-For`-Header eine beliebige IP-Adresse vortäuschen
+   (falsche IPs in Protokollen und Tickets, Umgehung der IP-bezogenen Login-Sperre). Bitte immer die konkreten
+   Adressen oder Netze des Proxys eintragen. Ohne Proxy bleibt `TRUSTED_PROXIES` leer.
+
    **Symptome ohne diesen Eintrag:**
    - Ist „HTTPS erzwingen“ aktiv: Die Seite lädt nicht („zu viele Weiterleitungen“), und Anmeldung bzw.
      Formulare enden mit „400 HTTPS Protocol Required“.
@@ -104,8 +109,15 @@ Zusätzlich in der deutschen Version korrigiert:
 6. **E-Mail-Absender:** osTicket erkennt Agenten bei E-Mail-Antworten an der Absenderadresse. Am Mailserver
    sollten E-Mails mit gefälschtem Absender der eigenen Domain abgewiesen werden (SPF/DMARC).
 
-7. **Update-Check:** Der Server benötigt ein aktuelles CA-Zertifikatsbündel für PHP/curl. Ist keines
+7. **E-Mail-Abruf per Pipe (`api/pipe.php`):** Antworten von Absendern auf der Sperrliste werden jetzt ebenfalls
+   abgewiesen (bisher nur neue Tickets). Bei Pipe-Zustellung meldet osTicket eine abgewiesene Mail – wie schon
+   bisher bei gesperrten neuen Tickets oder nicht lesbaren Mails – mit einem Exit-Code ungleich 0 und einem Eintrag
+   wie `PHP Fatal error: Uncaught TicketDenied: Email from banned address denied` im PHP-Fehlerlog. Diese Einträge
+   sind erwartet und kein Fehler des Updates. Der Mailserver weist die Mail dann ab bzw. sendet sie zurück.
+   Der Abruf per IMAP/POP3 (Cron) ist davon nicht betroffen.
+
+8. **Update-Check:** Der Server benötigt ein aktuelles CA-Zertifikatsbündel für PHP/curl. Ist keines
    eingerichtet (z. B. ältere Windows/XAMPP-Installationen ohne `curl.cainfo`), meldet der Update-Check
    „Up to date“, ohne den Update-Server zu erreichen.
 
-8. **Plugins** sind in diesem Release unverändert. Aktualisierte Plugins folgen bei Bedarf mit Patch 1.
+9. **Plugins** sind in diesem Release unverändert. Aktualisierte Plugins folgen bei Bedarf mit Patch 1.
