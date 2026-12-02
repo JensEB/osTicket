@@ -64,13 +64,25 @@ Zusätzlich in der deutschen Version korrigiert:
 2. **Browser-Cache:** Die Dateiversion für CSS und JavaScript wurde erhöht. Falls der Editor (Inline-Bilder)
    trotzdem Fehler zeigt: Browser-Cache leeren.
 
-3. **Reverse-Proxy / Load-Balancer:** HTTPS wird hinter einem Proxy nur noch erkannt, wenn dessen IP-Adresse
-   in `include/ost-config.php` unter `TRUSTED_PROXIES` **ausdrücklich** eingetragen ist. Der Platzhalter `*` reicht
-   dafür nicht mehr. Ohne Eintrag kann „HTTPS erzwingen“ zu einer Weiterleitungsschleife führen.
+3. **Reverse-Proxy / Load-Balancer (vor dem Update prüfen!):** Betrifft nur Installationen, bei denen ein
+   vorgeschalteter Proxy oder Load-Balancer die HTTPS-Verbindung annimmt und intern per HTTP an den Webserver
+   weitergibt. Läuft das Zertifikat direkt auf dem Webserver, ist nichts zu tun.
+
+   HTTPS wird hinter einem Proxy nur noch erkannt, wenn dessen IP-Adresse in `include/ost-config.php` unter
+   `TRUSTED_PROXIES` **ausdrücklich** eingetragen ist. Der Platzhalter `*` reicht dafür nicht mehr.
    ```php
    define('TRUSTED_PROXIES', '10.0.0.5,10.0.1.0/24');   // Beispiel: IPs/Netze des Proxys, durch Komma getrennt
    ```
    Der Proxy muss einen vom Browser mitgeschickten `X-Forwarded-Proto`-Header überschreiben.
+
+   **Symptome ohne diesen Eintrag:**
+   - Ist „HTTPS erzwingen“ aktiv: Die Seite lädt nicht („zu viele Weiterleitungen“), und Anmeldung bzw.
+     Formulare enden mit „400 HTTPS Protocol Required“.
+   - Ist „HTTPS erzwingen“ nicht aktiv: osTicket läuft, setzt das Sitzungs-Cookie aber ohne `Secure`-Kennzeichen.
+     Außerdem wird die echte Client-IP nicht erkannt (Protokolle, Login-Sperre).
+
+   Alternativ kann der Webserver selbst `HTTPS=on` setzen, wenn er ausschließlich über den Proxy erreichbar ist
+   (z. B. nginx/PHP-FPM: `fastcgi_param HTTPS on;`).
 
 4. **Helpdesk-URL prüfen:** Unter *Admin-Panel → Einstellungen → System → Helpdesk-URL* muss die richtige
    Adresse stehen. Passwort-Reset- und Ticket-Links werden daraus gebaut.
