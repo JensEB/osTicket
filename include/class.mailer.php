@@ -158,7 +158,7 @@ class Mailer {
                 $F = $F->getFile();
 // Anpassung Anfang: support adding files from String
             if(is_array($F) ) {
-                if(strcasecmp($file['id'], $key) === 0)
+                if(strcasecmp($F['id'], $key) === 0)
                     return $F;
                 else
                     continue;
@@ -187,7 +187,13 @@ class Mailer {
 
             try {
                 $message->addInlineImage($cid.$domain, $file);
+// Anpassung Anfang: support adding files from String
+/*
                 unset($this->attachments[$file->getUId()]);
+*/
+                // do not attach inline images twice
+                unset($this->attachments[is_array($file) ? $file['id'] : $file->getUId()]);
+// Anpassung Ende: support adding files from String
                 return $processed[$key] = 'src="cid:'.$cid.$domain.'"';
             } catch (\Exception $ex) {
                 $this->logWarning(sprintf("%1\$s:%2\$s\n\n%3\$s\n",
@@ -431,9 +437,9 @@ class Mailer {
         $messageId = $this->getMessageId($recipients, $options);
         $subject = preg_replace("/(\r\n|\r|\n)/s",'', trim($subject));
 // Anpassung Anfang: encode header values for address header and subject, if nessesary
-        // encode subject, if nessesary (only free version)
-        if(defined('DE_VERSION_TYPE') && strcasecmp(DE_VERSION_TYPE, 'plus')!=0 )
-            self::encode_header_value_simple($subject, true); // allow folding
+        // Subject is NOT pre-encoded here: Laminas\Mail\Header\Subject encodes non-ASCII
+        // subjects itself (RFC 2047, folded). A pre-encoded and folded value would be
+        // encoded a second time (Message encoding is ASCII, see below).
 // Anpassung Ende: encode header values for address header and subject, if nessesary
         $from = $this->getFromAddress($options);
 
@@ -663,10 +669,7 @@ class Mailer {
                     $file = $file->getFile();
 // Anpassung Anfang: support adding files from String
                 } elseif(is_array($file)) {
-                    // do not attach inline images twice
-                    if(in_array($file['id'], $inlineImageList??[]) ) {
-                        continue;
-                    }
+                    // inline images were already removed from the list in embedInlineImages()
                     $filename = $file['name'];
 // Anpassung Ende: support adding files from String
                 } else {
