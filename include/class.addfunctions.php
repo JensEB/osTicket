@@ -50,14 +50,21 @@ class addFunc {
         curl_setopt($ch, CURLOPT_NOSIGNAL, 1);             // timeouts < 1s also for DNS resolving
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, TRUE);
         curl_setopt($ch, CURLOPT_MAXREDIRS, 2);
-        //return the transfer as a string 
+        // 1.18.5-Review: nur HTTPS, auch bei Weiterleitungen
+        curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
+        curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTPS);
+        //return the transfer as a string
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, FALSE);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, FALSE);
+        // 1.18.5-Review: Zertifikat prüfen (vorher deaktiviert -> MITM konnte die
+        // Antwort fälschen, die ungefiltert im Admin-Bereich angezeigt wird)
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, TRUE);
         $chreturn = curl_exec($ch);
         $chcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
-        if ($chcode == 200) { // 200 = OK, 201 = Created
+        // 1.18.5-Review: nur eine Antwort im Format "1.18.5p0" akzeptieren
+        if ($chcode == 200 && is_string($chreturn)
+                && self::isValidVersionString($chreturn = trim($chreturn))) { // 200 = OK
             $lv = explode("p", $chreturn);
             $cv = array(substr(THIS_VERSION,1), DE_VERSION);
             if(version_compare($cv[0],$lv[0]) < 0) return array('nv',$cv,$lv); // note a new version
@@ -66,6 +73,12 @@ class addFunc {
         } else {
             return false;
         }
+    }
+
+    // Antwort des Update-Servers: Version und Patch, z. B. "1.18.5p0"
+    static function isValidVersionString($value) {
+        return is_string($value)
+            && preg_match('/\A\d{1,3}(\.\d{1,3}){1,3}p\d{1,3}\z/', $value);
     }
 
     static function getCachedUpdateCheck($force = false) {
@@ -98,6 +111,12 @@ class addFunc {
 
     static function getUpdateData() {
         if(!($lv = self::getCachedUpdateCheck()))
+            return false;
+
+        // 1.18.5-Review: auch gecachte Werte prüfen, bevor sie ins HTML gelangen
+        if (!is_array($lv) || !isset($lv[0], $lv[2]) || !is_array($lv[2])
+                || count($lv[2]) != 2
+                || !self::isValidVersionString(implode('p', $lv[2])))
             return false;
 
         $updateLink = (defined('DE_VERSION_TYPE') && DE_VERSION_TYPE=='PLUS')
