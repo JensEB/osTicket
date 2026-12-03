@@ -878,8 +878,16 @@ abstract class UserAuthenticationBackend  extends AuthenticationBackend {
 
         // Tag the user and associated ticket in the SESSION
         $this->setAuthKey($user, $bk, $authkey);
+// Anpassung Anfang: renew the client idle token on sign-in (analog upstream PR #7037 for agents)
+// Nach einem Idle-Timeout blieb der abgelaufene Token in der Session erhalten; der erneute
+// Kunden-Login im selben Browser führte zurück zur Anmeldeseite.
+/*
         // Set Session Token
         $user->setSessionToken();
+*/
+        // Start a fresh idle window even if the previous login timed out.
+        $user->setSessionToken($user->getSessionToken());
+// Anpassung Ende: renew the client idle token on sign-in (analog upstream PR #7037 for agents)
         //The backend used decides the format of the auth key.
         // XXX: encrypt to hide the bk??
         $user->setAuthKey($authkey);
