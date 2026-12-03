@@ -61,7 +61,10 @@ elseif ($_GET['token']) {
     $inc = 'pwreset.login.php';
     $_config = new Config('pwreset');
     if (!($ts = $_config->lastModified($_GET['token']))
-            || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+// Anpassung Anfang: token expiry in GMT (Misc::db2gmtime) - links expired immediately on DB servers west of UTC (osTicket 1.18.5)
+// || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+            || ($ost->getConfig()->getPwResetWindow() < (time() - Misc::db2gmtime($ts))))
+// Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
         Http::redirect('index.php');
     if (($id = $_config->get($_GET['token']))
             && ($acct = ClientAccount::lookup(array('user_id'=>substr($id,1))))) {

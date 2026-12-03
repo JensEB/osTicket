@@ -1312,7 +1312,10 @@ class PasswordResetTokenBackend extends StaffAuthenticationBackend {
                 || $id != $staff->getId())
             $errors['msg'] = __('Invalid reset token');
         elseif (!($ts = $_config->lastModified($_POST['token']))
-                || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+// Anpassung Anfang: token expiry in GMT (Misc::db2gmtime) - links expired immediately on DB servers west of UTC (osTicket 1.18.5)
+// || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+                || ($ost->getConfig()->getPwResetWindow() < (time() - Misc::db2gmtime($ts))))
+// Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
             $errors['msg'] = __('Invalid reset token');
         elseif (!$staff->forcePasswdRest())
             $errors['msg'] = __('Unable to reset password');
@@ -1528,7 +1531,10 @@ class ClientPasswordResetTokenBackend extends UserAuthenticationBackend {
                 || $id != 'c'.$client->getId())
             $errors['msg'] = __('Invalid reset token');
         elseif (!($ts = $_config->lastModified($_POST['token']))
-                || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+// Anpassung Anfang: token expiry in GMT (Misc::db2gmtime) - links expired immediately on DB servers west of UTC (osTicket 1.18.5)
+// || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+                || ($ost->getConfig()->getPwResetWindow() < (time() - Misc::db2gmtime($ts))))
+// Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
             $errors['msg'] = __('Invalid reset token');
         elseif (!$acct->forcePasswdReset())
             $errors['msg'] = __('Unable to reset password');
@@ -1561,7 +1567,10 @@ class ClientAcctConfirmationTokenBackend extends UserAuthenticationBackend {
         elseif (!($id = $_config->get($_GET['token'])))
             return false;
         elseif (!($ts = $_config->lastModified($_GET['token']))
-                || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+// Anpassung Anfang: token expiry in GMT (Misc::db2gmtime) - links expired immediately on DB servers west of UTC (osTicket 1.18.5)
+// || ($ost->getConfig()->getPwResetWindow() < (time() - strtotime($ts))))
+                || ($ost->getConfig()->getPwResetWindow() < (time() - Misc::db2gmtime($ts))))
+// Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
             return false;
         elseif (!($acct = ClientAccount::lookup(array('user_id'=>substr($id,1))))
                 || !$acct->getId()

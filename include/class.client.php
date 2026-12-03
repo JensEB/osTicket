@@ -466,7 +466,10 @@ class ClientAccount extends UserAccount {
 				$errors['err'] =
 					__('Invalid reset token. Logout and try again');
 			elseif (!($ts = $_config->lastModified($rtoken))
-					|| ($cfg->getPwResetWindow() < (time() - strtotime($ts))))
+// Anpassung Anfang: token expiry in GMT (Misc::db2gmtime) - links expired immediately on DB servers west of UTC (osTicket 1.18.5)
+// || ($cfg->getPwResetWindow() < (time() - strtotime($ts))))
+					|| ($cfg->getPwResetWindow() < (time() - Misc::db2gmtime($ts))))
+// Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
 				$errors['err'] =
 					__('Invalid reset token. Logout and try again');
 			if ($errors['err'])

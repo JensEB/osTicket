@@ -43,6 +43,10 @@ Zusätzlich in der deutschen Version korrigiert:
 - Agenten und Kunden konnten sich nach einer automatischen Abmeldung wegen Inaktivität im selben Browser nicht
   wieder anmelden (zurück zur Anmeldeseite). Für Agenten übernommen aus osTicket (Pull Request #7037), für Kunden
   entsprechend ergänzt.
+- Links zur Registrierungsbestätigung und zum Zurücksetzen des Passworts liefen je nach Zeitzone des
+  Datenbankservers falsch ab: westlich von UTC sofort, in Deutschland erst 1 bis 2 Stunden nach der eingestellten
+  Gültigkeit. Die Gültigkeit wird jetzt unabhängig von der Zeitzone korrekt geprüft (Korrektur eines Fehlers aus
+  osTicket, bis er dort behoben ist).
 - Schnellsuche der Agenten: Suchbegriffe mit Leerzeichen und Zahlen (z. B. Adressen mit Postleitzahl) lösen keine
   zusätzliche, bei großen Datenbanken sehr aufwendige Ticketnummernsuche mehr aus. Übernommen aus osTicket (Pull
   Request #7029).
