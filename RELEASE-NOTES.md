@@ -53,6 +53,8 @@ Zusätzlich in der deutschen Version korrigiert:
   zusätzliche, bei großen Datenbanken sehr aufwendige Ticketnummernsuche mehr aus. Übernommen aus osTicket (Pull
   Request #7029).
 - E-Mail-Versand: Anhänge, die Plugins als Datenstring übergeben, können jetzt auch als Inline-Bild eingebettet werden.
+- Cross-Site-Scripting: Namen von Organisationen, Formular- und Aufgabentitel im PDF sowie Kategorien, Themen und
+  Fragen der Wissensdatenbank im Kundenportal werden escaped.
 
 ### Was sich für Nutzer ändert
 
