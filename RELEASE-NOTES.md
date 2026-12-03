@@ -55,6 +55,8 @@ Zusätzlich in der deutschen Version korrigiert:
 - E-Mail-Versand: Anhänge, die Plugins als Datenstring übergeben, können jetzt auch als Inline-Bild eingebettet werden.
 - Cross-Site-Scripting: Namen von Organisationen, Formular- und Aufgabentitel im PDF sowie Kategorien, Themen und
   Fragen der Wissensdatenbank im Kundenportal werden escaped.
+- Datumsfelder: Ein nicht lesbares Datum (z. B. Formular ohne JavaScript abgeschickt) führt zu einer Fehlermeldung
+  statt zu einem Abbruch der Seite.
 
 ### Was sich für Nutzer ändert
 
