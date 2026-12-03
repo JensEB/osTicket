@@ -42,6 +42,9 @@ Zusätzlich in der deutschen Version korrigiert:
   mit dem Konto verlangt.
 - Agenten konnten sich nach einer automatischen Abmeldung wegen Inaktivität im selben Browser nicht wieder
   anmelden (zurück zur Anmeldeseite). Übernommen aus osTicket (Pull Request #7037).
+- Schnellsuche der Agenten: Suchbegriffe mit Leerzeichen und Zahlen (z. B. Adressen mit Postleitzahl) lösen keine
+  zusätzliche, bei großen Datenbanken sehr aufwendige Ticketnummernsuche mehr aus. Übernommen aus osTicket (Pull
+  Request #7029).
 - E-Mail-Versand: Anhänge, die Plugins als Datenstring übergeben, können jetzt auch als Inline-Bild eingebettet werden.
 
 ### Was sich für Nutzer ändert
