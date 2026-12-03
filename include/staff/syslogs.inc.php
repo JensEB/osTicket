@@ -30,8 +30,40 @@ if($type)
     $qwhere.=' AND log_type='.db_input($type);
 
 //dates
+/* Anpassung Anfang: syslog date filter - end date inclusive, German date format
 $startTime  =($_REQUEST['startDate'] && (strlen($_REQUEST['startDate'])>=8))?strtotime($_REQUEST['startDate']):0;
 $endTime    =($_REQUEST['endDate'] && (strlen($_REQUEST['endDate'])>=8))?strtotime($_REQUEST['endDate']):0;
+*/
+// Der Datumswähler sendet die lokale Mitternacht des Browsers als ISO-Zeitstempel (scp.js,
+// fixupDatePickers). Ohne JavaScript kommt das eingegebene Datum (z. B. 03.12.26) an; das
+// liest strtotime() als Uhrzeit (03:12:26). Das Enddatum zählt bis zum Ende des Tages.
+$syslogDate = function($value, $endOfDay=false) use ($cfg, $thisstaff) {
+    $value = trim((string) $value);
+    if (strlen($value) < 8)
+        return 0;
+    if (preg_match('/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/', $value, $m)) {
+        // Datum ohne Uhrzeit in der Zeitzone des Agenten
+        $year = strlen($m[3]) == 2 ? 2000 + (int) $m[3] : (int) $m[3];
+        if (!checkdate((int) $m[2], (int) $m[1], $year))
+            return 0;
+        try {
+            $tz = new DateTimeZone($cfg->getTimezone($thisstaff) ?: 'UTC');
+        } catch (Exception $ex) {
+            $tz = new DateTimeZone('UTC');
+        }
+        $date = new DateTime(sprintf('%04d-%02d-%02d 00:00:00', $year, $m[2], $m[1]), $tz);
+    } elseif (($time = strtotime($value)) !== false) {
+        $date = DateTime::createFromFormat('U', $time);
+    } else {
+        return 0;
+    }
+    if ($endOfDay)
+        $date->modify('+1 day -1 second');
+    return $date->getTimestamp();
+};
+$startTime  = $syslogDate($_REQUEST['startDate'] ?? '');
+$endTime    = $syslogDate($_REQUEST['endDate'] ?? '', true);
+// Anpassung Ende: syslog date filter - end date inclusive, German date format
 if( ($startTime && $startTime>time()) or ($startTime>$endTime && $endTime>0)){
     $errors['err']=__('Entered date span is invalid. Selection ignored.');
     $startTime=$endTime=0;

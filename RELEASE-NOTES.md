@@ -47,6 +47,8 @@ Zusätzlich in der deutschen Version korrigiert:
   Datenbankservers falsch ab: westlich von UTC sofort, in Deutschland erst 1 bis 2 Stunden nach der eingestellten
   Gültigkeit. Die Gültigkeit wird jetzt unabhängig von der Zeitzone korrekt geprüft (Korrektur eines Fehlers aus
   osTicket, bis er dort behoben ist).
+- Systemprotokoll (Admin-Panel → Dashboard → Systemprotokolle): Der Datumsfilter schließt jetzt den gewählten End-Tag
+  ein, und Datumsangaben im Format TT.MM.JJ werden auch ohne Datumswähler richtig erkannt.
 - Schnellsuche der Agenten: Suchbegriffe mit Leerzeichen und Zahlen (z. B. Adressen mit Postleitzahl) lösen keine
   zusätzliche, bei großen Datenbanken sehr aufwendige Ticketnummernsuche mehr aus. Übernommen aus osTicket (Pull
   Request #7029).
