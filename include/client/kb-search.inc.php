@@ -10,7 +10,12 @@
         foreach ($faqs as $F) {
             echo sprintf(
                 '<li><a href="faq.php?id=%d" class="previewfaq">%s</a></li>',
+// Anpassung Anfang: escape output (XSS)
+/*
                 $F->getId(), $F->getLocalQuestion(), $F->getVisibilityDescription());
+*/
+                $F->getId(), Format::htmlchars($F->getLocalQuestion()), $F->getVisibilityDescription());
+// Anpassung Ende: escape output (XSS)
         }
         echo '</ol></div>';
     } else {
@@ -38,7 +43,12 @@ foreach (Topic::objects()
     ->filter(array('faqs_count__gt'=>0))
     as $t) { ?>
         <div><a href="?topicId=<?php echo urlencode($t->getId()); ?>"
+<?php // Anpassung Anfang: escape output (XSS)
+/*
             ><?php echo $t->getFullName(); ?></a></div>
+*/ ?>
+            ><?php echo Format::htmlchars($t->getFullName()); ?></a></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php } ?>
         </section>
         <section>
@@ -50,7 +60,12 @@ foreach (Category::objects()
     ->filter(array('faqs_count__gt'=>0))
     as $C) { ?>
         <div><a href="?cid=<?php echo urlencode($C->getId()); ?>"
+<?php // Anpassung Anfang: escape output (XSS)
+/*
             ><?php echo $C->getLocalName(); ?></a></div>
+*/ ?>
+            ><?php echo Format::htmlchars($C->getLocalName()); ?></a></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php } ?>
         </section>
     </div>

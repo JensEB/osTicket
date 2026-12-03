@@ -190,7 +190,12 @@ foreach (DynamicFormEntry::forTask($task->getId()) as $form) {
         continue;
     ?>
         <table class="custom-data" cellspacing="0" cellpadding="4" width="100%" border="0">
+<?php // Anpassung Anfang: escape output (XSS)
+/*
         <tr><td colspan="2" class="headline flush-left"><?php echo $form->getTitle(); ?></th></tr>
+*/ ?>
+        <tr><td colspan="2" class="headline flush-left"><?php echo Format::htmlchars($form->getTitle()); ?></th></tr>
+<?php // Anpassung Ende: escape output (XSS) ?>
         <?php foreach($answers as $a) {
             if (!($v = $a->display())) continue; ?>
             <tr>
@@ -208,7 +213,12 @@ foreach (DynamicFormEntry::forTask($task->getId()) as $form) {
 } ?>
 
 <!-- Task Thread -->
+<?php // Anpassung Anfang: escape output (XSS)
+/*
 <h2><?php echo $task->getTitle(); ?></h2>
+*/ ?>
+<h2><?php echo Format::htmlchars($task->getTitle()); ?></h2>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <div id="task_thread">
 <?php
 $types = array('M', 'R', 'N');

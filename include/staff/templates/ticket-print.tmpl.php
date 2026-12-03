@@ -210,7 +210,12 @@ foreach (DynamicFormEntry::forTicket($ticket->getId()) as $form) {
         continue;
     ?>
         <table class="custom-data" cellspacing="0" cellpadding="4" width="100%" border="0">
+<?php // Anpassung Anfang: escape output (XSS)
+/*
         <tr><td colspan="2" class="headline flush-left"><?php echo $form->getTitle(); ?></th></tr>
+*/ ?>
+        <tr><td colspan="2" class="headline flush-left"><?php echo Format::htmlchars($form->getTitle()); ?></th></tr>
+<?php // Anpassung Ende: escape output (XSS) ?>
         <?php foreach($answers as $a) {
             if (!($v = $a->display())) continue; ?>
             <tr>

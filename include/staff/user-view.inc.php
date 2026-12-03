@@ -125,7 +125,12 @@ if ($thisstaff->hasPerm(User::PERM_EDIT)) { ?>
                         <?php
                             if ($org)
                                 echo sprintf('<a href="#users/%d/org" class="user-action">%s</a>',
+// Anpassung Anfang: escape output (XSS)
+/*
                                         $user->getId(), $org->getName());
+*/
+                                        $user->getId(), Format::htmlchars($org->getName()));
+// Anpassung Ende: escape output (XSS)
                             elseif ($thisstaff->hasPerm(User::PERM_EDIT)) {
                                 echo sprintf(
                                     '<a href="#users/%d/org" class="user-action">%s</a>',

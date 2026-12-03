@@ -181,7 +181,12 @@ if ($res && $num) { //Show options..
         <?php echo sprintf(__(
         'Are you sure you want to <b>REMOVE</b> %1$s from <strong>%2$s</strong>?'),
         _N('selected user', 'selected users', 2),
+// Anpassung Anfang: escape output (XSS)
+/*
         $org->getName()); ?>
+*/
+        Format::htmlchars($org->getName())); ?>
+<?php // Anpassung Ende: escape output (XSS) ?>
     </p>
     <div><?php echo __('Please confirm to continue.'); ?></div>
     <hr style="margin-top:1em"/>

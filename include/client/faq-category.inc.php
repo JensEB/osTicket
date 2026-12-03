@@ -3,7 +3,12 @@ if(!defined('OSTCLIENTINC') || !$category || !$category->isPublic()) die('Access
 ?>
 <div class="row">
 <div class="span8">
+<?php // Anpassung Anfang: escape output (XSS)
+/*
     <h1><?php echo $category->getFullName(); ?></h1>
+*/ ?>
+    <h1><?php echo Format::htmlchars($category->getFullName()); ?></h1>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <p>
 <?php echo Format::safe_html($category->getLocalDescriptionWithImages()); ?>
 </p>
@@ -15,7 +20,12 @@ if (($subs=$category->getSubCategories(array('public' => true)))) {
         echo sprintf('<div><i class="icon-folder-open-alt"></i>
                 <a href="faq.php?cid=%d">%s (%d)</a></div>',
                 $c->getId(),
+// Anpassung Anfang: escape output (XSS)
+/*
                 $c->getLocalName(),
+*/
+                Format::htmlchars($c->getLocalName()),
+// Anpassung Ende: escape output (XSS)
                 $c->getNumFAQs()
                 );
     }
@@ -70,7 +80,12 @@ foreach (Topic::objects()
     ->distinct('topic_id')
     as $t) { ?>
         <a href="?topicId=<?php echo urlencode($t->getId()); ?>"
+<?php // Anpassung Anfang: escape output (XSS)
+/*
             ><?php echo $t->getFullName(); ?></a>
+*/ ?>
+            ><?php echo Format::htmlchars($t->getFullName()); ?></a>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php } ?>
         </section>
     </div>

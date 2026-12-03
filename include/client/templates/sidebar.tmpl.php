@@ -26,7 +26,12 @@ $BUTTONS = isset($BUTTONS) ? $BUTTONS : true;
 <?php   foreach ($faqs as $F) { ?>
             <div><a href="<?php echo ROOT_PATH; ?>kb/faq.php?id=<?php
                 echo urlencode($F->getId());
+// Anpassung Anfang: escape output (XSS)
+/*
                 ?>"><?php echo $F->getLocalQuestion(); ?></a></div>
+*/
+                ?>"><?php echo Format::htmlchars($F->getLocalQuestion()); ?></a></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php   } ?>
             </section>
 <?php
@@ -36,7 +41,12 @@ $BUTTONS = isset($BUTTONS) ? $BUTTONS : true;
             <section><div class="header"><?php echo __('Other Resources'); ?></div>
 <?php   foreach ($resources as $page) { ?>
             <div><a href="<?php echo ROOT_PATH; ?>pages/<?php echo $page->getNameAsSlug();
+// Anpassung Anfang: escape output (XSS)
+/*
             ?>"><?php echo $page->getLocalName(); ?></a></div>
+*/
+            ?>"><?php echo Format::htmlchars($page->getLocalName()); ?></a></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php   } ?>
             </section>
 <?php

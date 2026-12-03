@@ -6,7 +6,12 @@ if(!defined('OSTSCPINC') || !$thisstaff || !is_object($org)) die('Invalid path')
     <tr>
         <td width="50%" class="has_bottom_border">
              <h2><a href="orgs.php?id=<?php echo $org->getId(); ?>"
+<?php // Anpassung Anfang: escape output (XSS)
+/*
              title="Reload"><i class="icon-refresh"></i> <?php echo $org->getName(); ?></a></h2>
+*/ ?>
+             title="Reload"><i class="icon-refresh"></i> <?php echo Format::htmlchars($org->getName()); ?></a></h2>
+<?php // Anpassung Ende: escape output (XSS) ?>
         </td>
         <td width="50%" class="right_align has_bottom_border">
 <?php if ($thisstaff->hasPerm(Organization::PERM_DELETE)) { ?>
@@ -47,7 +52,12 @@ if(!defined('OSTSCPINC') || !$thisstaff || !is_object($org)) die('Invalid path')
                     ?>/edit" class="org-action"><i
                         class="icon-edit"></i>
 <?php }
+// Anpassung Anfang: escape output (XSS)
+/*
                     echo $org->getName();
+*/
+                    echo Format::htmlchars($org->getName());
+// Anpassung Ende: escape output (XSS)
     if ($thisstaff->hasPerm(Organization::PERM_EDIT)) { ?>
                     </a></b>
 <?php } ?>

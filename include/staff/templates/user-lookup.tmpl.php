@@ -49,7 +49,12 @@ if ($user) { ?>
 <?php if (empty($info['selection_only'])) { ?>
     <?php
     if ($org=$user->getOrganization()) { ?>
+<?php // Anpassung Anfang: escape output (XSS)
+/*
     <div><span id="user-org"><?php echo $org->getName(); ?></span></div>
+*/ ?>
+    <div><span id="user-org"><?php echo Format::htmlchars($org->getName()); ?></span></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
     <?php
     } ?>
     <table style="margin-top: 1em;">

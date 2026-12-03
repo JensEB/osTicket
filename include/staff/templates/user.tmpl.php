@@ -31,7 +31,12 @@ if ($info['error']) {
     <div class="faded">&lt;<?php echo Format::htmlchars($user->getEmail()); ?>&gt;</div>
     <?php
     if (($org=$user->getOrganization())) { ?>
+<?php // Anpassung Anfang: escape output (XSS)
+/*
     <div style="margin-top: 7px;"><?php echo $org->getName(); ?></div>
+*/ ?>
+    <div style="margin-top: 7px;"><?php echo Format::htmlchars($org->getName()); ?></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
     <?php
     } ?>
 

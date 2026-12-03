@@ -11,12 +11,22 @@ $category=$faq->getCategory();
 <div id="breadcrumbs" style="padding-top:2px;">
     <a href="index.php"><?php echo __('All Categories');?></a>
     &raquo; <a href="faq.php?cid=<?php echo $category->getId(); ?>"><?php
+// Anpassung Anfang: escape output (XSS)
+/*
     echo $category->getFullName(); ?></a>
+*/
+    echo Format::htmlchars($category->getFullName()); ?></a>
+<?php // Anpassung Ende: escape output (XSS) ?>
 </div>
 
 <div class="faq-content">
 <div class="article-title flush-left">
+<?php // Anpassung Anfang: escape output (XSS)
+/*
 <?php echo $faq->getLocalQuestion() ?>
+*/ ?>
+<?php echo Format::htmlchars($faq->getLocalQuestion()) ?>
+<?php // Anpassung Ende: escape output (XSS) ?>
 </div>
 <div class="faded"><?php echo sprintf(__('Last Updated %s'),
     Format::relativeTime(Misc::db2gmtime($faq->getUpdateDate()))); ?></div>
@@ -56,7 +66,12 @@ if ($faq->getHelpTopics()->count()) { ?>
 <section>
     <strong><?php echo __('Help Topics'); ?></strong>
 <?php foreach ($faq->getHelpTopics() as $T) { ?>
+<?php // Anpassung Anfang: escape output (XSS)
+/*
     <div><?php echo $T->topic->getFullName(); ?></div>
+*/ ?>
+    <div><?php echo Format::htmlchars($T->topic->getFullName()); ?></div>
+<?php // Anpassung Ende: escape output (XSS) ?>
 <?php } ?>
 </section>
 <?php }

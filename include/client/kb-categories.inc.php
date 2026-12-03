@@ -54,7 +54,12 @@
                     echo sprintf('<div><i class="icon-folder-open"></i>
                             <a href="faq.php?cid=%d">%s (%d)</a></div>',
                             $c->getId(),
+// Anpassung Anfang: escape output (XSS)
+/*
                             $c->getLocalName(),
+*/
+                            Format::htmlchars($c->getLocalName()),
+// Anpassung Ende: escape output (XSS)
                             $c->faq_count
                             );
                 }
@@ -66,7 +71,12 @@
                     ->limit(5) as $F) { ?>
                 <div class="popular-faq"><i class="icon-file-alt"></i>
                 <a href="faq.php?id=<?php echo $F->getId(); ?>">
+<?php // Anpassung Anfang: escape output (XSS)
+/*
                 <?php echo $F->getLocalQuestion() ?: $F->getQuestion(); ?>
+*/ ?>
+                <?php echo Format::htmlchars($F->getLocalQuestion() ?: $F->getQuestion()); ?>
+<?php // Anpassung Ende: escape output (XSS) ?>
                 </a></div>
 <?php       } ?>
             </div>
@@ -92,7 +102,12 @@ $topics = Topic::objects()
     ->annotate(array('has_faqs'=>SqlAggregate::COUNT('faqs')))
     ->filter(array('has_faqs__gt'=>0));
 foreach ($topics as $T) { ?>
+<?php // Anpassung Anfang: escape output (XSS)
+/*
         <option value="<?php echo $T->getId(); ?>"><?php echo $T->getFullName();
+*/ ?>
+        <option value="<?php echo $T->getId(); ?>"><?php echo Format::htmlchars($T->getFullName());
+// Anpassung Ende: escape output (XSS)
             ?></option>
 <?php } ?>
         </select>
