@@ -117,7 +117,7 @@ Signal::send('object.new', $info, $data);
                       <?php } ?>
                       <i class="icon-user"></i>
                       <span id="user-name"><?php echo Format::htmlchars($user->getName()); ?></span>
-                      &lt;<span id="user-email"><?php echo $user->getEmail(); ?></span>&gt;
+                      &lt;<span id="user-email"><?php echo Format::htmlchars($user->getEmail()); ?></span>&gt;
                     </a>
                     <a class="inline button" style="overflow:inherit" href="#"
                     onclick="javascript:
@@ -409,7 +409,7 @@ Signal::send('object.new', $info, $data);
                 <textarea
                     class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                         ?> draft draft-delete" data-signature="<?php
-                        echo Format::viewableImages(Format::htmlchars($signature, true)); ?>"
+                        echo Format::viewableImages($signature, [], true); ?>"
                     data-signature-field="signature" data-dept-field="deptId"
                     placeholder="<?php echo __('Initial response for the ticket'); ?>"
                     name="response" id="response" cols="21" rows="8"
@@ -507,14 +507,10 @@ print $response_form->getField('attachments')->render();
 <script type="text/javascript">
 $(function() {
     $('input#user-email').typeahead({
+        minLength: 3,
+        delay: 500,
         source: function (typeahead, query) {
-            $.ajax({
-                url: "ajax.php/users?q="+query,
-                dataType: 'json',
-                success: function (data) {
-                    typeahead.process(data);
-                }
-            });
+            requestAutocompleteLookup(typeahead, query, 'ajax.php/users');
         },
         onselect: function (obj) {
             $('#uid').val(obj.id);
@@ -540,16 +536,18 @@ $(function() {
     if($_GET['tel']) {
         //$searchValue = 'Anrufer-Tel.: '.rawurldecode($_GET['tel']);
         #$searchValue = rawurldecode($_GET['search']);
-        $searchValue = rawurldecode($_GET['tel']);
-        $callerDivValue = '<strong>Eingehender Anfruf!</strong> Tel: '.rawurldecode($_GET['tel']);
+        // 1.18.5-Review: GET-Parameter escapen (reflektiertes XSS)
+        $searchValue = rawurldecode((string) $_GET['tel']);
+        $callerDivValue = '<strong>Eingehender Anfruf!</strong> Tel: '.Format::htmlchars($searchValue);
         if($_GET['name']) {
             //$searchValue .= ' - Anrufer-Name: '.rawurldecode($_GET['name']);
-            $callerDivValue .= ' '.preg_replace("/[ ]/", "&nbsp;", '(Name: '.rawurldecode($_GET['name']).')');
+            $callerDivValue .= ' '.preg_replace("/[ ]/", "&nbsp;", '(Name: '.Format::htmlchars(rawurldecode((string) $_GET['name'])).')');
         }
+        $jsFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
         ?>
         setTimeout(function() {
-            $("#user-search").val('<?php echo $searchValue; ?>');
-            $('<div id="msg_notice"><?php echo $callerDivValue; ?></div>').insertBefore("#user-search"); 
+            $("#user-search").val(<?php echo json_encode($searchValue, $jsFlags); ?>);
+            $('<div id="msg_notice"></div>').html(<?php echo json_encode($callerDivValue, $jsFlags); ?>).insertBefore("#user-search");
         }, 1000);
     <?php } ?>
 // Anpassung Ende: TAPI-Funktion

@@ -158,7 +158,7 @@ class Mailer {
                 $F = $F->getFile();
 // Anpassung Anfang: support adding files from String
             if(is_array($F) ) {
-                if(strcasecmp($file['id'], $key) === 0)
+                if(strcasecmp($F['id'], $key) === 0)
                     return $F;
                 else
                     continue;
@@ -168,6 +168,40 @@ class Mailer {
                 return $F;
         }
         return \AttachmentFile::lookup($key);
+    }
+
+    protected function embedInlineImages($body, Message $message, $domain) {
+        $processed = array();
+        return \Format::mapCidImages($body, function($cid) use ($domain, $message, &$processed) {
+            if (!preg_match('/^[\w.-]{32}$/D', $cid))
+                return null;
+            $key = strtolower($cid);
+            if (array_key_exists($key, $processed))
+                return $processed[$key];
+
+            // A repeated CID needs one MIME part, even if it appears
+            // many times in the HTML body.
+            $processed[$key] = null;
+            if (!($file = $this->getFile($cid)))
+                return null;
+
+            try {
+                $message->addInlineImage($cid.$domain, $file);
+// Anpassung Anfang: support adding files from String
+/*
+                unset($this->attachments[$file->getUId()]);
+*/
+                // do not attach inline images twice
+                unset($this->attachments[is_array($file) ? $file['id'] : $file->getUId()]);
+// Anpassung Ende: support adding files from String
+                return $processed[$key] = 'src="cid:'.$cid.$domain.'"';
+            } catch (\Exception $ex) {
+                $this->logWarning(sprintf("%1\$s:%2\$s\n\n%3\$s\n",
+                    _S("Unable to retrieve email inline image"),
+                    $cid.$domain, $ex->getMessage()));
+                return null;
+            }
+        });
     }
 
     /**
@@ -186,6 +220,8 @@ class Mailer {
      *      be recovered if the email replied to directly by the end user.
      * $options - (array) - options passed to ::send(). If it includes a
      *      'thread' element, the threadId will be recorded in the TAG
+     * $version - (string) C for new outbound mail; other explicit values
+     *      retain the legacy B output behavior
      *
      * Returns:
      * (string) - email message id, without leading and trailing <> chars.
@@ -200,12 +236,13 @@ class Mailer {
      * C: TAG: Base64(Pack(userid, entryId, threadId, type, Signature)),
      *    '=' chars discarded
      * where Signature is:
-     *   Signed Tag value, last 5 chars from
-     *        HMAC(sha1, Tag + rand + sysid, SECRET_SALT),
+     *   B: last 5 bytes of HMAC-SHA1(Tag + rand + sysid, SECRET_SALT)
+     *   C: first 16 bytes of HMAC-SHA256('C' + Tag + rand + sysid,
+     *      SECRET_SALT)
      *   where Tag is:
      *     pack(userId, entryId, threadId, type)
      */
-    function getMessageId($recipient, $options=array(), $version='B') {
+    function getMessageId($recipient, $options=array(), $version='C') {
         $tag = '';
         $rand = \Misc::randCode(5,
             // RFC822 specifies the LHS of the addr-spec can have any char
@@ -247,11 +284,22 @@ class Mailer {
             $thread ? $thread->getId() : 0,
             $utype ?: '?'
         );
-        // Sign the tag with the system secret salt
-        $tag .= substr(hash_hmac('sha1', $tag.$rand.$sysid, SECRET_SALT, true), -5);
-        $tag = str_replace('=','',base64_encode($tag));
-        return sprintf('B%s-%s-%s-%s',
-            $sysid, $rand, $tag, $sig);
+        if ($version !== 'C') {
+            // Before this change the version parameter always generated B.
+            // Preserve that behavior for explicit legacy callers.
+            $tag .= substr(hash_hmac('sha1', $tag.$rand.$sysid,
+                SECRET_SALT, true), -5);
+            $tag = str_replace('=', '', base64_encode($tag));
+            return sprintf('B%s-%s-%s-%s', $sysid, $rand, $tag, $sig);
+        }
+        // Version C authenticates the packed fields with a 128-bit tag.
+        // Omit the sender's local-part to keep the Message-ID LHS short.
+        $tag .= substr(hash_hmac('sha256', 'C'.$tag.$rand.$sysid,
+            SECRET_SALT, true), 0, 16);
+        // Keep '-' out of the tag; it separates Message-ID components.
+        $tag = rtrim(base64_encode($tag), '=');
+        list(, $domain) = explode('@', $sig, 2);
+        return sprintf('C%s-%s-%s@%s', $sysid, $rand, $tag, $domain);
     }
 
     /**
@@ -305,7 +353,9 @@ class Mailer {
             // was blank
             $format = 'Vuid/VentryId/auserClass';
             $chksig = substr(hash_hmac('sha1', $tag.$id, SECRET_SALT), -10);
-            if ($tag && $sig == $chksig && ($tag = base64_decode($tag))) {
+            if ($tag && is_string($sig) && strlen($sig) === 10
+                && hash_equals($chksig, $sig)
+                && ($tag = base64_decode($tag, true))) {
                 // Find user and ticket id
                 return unpack($format, $tag);
             }
@@ -313,18 +363,33 @@ class Mailer {
         },
         'B' => function($id, $tag) use ($self) {
             $format = 'Vuid/VentryId/VthreadId/auserClass/a*sig';
-            if ($tag && ($tag = base64_decode($tag))) {
+            if ($tag && ($tag = base64_decode($tag, true))
+                && strlen($tag) === 18) {
                 if (!($info = @unpack($format, $tag)) || !isset($info['sig']))
                     return false;
                 $sysid = $self::getSystemMessageIdCode();
                 $shorttag = substr($tag, 0, 13);
                 $chksig = substr(hash_hmac('sha1', $shorttag.$id.$sysid,
                     SECRET_SALT, true), -5);
-                if ($chksig == $info['sig']) {
+                if (hash_equals($chksig, $info['sig'])) {
                     return $info;
                 }
             }
             return false;
+        },
+        'C' => function($id, $tag) use ($self) {
+            if (!$tag || !($tag = base64_decode($tag, true))
+                || strlen($tag) !== 29)
+                return false;
+            $info = @unpack('Vuid/VentryId/VthreadId/auserClass/a16sig',
+                $tag);
+            if (!$info || !isset($info['sig']))
+                return false;
+            $sysid = $self::getSystemMessageIdCode();
+            $shorttag = substr($tag, 0, 13);
+            $chksig = substr(hash_hmac('sha256', 'C'.$shorttag.$id.$sysid,
+                SECRET_SALT, true), 0, 16);
+            return hash_equals($chksig, $info['sig']) ? $info : false;
         },
         );
 
@@ -372,9 +437,9 @@ class Mailer {
         $messageId = $this->getMessageId($recipients, $options);
         $subject = preg_replace("/(\r\n|\r|\n)/s",'', trim($subject));
 // Anpassung Anfang: encode header values for address header and subject, if nessesary
-        // encode subject, if nessesary (only free version)
-        if(defined('DE_VERSION_TYPE') && strcasecmp(DE_VERSION_TYPE, 'plus')!=0 )
-            self::encode_header_value_simple($subject, true); // allow folding
+        // Subject is NOT pre-encoded here: Laminas\Mail\Header\Subject encodes non-ASCII
+        // subjects itself (RFC 2047, folded). A pre-encoded and folded value would be
+        // encoded a second time (Message encoding is ASCII, see below).
 // Anpassung Ende: encode header values for address header and subject, if nessesary
         $from = $this->getFromAddress($options);
 
@@ -551,11 +616,11 @@ class Mailer {
         }
 
         // Add in extra attachments, if any from template variables
-        if ($body instanceof \TextWithExtras
-            && ($attachments = $body->getAttachments())) {
-            foreach ($attachments as $a) {
+        if ($body instanceof \TextWithExtras) {
+            foreach ($body->getAttachments() as $a) {
                 $message->addAttachment($a->getFile());
             }
+            $body = (string) $body;
         }
 
         // If the message is not explicitly declared to be a text message,
@@ -592,24 +657,7 @@ class Mailer {
             }
             // Format content-ids with the domain, and add the inline images
             // to the email attachment list
-            $self = $this;
-            $body = preg_replace_callback('/cid:([\w.-]{32})/',
-                function($match) use ($domain, $message, $self) {
-                    if (!($file=$self->getFile($match[1])))
-                        return $match[0];
-
-                    try {
-                        $message->addInlineImage($match[1].$domain, $file);
-                        // Don't re-attach the image below
-                        unset($self->attachments[$file->getUId()]);
-                        return $match[0].$domain;
-                    }  catch(\Exception $ex) {
-                         $self->logWarning(sprintf("%1\$s:%2\$s\n\n%3\$s\n",
-                                     _S("Unable to retrieve email inline image"),
-                                     $match[1].$domain,
-                                     $ex->getMessage()));
-                    }
-                }, $body);
+            $body = $this->embedInlineImages($body, $message, $domain);
             // Add an HTML body
             $message->setHtmlBody($body);
         }
@@ -621,10 +669,7 @@ class Mailer {
                     $file = $file->getFile();
 // Anpassung Anfang: support adding files from String
                 } elseif(is_array($file)) {
-                    // do not attach inline images twice
-                    if(in_array($file['id'], $inlineImageList??[]) ) {
-                        continue;
-                    }
+                    // inline images were already removed from the list in embedInlineImages()
                     $filename = $file['name'];
 // Anpassung Ende: support adding files from String
                 } else {

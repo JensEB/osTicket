@@ -366,11 +366,11 @@ define('CLI_DIR', INCLUDE_DIR.'cli/');
 /*############## Do NOT monkey with anything else beyond this point UNLESS you really know what you are doing ##############*/
 
 #Current version && schema signature (Changes from version to version)
-define('GIT_VERSION', '8d38b06'); // Set by installer
+define('GIT_VERSION', 'c0cb19a'); // Set by installer
 define('MAJOR_VERSION', '1.18');
-define('THIS_VERSION', 'v1.18.4'); // Set by installer
+define('THIS_VERSION', 'v1.18.5'); // Set by installer
 // Anpassung Anfang: set de-Version
-define('DE_VERSION', '6');
+define('DE_VERSION', '0');
 // set type
 define('DE_VERSION_TYPE', 'FREE');
 // Anpassung Ende:  set de-Version

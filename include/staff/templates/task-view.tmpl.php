@@ -524,10 +524,11 @@ if (!$ticket) { ?>
         $idx++;
     } ?>
 <!-- Anpassung Anfang: task-view Rücklink zu Ticket -->
-    <?php if ($task && $taskTicket = $task->ticket) { ?>
+    <?php // 1.18.5: Ticketdaten nur zeigen, wenn der Agent das Ticket sehen darf; Betreff escapen
+    if ($task && ($taskTicket = $task->ticket) && $taskTicket->checkStaffPerm($thisstaff)) { ?>
 <form action="tickets.php" method="GET" style="margin:-20px 0px -5px 0px;">
         <input type="hidden" name="id" value="<?php echo $taskTicket->getId(); ?>">
-        <input type="submit" value="<?php echo __('Linked to').': '.__('Ticket').' #'.$taskTicket->getNumber().' - '.$taskTicket->getSubject();?>">
+        <input type="submit" value="<?php echo Format::htmlchars(__('Linked to').': '.__('Ticket').' #'.$taskTicket->getNumber().' - '.$taskTicket->getSubject());?>">
    </form>
     <?php } ?>
 <!-- Anpassung Ende: task-view Rücklink zu Ticket -->

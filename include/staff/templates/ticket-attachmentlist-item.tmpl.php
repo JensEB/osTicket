@@ -27,8 +27,8 @@ if ($user && $cfg->isAvatarsEnabled())
         <span class="textra light">
 <?php   if ($entry->flags & ThreadEntry::FLAG_EDITED) { ?>
             <span class="label label-bare" title="<?php
-            echo sprintf(__('Edited on %s by %s'), Format::datetime($entry->updated),
-                ($editor = $entry->getEditor()) ? $editor->getName() : '');
+            echo Format::htmlchars(sprintf(__('Edited on %s by %s'), Format::datetime($entry->updated),
+                ($editor = $entry->getEditor()) ? $editor->getName() : ''));
                 ?>"><?php echo __('Edited'); ?></span>
 <?php   }
         if ($entry->flags & ThreadEntry::FLAG_RESENT) { ?>
@@ -41,7 +41,7 @@ if ($user && $cfg->isAvatarsEnabled())
 
         </div>
 <?php
-        echo sprintf(__('<b>%s</b> attached following files at %s'), $name,
+        echo sprintf(__('<b>%s</b> attached following files at %s'), Format::htmlchars($name),
             sprintf('<a name="entry-%d" href="#entry-%1$s"><time %s
                 datetime="%s" data-toggle="tooltip" title="%s">%s</time></a>',
                 $entry->id,
@@ -52,12 +52,10 @@ if ($user && $cfg->isAvatarsEnabled())
             )
         ); ?>
         <span style="max-width:400px" class="faded title truncate"><?php
-            echo $entry->title; ?></span>
+            echo Format::htmlchars($entry->title); ?></span>
         </span>
     </div>
     <div class="thread-body no-pjax">
-        <!--<div><?php echo $entry->getBody()->toHtml(); ?></div>
-        <div class="clear"></div>-->
 <?php
     // The strangeness here is because .has_attachments is an annotation from
     // Thread::getEntries(); however, this template may be used in other

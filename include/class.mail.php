@@ -121,11 +121,23 @@ namespace osTicket\Mail {
         }
 
         public function addInlineImage($id, $file) {
+// Anpassung Anfang: support adding files from String
+            if(is_array($file)) {
+                $name = $file['name'];
+                $asciiName = self::asciiFallback($name);
+                $f = new Rfc2231Part($file['data']);
+                $f->id = $id;
+                $f->type = $file['mimetype']?:'application/octet-stream';
+            } else {
+// Anpassung Ende: support adding files from String
             $name = $file->getName();
             $asciiName = self::asciiFallback($name);
             $f = new Rfc2231Part($file->getData());
             $f->id = $id;
             $f->type = $file->getMimeType();
+// Anpassung Anfang: support adding files from String
+            }
+// Anpassung Ende: support adding files from String
             $f->encoding = Mime::ENCODING_BASE64;
             $f->disposition = Mime::DISPOSITION_INLINE;
             $f->filename = $asciiName;

@@ -25,3 +25,6 @@ nbproject/
 !/include/plugins/auth-password-policy.phar
 !/include/plugins/auth-passthru.phar
 !/include/plugins/auth-ldap.phar
+
+# Ignore development folder
+_development

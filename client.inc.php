@@ -88,8 +88,17 @@ $nav = new UserNav($thisclient, 'home');
 
 $exempt = in_array(basename($_SERVER['SCRIPT_NAME']), array('logout.php', 'ajax.php', 'logs.php', 'upgrade.php'));
 
+// Anpassung Anfang: no forced password change for guest sessions (ticket access link)
+// Gast-Sitzungen (Ticket-Zugangslink) duerfen nicht ins Profil (profile.php leitet sie auf
+// tickets.php um) -> sonst Endlosschleife. Beim Login mit Konto bleibt die Aenderung erzwungen.
+/*
 if (!$exempt && $thisclient && ($acct = $thisclient->getAccount())
         && $acct->isPasswdResetForced()) {
+*/
+if (!$exempt && $thisclient && !$thisclient->isGuest()
+        && ($acct = $thisclient->getAccount())
+        && $acct->isPasswdResetForced()) {
+// Anpassung Ende: no forced password change for guest sessions (ticket access link)
     $warn = __('Password change required to continue');
     require('profile.php'); //profile.php must request this file as require_once to avoid problems.
     exit;

@@ -42,14 +42,27 @@ if ($cats->all()) { ?>
     <div class="featured-category front-page">
         <i class="icon-folder-open icon-2x"></i>
         <div class="category-name">
+<?php // Anpassung Anfang: escape KB output (XSS)
+/*
             <?php echo $C->getName(); ?>
+*/ ?>
+            <?php echo Format::htmlchars($C->getName()); ?>
+<?php // Anpassung Ende: escape KB output (XSS) ?>
         </div>
 <?php foreach ($C->getTopArticles() as $F) { ?>
         <div class="article-headline">
+<?php // Anpassung Anfang: escape KB output (XSS)
+/*
             <div class="article-title"><a href="<?php echo ROOT_PATH;
                 ?>kb/faq.php?id=<?php echo $F->getId(); ?>"><?php
                 echo $F->getQuestion(); ?></a></div>
             <div class="article-teaser"><?php echo $F->getTeaser(); ?></div>
+*/ ?>
+            <div class="article-title"><a href="<?php echo ROOT_PATH;
+                ?>kb/faq.php?id=<?php echo (int) $F->getId(); ?>"><?php
+                echo Format::htmlchars($F->getQuestion()); ?></a></div>
+            <div class="article-teaser"><?php echo Format::htmlchars($F->getTeaser()); ?></div>
+<?php // Anpassung Ende: escape KB output (XSS) ?>
         </div>
 <?php } ?>
     </div>
