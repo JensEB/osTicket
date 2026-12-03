@@ -28,3 +28,5 @@ nbproject/
 
 # Ignore development folder
 _development
+# Ignore release package folder (Inhalt des Download-ZIPs)
+_FREE_osTicket_p*
