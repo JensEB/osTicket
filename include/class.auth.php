@@ -672,12 +672,17 @@ abstract class StaffAuthenticationBackend  extends AuthenticationBackend {
 /* Anpassung Anfang: Do not set TIME_BOMB to 10 seconds
 // Wenn Ein Formular in den ersten 10 sec geöffnet und nach den 10 sec abgesandt wird,
 // sind die Formularfelder leer
+// WICHTIG: Diese Anpassung ist nur sicher, weil seit osTicket 1.18.5 die Session-ID
+// direkt beim Login erneuert wird (regenerateSession(0) weiter oben). Bis 1.18.4 war
+// TIME_BOMB die einzige Rotation nach dem Login; ohne sie war Session-Fixation möglich.
+// Nicht in einen Stand ohne regenerateSession(0) beim Login übernehmen!
+// Ohne TIME_BOMB entfällt nur die periodische Rotation (alle Leerlauf-Timeout-Minuten).
         // TIME_BOMB defused
         // Set TIME_BOMB to regenerate the session 10 seconds after login
         $_SESSION['TIME_BOMB'] = time() + 10;
 /* Anpassung Ende: Do not set TIME_BOMB to 10 seconds */
-        // Set session token
-        $staff->setSessionToken();
+        // Start a fresh idle window even if the previous login timed out.
+        $staff->setSessionToken($staff->getSessionToken());
         // Set Auth Key
         $staff->setAuthKey($authkey);
         Signal::send('auth.login.succeeded', $staff);
@@ -891,6 +896,11 @@ abstract class UserAuthenticationBackend  extends AuthenticationBackend {
 /* Anpassung Anfang: Do not set TIME_BOMB to 10 seconds
 // Wenn Ein Formular in den ersten 10 sec geöffnet und nach den 10 sec abgesandt wird,
 // sind die Formularfelder leer
+// WICHTIG: Diese Anpassung ist nur sicher, weil seit osTicket 1.18.5 die Session-ID
+// direkt beim Login erneuert wird (regenerateSession(0) weiter oben). Bis 1.18.4 war
+// TIME_BOMB die einzige Rotation nach dem Login; ohne sie war Session-Fixation möglich.
+// Nicht in einen Stand ohne regenerateSession(0) beim Login übernehmen!
+// Ohne TIME_BOMB entfällt nur die periodische Rotation (alle Leerlauf-Timeout-Minuten).
         // TIME_BOMB defused
         // Set TIME_BOMB to regenerate the session 10 seconds after login
         $_SESSION['TIME_BOMB'] = time() + 10;
