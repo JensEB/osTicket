@@ -87,7 +87,11 @@ class Misc {
         }
 
         $date = Format::parseDateTime($timestamp ?: 'now');
+/* Anpassung Anfang: unreadable date - no fatal error (setTimezone() on null)
         if ($tz)
+*/
+        if ($tz && $date)
+// Anpassung Ende: unreadable date - no fatal error (setTimezone() on null)
             $date->setTimezone($tz);
 
         return $date ? $date->getTimestamp() : $timestamp;

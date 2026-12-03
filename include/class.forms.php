@@ -5205,8 +5205,16 @@ class DatetimePickerWidget extends Widget {
         if ($this->value == 0)
             $this->value = '';
 
+/* Anpassung Anfang: unreadable date (e.g. form without javascript) - empty field instead of a fatal error
         if ($this->value) {
             $datetime = Format::parseDateTime($this->value);
+*/
+        $datetime = $this->value ? Format::parseDateTime($this->value) : null;
+        if (!$datetime)
+            // the field gets the validation error, the raw value is not shown
+            $this->value = '';
+        if ($this->value) {
+// Anpassung Ende: unreadable date (e.g. form without javascript) - empty field instead of a fatal error
             if ($config['time'])
                 // Convert to user's timezone for update.
                 $datetime->setTimezone($timezone);
