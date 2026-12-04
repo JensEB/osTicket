@@ -30,7 +30,10 @@ class ThreadAjaxAPI extends AjaxController {
             return self::lookupByEmail();
 
 
-        $limit = isset($_REQUEST['limit']) ? (int) $_REQUEST['limit']:25;
+// Anpassung Anfang: limit from the request clamped (1..25) like the other lookups since 1.18.5
+//        $limit = isset($_REQUEST['limit']) ? (int) $_REQUEST['limit']:25;
+        $limit = $this->lookupLimit();
+// Anpassung Ende: limit from the request clamped (1..25)
         $tickets=array();
 
         $visibility = $thisstaff->getTicketsVisibility();
