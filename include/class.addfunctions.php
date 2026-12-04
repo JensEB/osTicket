@@ -593,9 +593,12 @@ class jstreeElement {
         foreach($data AS $item) {
             if($item['pid'] == $parent) {
                 $treeItem = '{';
-                    $treeItem .= '"id" : "'.$item['id'].'",';
-                    $treeItem .= '"text" : "'.$item['text'].'",';
-                    $treeItem .= '"value" : "'.$item['value'].'",';
+                    // 1.18.5-Review: Werte als JSON-Strings ausgeben - ein " oder \ im Namen
+                    // zerstörte die Daten, HTML im Namen wurde von jsTree ausgeführt.
+                    // jsTree stellt "text" als HTML dar -> Text HTML-maskiert übergeben.
+                    $treeItem .= '"id" : '.self::jsString($item['id']).',';
+                    $treeItem .= '"text" : '.self::jsString(Format::htmlchars($item['text'])).',';
+                    $treeItem .= '"value" : '.self::jsString($item['value']).',';
                     $treeItem .= '"selectable" : '.(isset($item['selectable']) && !$item['selectable']?'false':'true').',';
                     //Add folder icon
                     if($item['id'] > 0) {
@@ -625,6 +628,13 @@ class jstreeElement {
         $tree = rtrim($tree, ',');
         $tree .= ']';
         return $tree;
+    }
+
+    // 1.18.5-Review: String sicher in JavaScript/HTML-<script> einbetten
+    private static function jsString($value) {
+        return json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP
+            | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+            | JSON_INVALID_UTF8_SUBSTITUTE);
     }
 
     // specific functions to generate the data array

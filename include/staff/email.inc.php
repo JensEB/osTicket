@@ -286,7 +286,7 @@ $(function() {
         jsTreeOpts['initText']='— <?php echo addslashes(__('System Default')); ?> —';
         jsTreeOpts['elemData'] = <?php
                                     $opts = [
-                                              'selectText' => ' — '.addslashes(__('Select Help Topic')).' — ',
+                                              'selectText' => ' — '.__('Select Help Topic').' — ',
                                               'ignoreRestrictions' => false
                                             ];
                                     $data = Topic::getHelpTopicsTreeData(false, false, $opts);

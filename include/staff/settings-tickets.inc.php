@@ -408,7 +408,7 @@ $(function() {
         jsTreeOpts['initId']=<?php echo $info['default_help_topic']?:$config['default_help_topic']?:0;?>;
         jsTreeOpts['initText']='&mdash; <?php echo addslashes(__('None')); ?> &mdash;';
         jsTreeOpts['elemData'] = <?php
-                                    $opts = [ 'selectText' => ' — '.addslashes(__('None')).' — ',
+                                    $opts = [ 'selectText' => ' — '.__('None').' — ',
                                               'ignoreRestrictions' => false ];
                                     $data = Topic::getHelpTopicsTreeData(false, false, $opts);
                                     echo Topic::getHelpTopicsTree($data);

@@ -214,7 +214,7 @@ $(function() {
     jsTreeOpts['initId']=<?php echo $info['topicId']?:0;?>;
     jsTreeOpts['initText']='— <?php echo addslashes(__('Select Help Topic')); ?> —';
     jsTreeOpts['elemData'] = <?php
-                                $opts = [ 'selectText' => ' — '.addslashes(__('Select Help Topic')).' — ',
+                                $opts = [ 'selectText' => ' — '.__('Select Help Topic').' — ',
                                           'ignoreRestrictions' => false ];
                                 echo $thisstaff->getTopicTree(false, false, $opts);
                             ?>;

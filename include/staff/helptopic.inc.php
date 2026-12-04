@@ -486,7 +486,7 @@ $(function() {
         jsTreeOpts['initText']=' — <?php echo addslashes(__('Top-Level Topic')); ?> — ';
         jsTreeOpts['elemData'] = <?php
                                     $opts = [
-                                              'selectText' => ' — '.addslashes(__('Top-Level Topic')).' — ',
+                                              'selectText' => ' — '.__('Top-Level Topic').' — ',
                                               'denyTopics' => [$info['topic_id']],
                                               'ignoreRestrictions' => true
                                             ];

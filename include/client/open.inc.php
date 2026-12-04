@@ -106,7 +106,12 @@ if ($info['topicId'] && ($topic=Topic::lookup($info['topicId']))) {
                 if($public_topics) {
                     foreach($public_topics as $id =>$name) {
                         echo sprintf('<option value="%d" %s>%s</option>',
+// Anpassung Anfang: escape output (XSS)
+/*
                                 $id, ($info['topicId']==$id)?'selected="selected"':'', $name);
+*/
+                                $id, ($info['topicId']==$id)?'selected="selected"':'', Format::htmlchars($name));
+// Anpassung Ende: escape output (XSS)
                     }
                 } ?>
             </select>

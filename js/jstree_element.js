@@ -2,6 +2,13 @@
  * 
  * How to use jstree for elements look at definition of php class jstreeElement
  */
+// jsTree liefert Knotentexte als HTML (maskiert) - für input.value in Klartext umwandeln
+function jsTreeHtmlToText(html) {
+    var t = document.createElement('textarea');
+    t.innerHTML = html;
+    return t.value;
+}
+
 function initJsTreeForElement(selector, options){
     var elem = $(selector);
     if(elem.length === 0) {return false;}
@@ -76,7 +83,7 @@ function initJsTreeForElement(selector, options){
                         data.instance.open_node(element);
                     }
                 });
-                jsTreeDisplayField.val(data.instance.get_path(initId,'  |  '));
+                jsTreeDisplayField.val(jsTreeHtmlToText(data.instance.get_path(initId,'  |  ')));
                 jsTreeHiddenField.val(data.instance.get_node(initId).original.value);
                 // hidden fields feuern kein change-Event automatisch - also manuell feuern...
                 //jsTreeHiddenField.trigger("change");
@@ -112,7 +119,7 @@ function initJsTreeForElement(selector, options){
             var selectable = data.node.original.selectable;
             if(selectable !== false) {
                 if(!isParent || (isParent && parentSelectable)) {
-                    jsTreeDisplayField.val(data.instance.get_path(data.selected,'  |  '));
+                    jsTreeDisplayField.val(jsTreeHtmlToText(data.instance.get_path(data.selected,'  |  ')));
                     jsTreeHiddenField.val(data.instance.get_node(data.selected).original.value);
                     // hidden fields feuern kein change-Event automatisch - also manuell feuern...
                     jsTreeHiddenField.trigger("change");
