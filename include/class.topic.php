@@ -343,7 +343,7 @@ implements TemplateVariable, Searchable {
           ->order_by('sort');
 
           // Fetch information for all topics, in declared sort order
-          $topics = array();
+          $topics = $names = array();
           foreach ($objects as $T) {
               list($id, $pid, $pub, $flags, $topic, $deptId) = $T;
 
@@ -375,7 +375,8 @@ implements TemplateVariable, Searchable {
 // Anpassung Anfang: block parent helptopic (globale Einstellung)
               $topics[$id]['notSelectable'] = ($cfg && $cfg->get('blockParentTopic') && in_array($id, $pids)) ? 1 : 0;
 // Anpassung Ende: block parent helptopic (globale Einstellung)
-              while (($pid = $info['pid']) && ($info = $topics[$info['pid']])) {
+              while (($pid = $info['pid']) && isset($topics[$pid])) {
+                  $info = $topics[$pid];
 /* Anpassung Anfang: help-topic-drop-down (jsTree) - use parameter $getPathNames
                   $name = sprintf('%s / %s', $localize_this($pid, $info['topic']),
 */
