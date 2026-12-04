@@ -111,5 +111,7 @@
         "next": "n\u00e4chstes",
         "Any changes or info you've entered will be discarded!": "Alle \u00c4nderungen oder Informationen, die Sie eingegeben haben, werden verworfen!",
         "Also delete all associated tickets and attachments": "Auch alle zugeh\u00f6rigen Tickets und Anh\u00e4nge l\u00f6schen",
+        "Search failed": "Suche fehlgeschlagen",
+        "Please try again.": "Bitte versuchen Sie es erneut.",
     };
 })(jQuery);
