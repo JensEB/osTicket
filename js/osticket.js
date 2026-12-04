@@ -40,6 +40,9 @@ $(document).ready(function(){
         var fObj = $(this).closest('form');
         if(fObj.data('changed')){
             $('input[type=submit]', fObj).removeAttr('style');
+/* Anpassung Anfang: mark client submit button on change with class, not color - remove class on reset */
+            $('input[type=submit]', fObj).removeClass('submitBtnFormChanged');
+/* Anpassung Ende: mark client submit button on change with class, not color - remove class on reset */
             $('label', fObj).removeAttr('style');
             $('label', fObj).removeClass('strike');
             fObj.data('changed', false);
