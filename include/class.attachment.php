@@ -292,6 +292,19 @@ extends InstrumentedList {
                     'type' => $this->key['type']
                 ))->first();
 
+// Anpassung Anfang: unique key file_object (file_id, object_id) ignores the type
+            // A file already referenced by another object type with the same id
+            // (e.g. FAQ 13 and page 13) can not be referenced again - the INSERT
+            // fails with "Duplicate entry" (DB error log and alert mail). Skip it.
+            if (!isset($existing) && isset($this->key['object_id'], $this->key['type'])
+                    && Attachment::objects()->filter(array(
+                        'file_id' => $fileId,
+                        'object_id' => $this->key['object_id'],
+                    ))->exclude(array('type' => $this->key['type']))->exists()) {
+                $i[] = $fileId; // as before: the reference was never created
+                continue;
+            }
+// Anpassung Ende: unique key file_object (file_id, object_id) ignores the type
             $att = $this->add(isset($existing) ? $existing : new Attachment(array(
                 'file_id' => $fileId,
                 'inline' => $_inline ? 1 : 0,
