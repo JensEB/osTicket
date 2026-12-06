@@ -370,7 +370,7 @@ define('GIT_VERSION', 'c0cb19a'); // Set by installer
 define('MAJOR_VERSION', '1.18');
 define('THIS_VERSION', 'v1.18.5'); // Set by installer
 // Anpassung Anfang: set de-Version
-define('DE_VERSION', '0');
+define('DE_VERSION', '1');
 // set type
 define('DE_VERSION_TYPE', 'FREE');
 // Anpassung Ende:  set de-Version
