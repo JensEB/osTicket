@@ -4,6 +4,62 @@ Neueste Version oben. Die Release Notes des offiziellen osTicket stehen in `WHAT
 
 ---
 
+## v1.18.5 Patch 1 (Dezember 2026)
+
+Korrekturen zu Patch 0. Keine Datenbankänderung, nur Dateien austauschen.
+
+### Was behoben wurde
+
+- **Hilfethemen ohne übergeordnetes Thema:** Fehlte das übergeordnete Thema eines Hilfethemas (z. B. direkt in der
+  Datenbank gelöscht), brachen das Agenten-Dashboard und andere Seiten mit einem Fatal Error ab. Das verwaiste
+  Unterthema wird jetzt ausgeblendet. Übernommen aus osTicket (Pull Request #7038).
+- **Auswahlbaum der Hilfethemen:** Namen mit Anführungszeichen oder Backslash ließen das Auswahlfeld leer bleiben;
+  HTML in Namen wurde ausgeführt. Namen werden jetzt korrekt maskiert, das Feld zeigt den Pfad als Klartext. In
+  übersetzten Auswahltexten (z. B. „— Hilfethema auswählen —“) steht kein `\` mehr vor Apostrophen. Im
+  Kundenformular „Neues Ticket“ werden die Namen der Hilfethemen ebenfalls maskiert.
+- **Fehlermails „Duplicate entry … for key 'file_object'“:** Eingebettete Bilder, die bereits einem anderen Objekt
+  mit derselben ID zugeordnet sind, erzeugten beim Speichern einen Datenbankfehler mit Fehlermail. Das betraf schon
+  die Standarddaten (Logo in der E-Mail-Vorlage und auf der Seite „Zwei-Faktor-Authentifizierung“). Die Bilder
+  bleiben wie bisher erhalten; der Fehler tritt nicht mehr auf.
+- **Zeiterfassung 2.0.5:** Lief der Cron während der Migration nach einem Update, griff die tägliche Bereinigung auf
+  die noch nicht angelegte Tabelle `…timesheet_log` zu (Datenbankfehler mit Fehlermail). Die Bereinigung wartet
+  jetzt, bis die Migration abgeschlossen ist.
+- **Kundenportal:** „Zurücksetzen“ hebt die Markierung des Absenden-Knopfs wieder auf.
+- **Deutsche Übersetzung** der neuen Texte aus osTicket 1.18.5 (u. a. E-Mail-Adresse ändern, Registrierung,
+  Fehlermeldungen).
+- Thread-Suche: Die Anzahl der Treffer aus der Anfrage wird wie bei allen anderen Suchen auf 25 begrenzt
+  (vorsorglich).
+
+### Hinweise für Administratoren
+
+1. **Keine Datenbankänderung.** Das Update besteht nur aus dem Austausch der Dateien; der Upgrader muss nicht laufen.
+2. **Browser-Cache:** Geändert wurden `js/jstree_element.js`, `js/osticket.js` und die deutschen JavaScript-Texte.
+   Bis der Browser die neuen Dateien lädt, gilt das alte Verhalten; bei Bedarf Seite neu laden (Strg+F5).
+3. **Fehlermails nach Patch 0:** Meldungen „Duplicate entry '…' for key 'file_object'“ und
+   „Table '…timesheet_log' doesn't exist“ waren unbedenklich; es gingen keine Daten verloren.
+4. **Eigene Themes für den Kundenbereich:** Die mit 1.18.5 neue Seite „E-Mail-Adresse ändern“ gibt ihr HTML jetzt
+   über `include/client/email-change.inc.php` aus und kann wie die übrigen Kundenseiten im Theme ersetzt werden.
+5. **Plugins:** Zeiterfassung (`time_recording.phar`) auf 2.0.5 aktualisiert. Die übrigen Plugins sind unverändert.
+
+### Commits in diesem Release
+
+Alle neuen Commits gegenüber osTicket FREE v1.18.5 Patch 0, in zeitlicher Reihenfolge. Nicht aufgeführt sind
+Commits, die nur Zweige zusammenführen oder nur Release Notes bzw. README ändern.
+
+#### osTicket FREE – 9 Commits
+
+- `b12c5b0a` FREE: Hilfethemen mit fehlendem übergeordneten Thema ohne Fatal Error (upstream PR #7038)
+- `1a27d892` FREE: E-Mail-Adresse ändern - Ausgabe in Template verschoben (email-change.inc.php)
+- `bf3e54ac` FREE: Hilfethemen-Namen im Auswahlbaum (jsTree) und im Kundenformular maskiert
+- `d42ad464` FREE: Deutsche Übersetzung für die neuen Texte aus osTicket 1.18.5
+- `1355c2ab` FREE: Kundenportal - "Zurücksetzen" entfernt die Markierung des Absenden-Knopfs
+- `8b64299b` FREE: Thread-Suche - limit aus der Anfrage begrenzt
+- `2c497c83` FREE: Anhänge - kein fehlschlagendes INSERT bei gleicher Objekt-ID anderer Typen
+- `f4a7db6e` FREE: Update plugin time\_recording to v2.0.5
+- `472d1f8f` FREE: set patch 1 flag
+
+---
+
 ## v1.18.5 Patch 0 (Dezember 2026)
 
 **Sicherheitsupdate, bitte umgehend installieren.**
