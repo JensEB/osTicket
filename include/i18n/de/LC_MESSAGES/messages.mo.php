@@ -4377,7 +4377,7 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'An email change was requested for your help desk account. Your current address remains active until the new address is confirmed.' => 'Für Ihr Helpdesk-Konto wurde eine Änderung der E-Mail-Adresse angefordert. Ihre bisherige Adresse bleibt aktiv, bis die neue Adresse bestätigt ist.',
   'Change email address' => 'E-Mail-Adresse ändern',
   'Change Email Address' => 'E-Mail-Adresse ändern',
-  'Check that inbox for the confirmation link. A new request will replace this one.' => 'Den Bestätigungslink finden Sie in diesem Postfach. Eine neue Anforderung ersetzt diese.',
+  'Check that inbox for the confirmation link. A new request will replace this one.' => 'Den Bestätigungslink finden Sie in diesem Postfach. Eine neue Anforderung ersetzt die bisherige.',
   'Check that inbox for the confirmation link. Your current email remains active until confirmation.' => 'Den Bestätigungslink finden Sie in diesem Postfach. Ihre bisherige E-Mail-Adresse bleibt bis zur Bestätigung aktiv.',
   'Check the new address for a confirmation link. Your current address remains active until you confirm it.' => 'Wir haben einen Bestätigungslink an die neue Adresse gesendet. Ihre bisherige Adresse bleibt aktiv, bis Sie die neue Adresse bestätigen.',
   'Confirm a new email address before using it.' => 'Eine neue E-Mail-Adresse muss vor der Verwendung bestätigt werden.',
@@ -4400,7 +4400,7 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Pending email change to' => 'Ausstehende Änderung der E-Mail-Adresse auf',
   'Please try again.' => 'Bitte versuchen Sie es erneut.',
   'Search failed' => 'Suche fehlgeschlagen',
-  'Search is still running. Please wait.' => 'Die Suche läuft noch. Bitte warten.',
+  'Search is still running. Please wait.' => 'Die Suche läuft noch. Bitte warten Sie.',
   'Select a public Help Topic' => 'Wählen Sie ein öffentliches Hilfethema',
   'Select an active department' => 'Wählen Sie eine aktive Abteilung',
   'Send Confirmation' => 'Bestätigung senden',
@@ -4540,6 +4540,12 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Creatable' => 'Erstellbar',
   'Making fields <em>Creatable</em> allows agents and endusers to create information in this field.' => 'Wenn Felder <em>erstellbar</em> gemacht werden, ist es für Kunden und Agenten möglich, Inhalte in dieses Feld einzutragen.',
 // PlusAnpassung Ende: dynamic form fields - set view flags to viewOnly and add createFlag to allow/deny create information
+// PlusAnpassung Anfang: Texte der Plus-Anpassungen (1.18.5)
+  '%s: Access denied' => '%s: Zugang verweigert',
+  'API key not found/active or source IP/hostname not authorized' => 'API-Schlüssel wurde nicht gefunden/ist nicht aktiv oder Quell-IP-Adresse/Hostname ist nicht autorisiert',
+  'Entry' => 'Eintrag',
+  'Task #%s - %s' => 'Aufgabe #%s - %s',
+// PlusAnpassung Ende: Texte der Plus-Anpassungen (1.18.5)
   'Global Search' => 'Globale Suche',
   'Temporary folder' => 'Temporäres Verzeichnis',
   'Temporary folder is not defined or not a valid folder' => 'Temporäres Verzeichnis ist nicht definiert oder kein gültiges Verzeichns',
