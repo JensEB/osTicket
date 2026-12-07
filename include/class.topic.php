@@ -360,12 +360,12 @@ implements TemplateVariable, Searchable {
               $T = CustomDataTranslation::translate($tag);
               return $T != $tag ? $T : $default;
           };
-// Anpassung Anfang: block parent helptopic (globale Einstellung)
+/* Anpassung Anfang: block parent helptopic (globale Einstellung) - parents are blocked in getHelpTopicsTreeData
             $pids = [];
             foreach ($topics AS $t) {
                 if($t['pid']) { $pids[] = $t['pid']; }
             }
-// Anpassung Ende: block parent helptopic (globale Einstellung)
+   Anpassung Ende: block parent helptopic (globale Einstellung) */
 
           // Resolve parent names
           foreach ($topics as $id=>$info) {
@@ -373,7 +373,9 @@ implements TemplateVariable, Searchable {
               $loop = array($id=>true);
               $parent = false;
 // Anpassung Anfang: block parent helptopic (globale Einstellung)
-              $topics[$id]['notSelectable'] = ($cfg && $cfg->get('blockParentTopic') && in_array($id, $pids)) ? 1 : 0;
+//            $topics[$id]['notSelectable'] = ($cfg && $cfg->get('blockParentTopic') && in_array($id, $pids)) ? 1 : 0;
+              // Blocked parents depend on the subtopics the viewer can see -> getHelpTopicsTreeData
+              $topics[$id]['notSelectable'] = 0;
 // Anpassung Ende: block parent helptopic (globale Einstellung)
               while (($pid = $info['pid']) && isset($topics[$pid])) {
                   $info = $topics[$pid];
@@ -492,6 +494,22 @@ implements TemplateVariable, Searchable {
 // Anpassung Ende: block parent helptopic (globale Einstellung)
                           ];
         }
+// Anpassung Anfang: block parent helptopic (globale Einstellung)
+        // Block parent topics only if at least one of their subtopics is shown
+        // in this selection - subtopics hidden by restrictions, status or
+        // department must not make the parent unselectable.
+        if ($cfg && $cfg->get('blockParentTopic') && !$opts['ignoreRestrictions']) {
+            $shownParents = array();
+            foreach ($data as $tid => $item) {
+                if ($tid && $item['pid'])
+                    $shownParents[$item['pid']] = true;
+            }
+            foreach ($data as $tid => $item) {
+                if ($tid && isset($shownParents[$tid]))
+                    $data[$tid]['selectable'] = false;
+            }
+        }
+// Anpassung Ende: block parent helptopic (globale Einstellung)
         return $data;
     }
 

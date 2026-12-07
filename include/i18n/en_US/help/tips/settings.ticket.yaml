@@ -167,7 +167,8 @@ blockParentTopic:
     title: Block parent topics
     content: >
         Useful in nested topics, if the parent topic should not be selectable.<br>
-        Changeable for each topic, if not global blocked.
+        Changeable for each topic, if not global blocked.<br>
+        A topic is only blocked if at least one of its subtopics is shown in the selection.
 # Anpassung Ende: block parent helptopic (globale Einstellung)
 # PlusAnpassung Anfang: helptopic restrictions
 orgRestrictToTopics:

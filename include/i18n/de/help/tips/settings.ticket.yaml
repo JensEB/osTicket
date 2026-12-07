@@ -147,7 +147,8 @@ blockParentTopic:
   content: >
     Hilfreich bei verschachtelten Hilfethemen, wenn es nicht möglich sein soll,
     übergeordnete Hilfethemen auszuwählen.<br>Für jedes Hilfethema separat
-    änderbar, sofern dies nicht global gesperrt ist.
+    änderbar, sofern dies nicht global gesperrt ist.<br>Gesperrt wird ein Hilfethema nur,
+    wenn in der Auswahl mindestens eines seiner Unterthemen angezeigt wird.
 # Anpassung Ende: block parent helptopic (globale Einstellung)
 # PlusAnpassung Anfang: helptopic restrictions
 orgRestrictToTopics:
