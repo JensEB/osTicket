@@ -4494,7 +4494,7 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Resubmission deleted' => 'Wiedervorlage gelöscht',
   '%s opened earlier' => '%s früher geöffnet',
   'Unknown status_id: %d' => 'Unbekannte status_id: %d',
-  'Error reopen %s #$s by Resubmission' => 'Fehler beim Wiedereröffnen bei %s #$s durch die Wiedervorlage',
+  'Error reopen %s #%s by Resubmission' => 'Fehler beim Wiedereröffnen bei %s #%s durch die Wiedervorlage',
   'Reopen failed for %s #%s!' => 'Wiedereröffnen fehlgeschlagen für %s #%s!',
   'Please check this %s manually.' => 'Bitte prüfen Sie diese(s) %s manuell.',
   '%1$s #%2$s was reopened by %3$s' => '%1$s #%2$s wurde wieder eröffnet durch %3$s',
@@ -4555,6 +4555,15 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Agent who created the task' => 'Ersteller der Aufgabe',
   'Task activity templates' => 'Aufgaben-Aktivitätsvorlagen',
   'Task assignment and transfer templates' => 'Aufgaben-Zuweisung und -Transfer',
+  'Current Month' => 'Aktueller Monat',
+  'Total Time' => 'Gesamtzeit',
+  'Closed processing times are assigned to the month of closure. Open ticket times include all currently open tickets.' => 'Abgeschlossene Bearbeitungszeiten werden dem Monat des Abschlusses zugeordnet. Die Zeiten für offene Tickets umfassen alle aktuell offenen Tickets.',
+// PlusAnpassung Anfang: linking tickets - show link icon with preview for parent and child tickets in the link dialog
+  'This ticket is a child ticket of #%1$s - %2$s' => 'Das Ticket ist ein untergeordnetes Ticket von #%1$s - %2$s',
+// PlusAnpassung Ende: linking tickets - show link icon with preview for parent and child tickets in the link dialog
+// PlusAnpassung Anfang: related tickets tab - show siblings of linked child tickets and mark the parent ticket
+  'Parent Ticket' => 'Übergeordnetes Ticket',
+// PlusAnpassung Ende: related tickets tab - show siblings of linked child tickets and mark the parent ticket
 
   0 => 
   array (
