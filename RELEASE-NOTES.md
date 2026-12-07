@@ -4,6 +4,43 @@ Neueste Version oben. Die Release Notes des offiziellen osTicket stehen in `WHAT
 
 ---
 
+## v1.18.5 Patch 2 (in Vorbereitung)
+
+Korrekturen zu Patch 1. Keine Datenbankänderung, nur Dateien austauschen.
+
+### Was behoben wurde
+
+- **Übergeordnete Hilfethemen sperren** (*Admin-Panel → Einstellungen → Tickets*): Die Einstellung sperrte jedes
+  Hilfethema mit Unterthemen, auch wenn keines der Unterthemen angezeigt wurde (z. B. deaktiviert, nur intern oder
+  für die Abteilung des Agenten nicht freigegeben). Das Thema war dann sichtbar, ließ sich aber nicht auswählen.
+  Gesperrt wird ein Hilfethema jetzt nur noch, wenn in der Auswahl mindestens eines seiner Unterthemen erscheint.
+  Der Hilfetext der Einstellung wurde ergänzt.
+- **Zeiterfassung 2.0.6:** Der Dialog „Bearbeitungszeit ändern“ und die Seite „Zeittypen“ lehnen Eingaben ab, die
+  als Liste statt als Text übermittelt werden. Bisher wurde in diesem Fall als Grund bzw. Zeittyp „Array“
+  gespeichert. Betraf nur berechtigte Agenten bzw. Admins (Ergebnis der Sicherheitsprüfung des Plugins).
+- **Deutsche Übersetzung:** einheitliche Sie-Form („Die Suche läuft noch. Bitte warten Sie.“) und klarere
+  Formulierung beim Ändern der E-Mail-Adresse („Eine neue Anforderung ersetzt die bisherige.“).
+
+### Hinweise für Administratoren
+
+1. **Keine Datenbankänderung.** Das Update besteht nur aus dem Austausch der Dateien; der Upgrader muss nicht laufen.
+2. **Übergeordnete Hilfethemen:** Bei eingeschalteter Einstellung „Übergeordnete Hilfethemen sperren“ können Themen,
+   deren Unterthemen alle ausgeblendet sind, wieder ausgewählt werden.
+3. **Plugins:** Zeiterfassung (`time_recording.phar`) auf 2.0.6 aktualisiert. Die übrigen Plugins sind unverändert.
+
+### Commits in diesem Release
+
+Alle neuen Commits gegenüber osTicket FREE v1.18.5 Patch 1, in zeitlicher Reihenfolge. Nicht aufgeführt sind
+Commits, die nur Zweige zusammenführen oder nur Release Notes bzw. README ändern.
+
+#### osTicket FREE – 3 Commits
+
+- `0fae737e` FREE: Update plugin time\_recording to v2.0.6
+- `140df961` FREE: Deutsche Übersetzung - Formulierungen und Texte der Plus-Anpassungen
+- `ab11fd54` FREE: Übergeordnete Hilfethemen nur sperren, wenn ein Unterthema sichtbar ist
+
+---
+
 ## v1.18.5 Patch 1 (Dezember 2026)
 
 Korrekturen zu Patch 0. Keine Datenbankänderung, nur Dateien austauschen.
