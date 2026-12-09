@@ -218,6 +218,35 @@ class TicketApiController extends ApiController {
             return $this->exerr(403, $error);
         }
 
+// Anpassung Anfang: Email loop detection before thread matching
+        // Mail sent by this system (signed Message-ID of this help desk) was
+        // fetched again, e.g. the system address and a user / alert address
+        // share one mailbox. Since 1.18.5 the thread lookup requires a known
+        // sender (Thread::getEmailSender()); a system address is none, so the
+        // loop check in ThreadEntry::postEmail() was not reached anymore and a
+        // new ticket with an empty body (quoted reply stripped) was created.
+        if (!empty($data['mid'])
+                && ($info = osTicket\Mail\Mailer::decodeMessageId($data['mid']))
+                && !empty($info['loopback'])) {
+            global $ost;
+            if ($ost)
+                $ost->log(LOG_ERR, _S('Email loop detected'), sprintf(
+                _S('It appears as though %s is being used as a forwarded or fetched email account and is also being used as a user / system account. Please correct the loop or seek technical assistance.\n\n%s'),
+                $data['email'], $data['header']),
+
+                // This is quite intentional -- don't continue the loop
+                false,
+                // Force the message, even if logging is disabled
+                true);
+            // Reporting success so the email can be moved or deleted.
+            if (!empty($info['threadId'])
+                    && ($thread = Thread::lookup($info['threadId']))
+                    && ($object = $thread->getObject()))
+                return $object;
+            return true;
+        }
+// Anpassung Ende: Email loop detection before thread matching
+
         $seen = false;
         if (($entry = ThreadEntry::lookupByEmailHeaders($data, $seen))
             && ($message = $entry->postEmail($data))
