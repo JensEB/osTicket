@@ -857,7 +857,7 @@ class DynamicFormField extends VerySimpleModel {
 
     function setRequirementMode($mode) {
         $modes = $this->getAllRequirementModes();
-        if (!isset($modes[$mode]))
+        if ($mode === null || !isset($modes[$mode]))
             return false;
 
         $info = $modes[$mode];
@@ -1539,6 +1539,8 @@ class DynamicFormEntryAnswer extends VerySimpleModel {
 
 class SelectionField extends FormField {
     static $widget = 'ChoicesWidget';
+
+    var $_choices;
 
     function getListId() {
         list(,$list_id) = explode('-', $this->get('type'));

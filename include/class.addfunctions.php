@@ -61,7 +61,9 @@ class addFunc {
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, TRUE);
         $chreturn = curl_exec($ch);
         $chcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        // curl_close() has no effect since PHP 8.0 (deprecated in 8.5)
+        if (PHP_VERSION_ID < 80000)
+            curl_close($ch);
         // 1.18.5-Review: nur eine Antwort im Format "1.18.5p0" akzeptieren
         if ($chcode == 200 && is_string($chreturn)
                 && self::isValidVersionString($chreturn = trim($chreturn))) { // 200 = OK

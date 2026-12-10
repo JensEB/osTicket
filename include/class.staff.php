@@ -179,7 +179,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
     }
 
     function getAuthBackend() {
-        list($bk, ) = explode(':', $this->getAuthKey());
+        list($bk, ) = explode(':', (string) $this->getAuthKey());
 
         // If administering a user other than yourself, fallback to the
         // agent's declared backend, if any
@@ -200,7 +200,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
     // gets configured backends
     function get2FAConfig($id) {
         $config =  $this->getConfig();
-        return isset($config[$id]) ?
+        return (isset($id) && isset($config[$id])) ?
             JsonDataParser::decode($config[$id]) : array();
     }
 
@@ -1108,7 +1108,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
             $fields = array("{$path}lastname", "{$path}firstname");
             break;
         default:
-            $fields = array("${path}firstname", "${path}lastname");
+            $fields = array("{$path}firstname", "{$path}lastname");
         }
 
         return $fields;

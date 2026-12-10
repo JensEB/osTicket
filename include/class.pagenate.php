@@ -14,6 +14,7 @@
     vim: expandtab sw=4 ts=4 sts=4:
 **********************************************************************/
 
+#[\AllowDynamicProperties]
 class PageNate {
 
     var $start;

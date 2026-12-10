@@ -54,6 +54,7 @@
  * second parameter in the constructor (e.g. whenusing very large MO files
  * that you don't want to keep in memory)
  */
+#[\AllowDynamicProperties]
 class gettext_reader {
   //public:
    var $error = 0; // public variable that holds error code (0 if no error)

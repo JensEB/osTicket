@@ -220,7 +220,7 @@ else
                 else
                     $status = __('Guest');
 // Anpassung Anfang: org on userlist
-                $group = (strlen($U['org__name']))?$U['org__name']:__('None');
+                $group = (strlen((string) $U['org__name']))?$U['org__name']:__('None');
 // Anpassung Ende: org on userlist
 
                 $sel=false;

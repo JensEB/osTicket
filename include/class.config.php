@@ -15,6 +15,7 @@
 **********************************************************************/
 require_once INCLUDE_DIR . 'class.orm.php';
 
+#[\AllowDynamicProperties]
 class Config {
     var $config = array();
 
@@ -225,6 +226,12 @@ class OsticketConfig extends Config {
     var $defaultEmail;  //Default Email
     var $alertEmail;  //Alert Email
     var $defaultSMTPEmail; //Default  SMTP Email
+    var $defaultSmtpAccount;
+    var $defaultPriority;
+    var $defaultTemplate;
+    var $landing_page;
+    var $offline_page;
+    var $thankyou_page;
 
     var $defaults = array(
         'allow_pw_reset' =>     true,
@@ -289,7 +296,7 @@ class OsticketConfig extends Config {
     }
 
     function lastModified($key=false) {
-        return max(array_map(array('parent', 'lastModified'),
+        return max(array_map(function($k) { return parent::lastModified($k); },
             array_keys($this->config)));
     }
 
@@ -520,7 +527,7 @@ class OsticketConfig extends Config {
     }
 
     function getAllowIframes() {
-        return str_replace(array(', ', ','), array(' ', ' '), $this->get('allow_iframes')) ?: "'self'";
+        return str_replace(array(', ', ','), array(' ', ' '), (string) $this->get('allow_iframes')) ?: "'self'";
     }
 
     function getIframeWhitelist() {
@@ -1209,7 +1216,7 @@ class OsticketConfig extends Config {
 
     /* Attachments */
     function getAllowedFileTypes() {
-        return trim($this->get('allowed_filetypes'));
+        return trim((string) $this->get('allowed_filetypes'));
     }
 
     function emailAttachments() {

@@ -133,6 +133,7 @@ class TnefStreamReader implements Iterator {
                 $sum, $block['checksum']));
     }
 
+    #[\ReturnTypeWillChange]
     function next() {
         if ($this->length - $this->pos < 11) {
             $this->current = false;
@@ -151,18 +152,22 @@ class TnefStreamReader implements Iterator {
             $this->check($this->current);
     }
 
+    #[\ReturnTypeWillChange]
     function current() {
         return $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function key() {
         return $this->current['type'];
     }
 
+    #[\ReturnTypeWillChange]
     function valid() {
         return (bool) $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function rewind() {
         // Skip signature and attach-key
         $this->pos = 6;
@@ -297,10 +302,12 @@ class TnefAttributeStreamReader extends TnefStreamReader {
             throw new TnefException('Invalid TNEF attribute count');
     }
 
+    #[\ReturnTypeWillChange]
     function valid() {
         return $this->count && $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function rewind() {
         $this->pos = 4;
     }
@@ -417,6 +424,7 @@ class TnefAttributeStreamReader extends TnefStreamReader {
         }
     }
 
+    #[\ReturnTypeWillChange]
     function next() {
         if ($this->count <= 0) {
             return $this->current = false;
@@ -486,6 +494,7 @@ class TnefAttributeStreamReader extends TnefStreamReader {
         );
     }
 
+    #[\ReturnTypeWillChange]
     function key() {
         return $this->current['name'];
     }

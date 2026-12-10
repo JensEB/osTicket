@@ -18,6 +18,7 @@
  * Form template, used for designing the custom form and for entering custom
  * data for a ticket
  */
+#[\AllowDynamicProperties]
 class Form {
     static $renderer = 'GridFluidLayout';
     static $id = 0;
@@ -32,6 +33,10 @@ class Form {
 
     var $_errors = null;
     var $_source = false;
+    // Instance id (the static $id is the class default)
+    var $_id = null;
+    var $_clean;
+    var $type;
 
     function __construct($source=null, $options=array()) {
 
@@ -43,17 +48,17 @@ class Form {
         if (isset($options['notice']))
             $this->notice = $options['notice'];
         if (isset($options['id']))
-            $this->id = $options['id'];
+            $this->_id = $options['id'];
 
         // Use POST data if source was not specified
         $this->_source = $source ?: $_POST;
     }
 
     function getFormId() {
-        return @$this->id ?: static::$id;
+        return $this->_id ?: static::$id;
     }
     function setId($id) {
-        $this->id = $id;
+        $this->_id = $id;
     }
 
     function setNotice($notice) {
@@ -590,6 +595,7 @@ extends Cell {
 
 require_once(INCLUDE_DIR . "class.json.php");
 
+#[\AllowDynamicProperties]
 class FormField {
     static $widget = false;
 
@@ -606,6 +612,7 @@ class FormField {
     var $_errors = array();
     var $_widget;
     var $answer;
+    var $value;
     var $parent;
     var $presentation_only = false;
 
@@ -1741,7 +1748,7 @@ class PhoneField extends FormField {
         parent::validateEntry($value);
         $config = $this->getConfiguration();
         # Run validator against $this->value for email type
-        list($phone, $ext) = explode("X", $value, 2);
+        list($phone, $ext) = explode("X", (string) $value, 2) + [null, null];
         if ($phone && (
                 !is_numeric($phone) ||
                 strlen($phone) < $config['digits']))
@@ -1757,14 +1764,14 @@ class PhoneField extends FormField {
     function parse($value) {
         // NOTE: Value may have a legitimate 'X' to separate the number and
         // extension parts. Don't remove the 'X'
-        $val = preg_replace('/[^\dX]/', '', $value);
+        $val = preg_replace('/[^\dX]/', '', (string) $value);
         // Pass completely-incorrect string for validation error
         return $val ?: $value;
     }
 
     function toString($value) {
         $config = $this->getConfiguration();
-        list($phone, $ext) = explode("X", $value, 2);
+        list($phone, $ext) = explode("X", (string) $value, 2) + [null, null];
         switch ($config['format']) {
         case 'us':
             $phone = Format::phone($phone);
@@ -2894,7 +2901,7 @@ class TopicWidget extends ChoicesWidget {
 
         $have_def = false;
         // We don't consider the 'default' when rendering in 'search' mode
-        if (!strcasecmp($mode, 'search')) {
+        if (!strcasecmp((string) $mode, 'search')) {
             $def_val = $prompt;
         } else {
             $showdefault = true;
@@ -4572,8 +4579,14 @@ class InlineFormWidget extends Widget {
     }
 }
 
+#[\AllowDynamicProperties]
 class Widget {
     static $media = null;
+
+    var $field;
+    var $name;
+    var $id;
+    var $value;
 
     function __construct($field) {
         $this->field = $field;
@@ -4649,7 +4662,7 @@ class TextboxWidget extends Widget {
                         $v = $v ? 'on' : 'off';
                     $attrs[$k] = '"'.$v.'"';
                     break;
-                case 'disabled';
+                case 'disabled':
                     $attrs[$k] = '"disabled"';
                     break;
                 case 'translatable':
@@ -4807,7 +4820,7 @@ class TextareaWidget extends Widget {
 class PhoneNumberWidget extends Widget {
     function render($options=array()) {
         $config = $this->field->getConfiguration();
-        list($phone, $ext) = explode("X", $this->value);
+        list($phone, $ext) = explode("X", (string) $this->value) + [null, null];
         ?>
         <input id="<?php echo $this->id; ?>" type="tel" name="<?php echo $this->name; ?>" value="<?php
         echo Format::htmlchars($phone); ?>"/><?php
@@ -4863,7 +4876,7 @@ class ChoicesWidget extends Widget {
 
         $have_def = false;
         // We don't consider the 'default' when rendering in 'search' mode
-        if (!strcasecmp($mode, 'search')) {
+        if (!strcasecmp((string) $mode, 'search')) {
             $def_val = $prompt;
         } else {
             $showdefault = true;

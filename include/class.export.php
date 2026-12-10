@@ -329,7 +329,9 @@ static function departmentMembers($dept, $agents, $filename='', $how='csv') {
     exit;
   }
 
-  static function audits($type, ?string $filename, ?string $tableInfo, ?string $object, ?string $how='csv', ?bool $show_viewed=true, ?array $data=array(), CsvExporter $exporter) {
+  static function audits($type, ?string $filename, ?string $tableInfo, ?string $object, ?string $how='csv', ?bool $show_viewed=true, ?array $data=array(), ?CsvExporter $exporter=null) {
+      if (!$exporter)
+          return false;
       $headings = array('Description', 'Timestamp', 'IP');
       switch ($type) {
           case 'audit':
@@ -979,7 +981,9 @@ class TicketZipExporter {
         $zipfile = tempnam(sys_get_temp_dir(), 'zip');
         try {
             $zip = new ZipArchive();
-            if (!$zip->open($zipfile, ZipArchive::CREATE))
+            // tempnam() creates an empty file: overwrite it (PHP 8.5 deprecates
+            // opening an empty file as ZIP archive)
+            if (!$zip->open($zipfile, ZipArchive::CREATE | ZipArchive::OVERWRITE))
                 return;
 
             $prefix = "{$this->ticket->getNumber()}";

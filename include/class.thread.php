@@ -1675,7 +1675,7 @@ implements TemplateVariable {
         $childEntries = array();
         foreach ($entries as $i=>$E) {
             if ($ticket) {
-                $extra = json_decode($E->getMergeData(), true);
+                $extra = json_decode((string) $E->getMergeData(), true);
                 //separated entries
                 if ($ticket->getMergeType() == 'separate') {
                     if ($extra['thread']) {
@@ -3016,6 +3016,8 @@ class HtmlThreadEntryBody extends ThreadEntryBody {
     function extractEmbeddedHtmlImages($body, $config=false) {
         global $cfg;
 
+        if ($body === null)
+            return '';
         if (stripos((string) $body, 'data:') === false)
             return $body;
 

@@ -2007,6 +2007,7 @@ extends ChoiceField {
     }
 }
 
+#[\AllowDynamicProperties]
 class QueueColumnCondition {
     var $config;
     var $queue;
@@ -2215,6 +2216,7 @@ extends ChoiceField {
     }
 }
 
+#[\AllowDynamicProperties]
 class LazyDisplayWrapper {
     function __construct($field, $value) {
         $this->field = $field;
@@ -2321,7 +2323,7 @@ extends VerySimpleModel {
             $secondary = CustomQueue::getOrmPath($this->secondary);
             if (($F = $fields[$primary]) && (list(,$field) = $F))
                 $this->_fields[$primary] = $field;
-            if ((isset($fields[$secondary]) && ($F = $fields[$secondary])) && (list(,$field) = $F))
+            if ($secondary && isset($fields[$secondary]) && ($F = $fields[$secondary]) && (list(,$field) = $F))
                 $this->_fields[$secondary] = $field;
         }
         return $this->_fields;
@@ -2411,7 +2413,7 @@ extends VerySimpleModel {
         ) {
             return new LazyDisplayWrapper($F, $T);
         }
-        if (isset($fields[$secondary]) && ($F = $fields[$secondary])
+        if ($secondary && isset($fields[$secondary]) && ($F = $fields[$secondary])
             && ($T = $F->from_query($row, $secondary))
         ) {
             return new LazyDisplayWrapper($F, $T);
@@ -2477,7 +2479,7 @@ extends VerySimpleModel {
             $query = $this->addToQuery($query, $field,
                 CustomQueue::getOrmPath($this->primary, $query));
         }
-        if (isset($fields[$this->secondary]) && ($field = $fields[$this->secondary])) {
+        if ($this->secondary && isset($fields[$this->secondary]) && ($field = $fields[$this->secondary])) {
             $query = $this->addToQuery($query, $field,
                 CustomQueue::getOrmPath($this->secondary, $query));
         }
@@ -2509,7 +2511,7 @@ extends VerySimpleModel {
                     $field);
         }
 
-        if ($secondary = $fields[$this->secondary]) {
+        if ($this->secondary && ($secondary = ($fields[$this->secondary] ?? null))) {
             list(,$field) = $secondary;
             $keys[] = array(CustomQueue::getOrmPath($this->secondary,
                         $query), $field);

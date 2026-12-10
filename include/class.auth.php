@@ -1042,6 +1042,8 @@ abstract class ExternalUserAuthenticationBackend
  * This will be an exception in later versions of PHP
  */
 class AccessDenied extends Exception {
+    var $reason;
+
     function __construct($reason) {
         $this->reason = $reason;
         parent::__construct($reason);
@@ -1705,7 +1707,7 @@ extends PasswordPolicy {
                 sprintf('%s - %s', __('Password is too long'), __('maximum of 128 characters allowed')));
         }
         // XXX: Changing case is technicall changing the password
-        if (0 === strcasecmp($passwd, $current)) {
+        if (0 === strcasecmp((string) $passwd, (string) $current)) {
             throw new BadPassword(
                 __('New password MUST be different from the current password!'));
         }

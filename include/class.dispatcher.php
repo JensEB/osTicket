@@ -20,6 +20,7 @@
  * URL resolver and dispatcher. It's meant to be quite lightweight, so the
  * functions aren't separated
  */
+#[\AllowDynamicProperties]
 class Dispatcher {
     function __construct($file=false) {
         $this->urls = array();
@@ -36,7 +37,7 @@ class Dispatcher {
             unset($_POST['_method']);
         }
         // Decode URL for accurate matching
-        $url = urldecode($url);
+        $url = urldecode((string) $url);
         foreach ($this->urls as $matcher) {
             if ($matcher->matches($url)) {
                 return $matcher->dispatch($url, $args);
@@ -84,6 +85,7 @@ class Dispatcher {
     }
 }
 
+#[\AllowDynamicProperties]
 class UrlMatcher {
     function __construct($regex, $func, $args=false, $method=false) {
         # Add the slashes for the Perl syntax

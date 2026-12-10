@@ -323,8 +323,10 @@ class Bootstrap {
             // Use UTF-8 for all multi-byte string encoding
             mb_internal_encoding('utf-8');
         }
-        if (extension_loaded('iconv'))
-            iconv_set_encoding('internal_encoding', 'UTF-8');
+        // iconv.internal_encoding is deprecated since PHP 5.6 - iconv
+        // uses default_charset instead
+        if (extension_loaded('iconv') && !ini_get('default_charset'))
+            ini_set('default_charset', 'UTF-8');
 
         if (intval(phpversion()) < 7) {
             function random_int($a, $b) {

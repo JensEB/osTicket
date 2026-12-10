@@ -3082,7 +3082,7 @@ implements RestrictedAccess, Threadable, Searchable {
         return true;
     }
 
-    function release(?array $info=array(), &$errors) {
+    function release(?array $info=array(), &$errors=array()) {
         if (isset($info['sid']) && isset($info['tid']))
             return $this->unassign();
         elseif (isset($info['sid']) && $this->setStaffId(0))

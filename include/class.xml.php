@@ -18,11 +18,15 @@
 
 class XmlDataParser {
 
+    var $parser;
+    var $content;
+    var $stack;
+
     function __construct() {
         $this->parser = xml_parser_create('utf-8');
-        xml_set_object($this->parser, $this);
-        xml_set_element_handler($this->parser, "startElement", "endElement");
-        xml_set_character_data_handler($this->parser, "content");
+        // xml_set_object() is deprecated (PHP 8.4) - pass callables instead
+        xml_set_element_handler($this->parser, array($this, "startElement"), array($this, "endElement"));
+        xml_set_character_data_handler($this->parser, array($this, "content"));
         xml_parser_set_option($this->parser, XML_OPTION_CASE_FOLDING, 0);
         xml_parser_set_option($this->parser, XML_OPTION_SKIP_WHITE, 1);
         $this->content = array();

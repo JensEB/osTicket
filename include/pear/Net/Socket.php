@@ -269,7 +269,8 @@ class Net_Socket extends PEAR
             return $this->raiseError('not connected');
         }
 
-        return socket_set_timeout($this->fp, $seconds, $microseconds);
+        // socket_set_timeout() is a deprecated alias (PHP 8.5)
+        return stream_set_timeout($this->fp, $seconds, $microseconds);
     }
 
     /**

@@ -98,7 +98,7 @@ class Packager extends Deployment {
         $streams = DatabaseMigrater::getUpgradeStreams(INCLUDE_DIR.'upgrader/streams/');
         $this->stdout->write(sprintf(
             '"v=1; m=%s; V=%s; c=%s; s=%s"',
-            MAJOR_VERSION, trim(`git describe`), substr(`git rev-parse HEAD`, 0, 7),
+            MAJOR_VERSION, trim((string) shell_exec('git describe')), substr((string) shell_exec('git rev-parse HEAD'), 0, 7),
             substr($streams['core'], 0, 8)
         ));
     }

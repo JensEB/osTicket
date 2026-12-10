@@ -780,6 +780,7 @@ extends VerySimpleModel {
  * the incoming tickets against the defined rules, and, if the email matches,
  * the ticket will be modified as described in the filter actions.
  */
+#[\AllowDynamicProperties]
 class TicketFilter {
 
     var $target;

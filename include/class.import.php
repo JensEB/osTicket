@@ -151,6 +151,7 @@ implements Iterator {
     }
 
     // Iterator interface -------------------------------------
+    #[\ReturnTypeWillChange]
     function rewind() {
         @fseek($this->stream, $this->start);
         if (ftell($this->stream) != $this->start)
@@ -158,16 +159,20 @@ implements Iterator {
         $this->row = 0;
         $this->next();
     }
+    #[\ReturnTypeWillChange]
     function valid() {
         return $this->current;
     }
+    #[\ReturnTypeWillChange]
     function current() {
         return $this->current;
     }
+    #[\ReturnTypeWillChange]
     function key() {
         return $this->row;
     }
 
+    #[\ReturnTypeWillChange]
     function next() {
         do {
             if (($csv = fgetcsv($this->stream, 4096, ",", "\"", "")) === false) {

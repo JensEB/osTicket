@@ -537,6 +537,7 @@ class EmailTemplateGroup {
     }
 }
 
+#[\AllowDynamicProperties]
 class EmailTemplate {
 
     var $id;

@@ -295,7 +295,7 @@ class PluginManager {
                 // and phar ignores sig verification.
                 // We need to protect from that by catching the warning
                 // Thanks, https://github.com/koto/phar-util
-                set_error_handler(array('self', 'throwException'));
+                set_error_handler(array(self::class, 'throwException'));
                 $ph = new Phar($p);
                 restore_error_handler();
                 // Verify the signature

@@ -44,7 +44,7 @@ implements TemplateVariable {
     }
 
     // Add Grace Period to datetime
-    function addGracePeriod(Datetime $date, BusinessHoursSchedule $schedule
+    function addGracePeriod(Datetime $date, ?BusinessHoursSchedule $schedule
             = null, &$timeline=array()) {
         global $cfg;
 

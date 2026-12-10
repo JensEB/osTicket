@@ -320,7 +320,7 @@ function db_real_escape($val, $quote=false) {
     global $__db;
 
     //Magic quotes crap is taken care of in main.inc.php
-    $val=$__db->real_escape_string($val);
+    $val=$__db->real_escape_string((string) $val);
 
     return ($quote)?"'$val'":$val;
 }

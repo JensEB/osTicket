@@ -27,6 +27,7 @@ use Symfony\Component\ClassLoader\UniversalClassLoader_osTicket;
 
 define('LOG_WARN',LOG_WARNING);
 
+#[\AllowDynamicProperties]
 class osTicket {
     var $loglevel=array(1=>'Error','Warning','Debug');
 

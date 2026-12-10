@@ -15,6 +15,7 @@
 **********************************************************************/
 require_once(INCLUDE_DIR.'class.app.php');
 
+#[\AllowDynamicProperties]
 class StaffNav {
 
     var $activetab;

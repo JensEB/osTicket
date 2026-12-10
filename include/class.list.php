@@ -336,7 +336,7 @@ class DynamicList extends VerySimpleModel implements CustomList {
         foreach ($this->getConfigurationForm()->getFields() as $f) {
             if (in_array($f->get('type'), array('text', 'datetime', 'phone')))
                 $prop_fields[] = $f;
-            if (strpos($f->get('type'), 'list-') === 0)
+            if (strpos((string) $f->get('type'), 'list-') === 0)
                 $prop_fields[] = $f;
 
             // 4 property columns max
@@ -1104,7 +1104,7 @@ class TicketStatusList extends CustomListHandler {
         foreach ($this->getConfigurationForm()->getFields() as $f) {
             if (in_array($f->get('type'), array('state', 'text', 'datetime', 'phone')))
                 $prop_fields[] = $f;
-            elseif (strpos($f->get('type'), 'list-') === 0)
+            elseif (strpos((string) $f->get('type'), 'list-') === 0)
                 $prop_fields[] = $f;
             elseif ($f->get('name') == 'description')
                 $prop_fields[] = $f;

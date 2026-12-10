@@ -76,7 +76,9 @@ class i18n_Compiler extends Module {
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         $result=curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        // curl_close() has no effect since PHP 8.0 (deprecated in 8.5)
+        if (PHP_VERSION_ID < 80000)
+            curl_close($ch);
 
         return array($code, $result);
     }
@@ -331,7 +333,7 @@ class i18n_Compiler extends Module {
         $info = array(
             'Build-Date' => date(DATE_RFC822),
             'Phrases-Version' => $po_header['x-osticket-major-version'],
-            'Build-Version' => trim(`git describe`),
+            'Build-Version' => trim((string) shell_exec('git describe')),
             'Build-Major-Version' => MAJOR_VERSION,
             'Language' => $po_header['language'],
             #'Phrases' =>
@@ -581,7 +583,7 @@ class i18n_Compiler extends Module {
             case T_FUNCTION:
                 $funcdef = true;
                 break;
-            case '{';
+            case '{':
                 $funcdef = false;
             case '(':
                 $parens++;
@@ -615,7 +617,7 @@ class i18n_Compiler extends Module {
         $lines = array(
             'msgid ""',
             'msgstr ""',
-            '"Project-Id-Version: osTicket '.trim(`git describe`).'\n"',
+            '"Project-Id-Version: osTicket '.trim((string) shell_exec('git describe')).'\n"',
             '"X-Osticket-Major-Version: '.MAJOR_VERSION.'\n"',
             '"POT-Create-Date: '.date('Y-m-d H:i O').'\n"',
             '"Report-Msgid-Bugs-To: support@osticket.com\n"',

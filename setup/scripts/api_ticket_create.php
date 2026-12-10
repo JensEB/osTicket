@@ -50,7 +50,9 @@ curl_setopt($ch, CURLOPT_FOLLOWLOCATION, FALSE);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
 $result=curl_exec($ch);
 $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+// curl_close() has no effect since PHP 8.0 (deprecated in 8.5)
+if (PHP_VERSION_ID < 80000)
+    curl_close($ch);
 
 if ($code != 201)
     die('Unable to create ticket: '.$result);

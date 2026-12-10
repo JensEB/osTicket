@@ -36,6 +36,8 @@ class JsonDataParser {
     }
 
     static function decode($contents, $assoc=true) {
+        if ($contents === null)
+            return null;
         if (function_exists("json_decode"))
             return json_decode($contents, $assoc);
 

@@ -11,11 +11,11 @@ $sortOptions=array(
         'type'=>'type');
 
 $orderWays=array('DESC'=>'-','ASC'=>'');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'name';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'name';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $pages = $pages->order_by(
-        $orderWays[strtoupper($_REQUEST['order'])] ?: ''
+        (($orderWays[strtoupper((string) ($_REQUEST['order'] ?? ''))] ?? null) ?: '')
         . $sortOptions[$sort]);
 }
 

@@ -24,7 +24,7 @@ class InconsistentModelException extends OrmException {
     function __construct() {
         // Drop the model cache (just incase)
         ModelMeta::flushModelCache();
-        call_user_func_array(array('parent', '__construct'), func_get_args());
+        parent::__construct(...func_get_args());
     }
 }
 
@@ -35,6 +35,7 @@ class InconsistentModelException extends OrmException {
  * This class is constructed and built automatically from the model's
  * ::getMeta() method using a class's ::$meta array.
  */
+#[\AllowDynamicProperties]
 class ModelMeta implements ArrayAccess {
 
     static $base = array(
@@ -865,6 +866,7 @@ trait WriteableAnnotatedModelTrait {
     }
 }
 
+#[\AllowDynamicProperties]
 class SqlFunction {
     var $alias;
 
@@ -1128,6 +1130,7 @@ class SqlAggregate extends SqlFunction {
     }
 }
 
+#[\AllowDynamicProperties]
 class QuerySet implements IteratorAggregate, ArrayAccess, Serializable, Countable {
     var $model;
 
@@ -1839,6 +1842,7 @@ extends CachedResultSet {
     }
 }
 
+#[\AllowDynamicProperties]
 class ModelInstanceManager
 implements IteratorAggregate {
     var $model;
@@ -2110,6 +2114,7 @@ implements IteratorAggregate {
     }
 }
 
+#[\AllowDynamicProperties]
 class InstrumentedList
 extends ModelResultSet {
     var $key;
@@ -2261,6 +2266,7 @@ extends ModelResultSet {
     }
 }
 
+#[\AllowDynamicProperties]
 class SqlCompiler {
     var $options = array();
     var $params = array();
@@ -2421,6 +2427,9 @@ class SqlCompiler {
         // specifiction.
         list($field, $parts, $op) = static::splitCriteria($field);
         $operator = static::$operators[$op];
+        // PHP 8.2+: "self" in callables is deprecated - bind to the compiler
+        if (is_array($operator) && $operator[0] === 'self')
+            $operator = array($this, $operator[1]);
         $path = '';
         $rootModel = $model;
 
@@ -2689,6 +2698,7 @@ class SqlCompiler {
     }
 }
 
+#[\AllowDynamicProperties]
 class CompiledExpression /* extends SplString */ {
     const TYPE_WHERE =   0x0001;
     const TYPE_HAVING =  0x0002;
@@ -3291,6 +3301,7 @@ class MySqlCompiler extends SqlCompiler {
     }
 }
 
+#[\AllowDynamicProperties]
 class MySqlPreparedExecutor {
 
     var $stmt;
@@ -3511,7 +3522,7 @@ extends MySqlPreparedExecutor {
             case MYSQLI_TYPE_LONGLONG:
             case MYSQLI_TYPE_FLOAT:
             case MYSQLI_TYPE_DOUBLE:
-                $f = isset($f) ? (double) $f : $f;
+                $f = isset($f) ? (float) $f : $f;
                 break;
 
             case MYSQLI_TYPE_BIT:

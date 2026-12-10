@@ -441,7 +441,7 @@ class Internationalization {
     // Setting up the IntlDateFormatter is pretty expensive, so cache it since
     // there aren't many variations of the arguments passed to the constructor
     static function getIntDateFormatter($options) {
-        static $cache = false;
+        static $cache = array();
         global $cfg;
 
         // Set some defaults
@@ -607,6 +607,7 @@ class Internationalization {
     }
 }
 
+#[\AllowDynamicProperties]
 class DataTemplate {
     // Base folder for default data and templates
     var $base = I18N_DIR;

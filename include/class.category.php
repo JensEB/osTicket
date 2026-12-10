@@ -294,7 +294,7 @@ class Category extends VerySimpleModel {
 
     static function getNameById($id) {
         $names = static::getCategories();
-        return $names[$id] ?: '';
+        return ($names[$id ?? ''] ?? null) ?: '';
     }
 
     static function getFeatured() {

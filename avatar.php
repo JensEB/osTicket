@@ -28,7 +28,9 @@ try {
     Http::response(200, false, 'image/png', false);
     Http::cacheable($_GET['uid'], false, 86400);
     imagepng($avatar, null, 1);
-    imagedestroy($avatar);
+    // imagedestroy() has no effect since PHP 8.0 (deprecated in 8.5)
+    if (PHP_VERSION_ID < 80000)
+        imagedestroy($avatar);
     exit;
 }
 catch (InvalidArgumentException $ex) {

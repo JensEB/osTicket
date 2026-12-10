@@ -28,6 +28,8 @@ class Mail_Parse {
 
     var $struct;
     var $headers;
+    var $header;
+    var $notes = array();
 
     var $charset ='UTF-8'; //Default charset.
 
@@ -933,7 +935,9 @@ class EmailDataParser {
                 || !($finfo = finfo_open(FILEINFO_MIME_TYPE)))
             return false;
         $type = finfo_buffer($finfo, (string) ($file['data'] ?? ''));
-        finfo_close($finfo);
+        // finfo_close() has no effect since PHP 8.1 (deprecated in 8.5)
+        if (PHP_VERSION_ID < 80100)
+            finfo_close($finfo);
         return $type && in_array($type, $allowed['__mimetypes'], true);
     }
 

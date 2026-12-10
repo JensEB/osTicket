@@ -25,6 +25,7 @@ require_once INCLUDE_DIR . 'class.role.php';
 require_once INCLUDE_DIR . 'class.list.php';
 require_once INCLUDE_DIR . 'class.queue.php';
 
+#[\AllowDynamicProperties]
 abstract class SearchBackend {
     static $id = false;
     static $registry = array();
@@ -1227,7 +1228,7 @@ class AdvancedSearchSelectionField extends ChoiceField {
 }
 
 class HelpTopicChoiceField extends AdvancedSearchSelectionField {
-    static $_topics;
+    var $_topics;
 
     function hasIdValue() {
         return true;
@@ -1245,7 +1246,7 @@ class HelpTopicChoiceField extends AdvancedSearchSelectionField {
 }
 
 class SLAChoiceField extends AdvancedSearchSelectionField {
-    static $_slas;
+    var $_slas;
 
     function hasIdValue() {
         return true;
@@ -1262,7 +1263,7 @@ class SLAChoiceField extends AdvancedSearchSelectionField {
 require_once INCLUDE_DIR . 'class.dept.php';
 class DepartmentChoiceField extends AdvancedSearchSelectionField {
     static $_depts;
-    static $_alldepts;
+    var $_alldepts;
     var $_choices;
 
     function getDepts($criteria=array()) {

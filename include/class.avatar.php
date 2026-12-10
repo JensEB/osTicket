@@ -255,7 +255,7 @@ extends Avatar {
     function getUrl($size=null) {
         $size = $this->size ?: 80;
         $url = 'https://www.gravatar.com/avatar/';
-        $url .= md5( strtolower( $this->email ) );
+        $url .= md5( strtolower( (string) $this->email ) );
         $url .= "?s=$size&d={$this->d}";
         return $url;
     }
