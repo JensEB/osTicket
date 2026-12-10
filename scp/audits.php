@@ -15,6 +15,11 @@
 **********************************************************************/
 require('admin.inc.php');
 
+// Anpassung Anfang: without the audit plugin there is nothing to show
+if (!($plgId=PluginManager::auditPlugin()) || !PluginManager::lookup($plgId))
+    Http::redirect('logs.php');
+// Anpassung Ende: without the audit plugin there is nothing to show
+
 /* Anpassung Anfang: support audit plugin as phar and folder
 if (PluginManager::auditPlugin())
 */
