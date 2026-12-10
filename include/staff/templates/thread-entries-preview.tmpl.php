@@ -8,7 +8,7 @@ foreach ($entries as $entry) {
     $name = $user ? $user->getName() : $entry->poster;
     $i++;
 ?>
-<div id="thread-entry-<?php echo $enry->id; ?>">
+<div id="thread-entry-<?php echo $entry->id; ?>">
     <div class="thread-preview-entry <?php
     echo $i>2 ? 'collapsed ' : ' ';
     echo $entryTypes[$entry->type]; ?>">
