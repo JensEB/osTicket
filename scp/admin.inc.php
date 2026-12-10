@@ -16,8 +16,13 @@
 require_once 'staff.inc.php';
 //Make sure config is loaded and the staff is set and of admin type
 if(!$ost or !$thisstaff or !$thisstaff->isAdmin()){
+/* Anpassung Anfang: absolute redirect - relative "index.php" loops below dispatcher.php/admin/...
     header('Location: index.php');
-    require('index.php'); // just in case!
+*/
+    header('Location: '.ROOT_PATH.'scp/index.php');
+// Anpassung Ende: absolute redirect
+    // No require('index.php') here: it would include staff.inc.php a second
+    // time (constants already defined)
     exit;
 }
 

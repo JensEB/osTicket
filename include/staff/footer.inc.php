@@ -69,8 +69,10 @@ if(is_object($thisstaff) && $thisstaff->isStaff()) { ?>
 if ($thisstaff
         && ($lang = $thisstaff->getLanguage())
         && 0 !== strcasecmp($lang, 'en_US')) { ?>
-    <script type="text/javascript" src="ajax.php/i18n/<?php
+<?php // Anpassung Anfang: absolute URL - relative "ajax.php" fails below dispatcher.php (plugin pages) ?>
+    <script type="text/javascript" src="<?php echo ROOT_PATH; ?>scp/ajax.php/i18n/<?php
         echo $thisstaff->getLanguage(); ?>/js"></script>
+<?php // Anpassung Ende: absolute URL ?>
 <?php } ?>
 </body>
 </html>
