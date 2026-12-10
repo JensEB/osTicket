@@ -428,7 +428,10 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
             ?>
 <!-- Anpassung Ende: Fälligkeitsampel -->
                 <td align="center" nowrap><?php echo
-                Format::datetime($T[$date_col ?: 'created']); ?></td>
+                Format::datetime(($T[$date_col ?: 'created'] ?? null)); ?></td>
+<?php // Anpassung Anfang: TimeRecordingPlugin - time column right after the date (see tasklist.prepare)
+Signal::send('tasklist.field', $T);
+// Anpassung Ende: TimeRecordingPlugin - time column right after the date ?>
                 <td><a <?php if ($flag) { ?> class="Icon <?php echo $flag; ?>Ticket" title="<?php echo ucfirst($flag); ?> Ticket" <?php } ?>
                     href="tasks.php?id=<?php echo $T['id']; ?>"><?php
                     echo $title; ?></a>
