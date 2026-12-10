@@ -497,9 +497,12 @@ class DatabaseSessionRecord extends VerySimpleModel
     }
 
     static function destroy($id) {
-        return ( (bool) self::objects()
+        // A session that was never stored (nothing to delete) is no
+        // failure - otherwise session_destroy() warns "Session object
+        // destruction failed"
+        return (self::objects()
                 ->filter(['session_id' => $id])
-                ->delete());
+                ->delete() !== false);
     }
 
     static function cleanupExpired() {
