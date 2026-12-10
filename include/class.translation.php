@@ -735,13 +735,24 @@ class TextDomain {
             $subpath = self::$LC_CATEGORIES[$category] .
                 '/'.$this->domain.'.mo.php';
 
+            $locale_names = self::get_list_of_locales($locale);
+
+/* Anpassung Anfang: translation cache - key depends on the source files
             // APC short-circuit (if supported)
             $key = sha1($locale .':lang:'. $subpath);
+*/
+            // APC short-circuit (if supported). The key includes the path
+            // and the size / modification time of the source: otherwise an
+            // updated plugin or language pack keeps its old texts until the
+            // web server is restarted, and installations sharing the cache
+            // share their translations.
+            $key = sha1($locale .':lang:'. $bound_path . $subpath . ':'
+                . self::getSourceStamp($bound_path, $locale_names, $subpath));
+// Anpassung Ende: translation cache - key depends on the source files
             if ($T = Translation::resurrect($key)) {
                 return $this->l10n[$locale] = $T;
             }
 
-            $locale_names = self::get_list_of_locales($locale);
             $input = null;
             foreach ($locale_names as $T) {
                 if (substr($bound_path, 7) != 'phar://') {
@@ -767,6 +778,37 @@ class TextDomain {
     function setPath($path) {
         $this->path = $path;
     }
+
+// Anpassung Anfang: translation cache - key depends on the source files
+    /**
+     * Size and modification time of the files a translation may be loaded
+     * from (see getTranslation()): the archive for paths inside a phar
+     * (files in a phar may all carry the same time), else the candidate
+     * files and language packs. Only stat calls, no archive is opened.
+     */
+    static function getSourceStamp($bound_path, $locale_names, $subpath) {
+        $files = array();
+        if (strncmp($bound_path, 'phar://', 7) === 0) {
+            // phar:///path/plugin.phar/i18n/ -> /path/plugin.phar
+            $archive = substr($bound_path, 7);
+            if (($pos = strpos($archive, '.phar/')) !== false)
+                $archive = substr($archive, 0, $pos + 5);
+            $files[] = $archive;
+        }
+        else {
+            foreach ($locale_names as $name) {
+                $files[] = $bound_path . $name . '.phar';
+                $files[] = $bound_path . $name . '/' . $subpath;
+            }
+        }
+        $stamp = array();
+        foreach ($files as $file) {
+            if (($stat = @stat($file)))
+                $stamp[] = $stat['size'] . '-' . $stat['mtime'];
+        }
+        return implode(':', $stamp);
+    }
+// Anpassung Ende: translation cache - key depends on the source files
 
     static function configureForUser($user=false) {
         $lang = Internationalization::getCurrentLanguage($user);
