@@ -662,6 +662,13 @@ class FormField {
         foreach (static::allTypes() as $group=>$types)
             if (isset($types[$type]))
                 return $types[$type];
+// Anpassung Anfang: unknown field types as text fields
+        // The type is not registered, e.g. the plugin providing it is disabled or
+        // removed. Without a class getImpl() and getConfigurationForm() end with a
+        // fatal error - use a text field, which keeps the stored type and config.
+        // The label is not translated: it shows the stored type, e.g. "time (unknown)".
+        return array(sprintf('%s (unknown)', $type), 'UnknownTypeField');
+// Anpassung Ende: unknown field types as text fields
     }
 
     function get($what, $default=null) {
@@ -6491,4 +6498,27 @@ class TransferForm extends Form {
  * saved in the database (it wasn't changed in the request)
  */
 class FieldUnchanged extends Exception {}
-?>
+// Anpassung Anfang: unknown field types as text fields
+/**
+ * Replacement for field types, which are not registered (e.g. the plugin
+ * providing the type is disabled or removed), see FormField::getFieldType().
+ * Works like a text field, but keeps the stored type and configuration, so the
+ * field works again, when the type is available again.
+ */
+class UnknownTypeField extends TextboxField {
+    // The type select of the admin form is disabled - the browser does not post
+    // it and scp/forms.php does not change the type of unchangeable fields.
+    function isChangeable() {
+        return false;
+    }
+
+    // DynamicFormField::setConfiguration() builds the configuration from the
+    // options of the text field only - keep the stored configuration instead.
+    function to_config($config) {
+        $stored = $this->get('configuration');
+        if (is_string($stored))
+            $stored = JsonDataParser::parse($stored);
+        return is_array($stored) ? $stored : array();
+    }
+}
+// Anpassung Ende: unknown field types as text fields

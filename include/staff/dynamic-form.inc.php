@@ -193,6 +193,11 @@ if ($form && count($langs) > 1) { ?>
             </td>
             <td nowrap><select style="max-width:150px" name="type-<?php echo $id; ?>" <?php
                 if (!$fi->isChangeable() || !$f->isChangeable()) echo 'disabled="disabled"'; ?>>
+<?php // Anpassung Anfang: unknown field types as text fields - show the stored type
+                if (($ftype = FormField::getFieldType($f->get('type'))) && $ftype[1] == 'UnknownTypeField') { ?>
+                <option value="<?php echo Format::htmlchars($f->get('type')); ?>" selected="selected"><?php
+                    echo Format::htmlchars($ftype[0]); ?></option>
+<?php           } // Anpassung Ende: unknown field types as text fields - show the stored type ?>
                 <?php foreach (FormField::allTypes() as $group=>$types) {
                         ?><optgroup label="<?php echo Format::htmlchars(__($group)); ?>"><?php
                         foreach ($types as $type=>$nfo) {
