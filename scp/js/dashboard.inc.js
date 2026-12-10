@@ -27,6 +27,19 @@
             // Keep track of max value from any plot
             max = Math.max(max, Math.max.apply(Math, json.plots[e]));
         }
+        // Anpassung Anfang: g.line needs two points in time at least. Without
+        // events in the period there is nothing to draw; with all events on
+        // one day the x range was 0 and the lines got invalid paths
+        // ("M,0,0") - show that day between two days without events.
+        if (!plots.length)
+            return;
+        if (smtimes.length == 1) {
+            smtimes.unshift(smtimes[0] - 1);
+            smtimes.push(smtimes[smtimes.length - 1] + 1);
+            for (var p = 0; p < plots.length; p++)
+                plots[p] = [0].concat(plots[p], [0]);
+        }
+        // Anpassung Ende
         m = r.linechart(20, 0, width - 70, height,
             times, plots, {
             gutter: 20,

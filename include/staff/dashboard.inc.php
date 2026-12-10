@@ -3,11 +3,18 @@ $report = new OverviewReport($_POST['start'], $_POST['period']);
 $plots = $report->getPlotData();
 
 ?>
+<?php
+/* Anpassung Anfang: the chart scripts are loaded by the inline script at the
+   end of the page (in order, before drawing). As <script src> tags in the
+   page they were loaded asynchronously and in any order when the dashboard
+   came via pjax (e.g. Back after reloading another page) - "Raphael is not
+   defined", "$.drawPlots is not a function" and an empty chart.
 <script type="text/javascript" src="js/raphael-min.js?<?php echo GIT_VERSION; ?>"></script>
 <script type="text/javascript" src="js/g.raphael.js?<?php echo GIT_VERSION; ?>"></script>
 <script type="text/javascript" src="js/g.line-min.js?<?php echo GIT_VERSION; ?>"></script>
 <script type="text/javascript" src="js/g.dot-min.js?<?php echo GIT_VERSION; ?>"></script>
 <script type="text/javascript" src="js/dashboard.inc.js?<?php echo GIT_VERSION; ?>"></script>
+   Anpassung Ende */ ?>
 
 <link rel="stylesheet" type="text/css" href="css/dashboard.css?<?php echo GIT_VERSION; ?>"/>
 
@@ -166,7 +173,26 @@ foreach ($groups as $g=>$desc) {
 ?>
 </form>
 <script>
+<?php /* Anpassung Anfang: load the chart scripts in order, then draw
     $.drawPlots(<?php echo JsonDataEncoder::encode($report->getPlotData()); ?>);
+*/ ?>
+    (function(plotData) {
+        var scripts = ['js/raphael-min.js', 'js/g.raphael.js', 'js/g.line-min.js',
+            'js/g.dot-min.js', 'js/dashboard.inc.js'];
+        function ready() {
+            return typeof $.drawPlots == 'function'
+                && typeof Raphael != 'undefined'
+                && typeof Raphael.fn.linechart == 'function';
+        }
+        (function next() {
+            if (ready())
+                return $.drawPlots(plotData);
+            if (scripts.length)
+                $.ajax({url: scripts.shift() + '?<?php echo GIT_VERSION; ?>',
+                    dataType: 'script', cache: true}).always(next);
+        })();
+    })(<?php echo JsonDataEncoder::encode($plots); ?>);
+<?php // Anpassung Ende ?>
     // Set Selected Period For Dashboard Stats and Export
     <?php if ($report && $report->end) { ?>
         $("div#basic_search select option").each(function(){
