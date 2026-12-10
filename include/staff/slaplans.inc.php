@@ -97,9 +97,16 @@ $qstr .= '&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
         $ids = ($errors && is_array($_POST['ids'])) ? $_POST['ids'] : null;
         if ($count) {
             $slas = SLA::objects()
+/* Anpassung Anfang: sort by status - there is no column isactive, the status is a flag
                 ->order_by(sprintf('%s%s',
                             strcasecmp($order, 'DESC') ? '' : '-',
                             $order_column))
+*/
+                ->order_by($order_column == 'isactive'
+                    ? array(array(SqlExpression::bitand(new SqlField('flags'), SLA::FLAG_ACTIVE),
+                        strcasecmp($order, 'DESC') ? QuerySet::ASC : QuerySet::DESC))
+                    : sprintf('%s%s', strcasecmp($order, 'DESC') ? '' : '-', $order_column))
+// Anpassung Ende: sort by status
                 ->limit($pageNav->getLimit())
                 ->offset($pageNav->getStart());
 

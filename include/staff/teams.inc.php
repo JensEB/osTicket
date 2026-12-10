@@ -97,9 +97,16 @@ $qstr .= '&amp;order='.urlencode($order=='DESC' ? 'ASC' : 'DESC');
                 ->annotate(array(
                         'members_count'=>SqlAggregate::COUNT('members__staff', true),
                 ))
+/* Anpassung Anfang: sort by status - there is no column isenabled, the status is a flag
                 ->order_by(sprintf('%s%s',
                             strcasecmp($order, 'DESC') ? '' : '-',
                             $order_column))
+*/
+                ->order_by($order_column == 'isenabled'
+                    ? array(array(SqlExpression::bitand(new SqlField('flags'), Team::FLAG_ENABLED),
+                        strcasecmp($order, 'DESC') ? QuerySet::ASC : QuerySet::DESC))
+                    : sprintf('%s%s', strcasecmp($order, 'DESC') ? '' : '-', $order_column))
+// Anpassung Ende: sort by status
                 ->limit($pageNav->getLimit())
                 ->offset($pageNav->getStart());
 
