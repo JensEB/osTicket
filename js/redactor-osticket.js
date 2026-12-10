@@ -551,6 +551,14 @@ $(function() {
     findRichtextBoxes();
     $(document).ajaxStop(findRichtextBoxes);
     $(document).on('pjax:start', cleanupRedactorElements);
+// Anpassung Anfang: osTicket #7007 - pages restored from the pjax cache
+    // (Back / Forward) send no request, so ajaxStop does not set up the
+    // editors there (pjax:end without xhr)
+    $(document).on('pjax:end', function(e, xhr) {
+        if (!xhr)
+            findRichtextBoxes();
+    });
+// Anpassung Ende: osTicket #7007
 });
 
 $(document).on('focusout.redactor', 'div.redactor_richtext', function (e) {

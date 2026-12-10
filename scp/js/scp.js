@@ -588,6 +588,91 @@ var scp_prep = function() {
 
 $(document).ready(scp_prep);
 $(document).on('pjax:end', scp_prep);
+
+// Anpassung Anfang: osTicket #7007 - widgets duplicated / dead after browser Back / Forward
+/*
+ * Before leaving a page pjax caches a clone of the container and puts it
+ * back on Back / Forward. The clone carries the markup the widgets built
+ * (Select2, Redactor, jQuery UI datepicker, translatable fields, sticky
+ * bars), but not their instances. scp_prep and the inline scripts then set
+ * the widgets up again: Select2, Redactor, translatable fields and sticky
+ * bars add a second widget next to (or around) the stale markup - one more
+ * with every restore - and datepickers are skipped because of their marker
+ * class and stay dead. Turn the cached contents back into the plain
+ * elements before they are inserted. Contents loaded from the server carry
+ * none of this markup, so nothing changes for them.
+ */
+$(document).on('pjax:beforeReplace', function(e, contents) {
+    if (!contents || !contents.length)
+        return;
+    var $contents = $(contents),
+        find = function(selector) {
+            return $contents.filter(selector).add($contents.find(selector));
+        },
+        drop = function(selector) {
+            find(selector).remove();
+            // Top level nodes stay in the collection pjax inserts
+            for (var i = contents.length - 1; i >= 0; i--)
+                if ($(contents[i]).is(selector))
+                    Array.prototype.splice.call(contents, i, 1);
+        };
+
+    // Select2: stale container next to the select. Select2 keys its data by
+    // data-select2-id - forget the ids of the former instances as well,
+    // otherwise the new instance picks up their (detached) option data.
+    drop('.select2-container');
+    find('select.select2-hidden-accessible')
+        .removeClass('select2-hidden-accessible')
+        .removeAttr('aria-hidden')
+        .filter('[tabindex="-1"]').removeAttr('tabindex');
+    find('[data-select2-id]').removeAttr('data-select2-id');
+
+    // Redactor: move the textarea out of the stale editor box
+    find('.redactor-box').each(function() {
+        var box = $(this),
+            source = box.find('textarea.redactor-source, textarea[data-redactor-uuid]').first();
+        if (!source.length)
+            return;
+        if (source.hasClass('redactor-source-open'))
+            source.css('height', '');
+        source.removeClass('redactor-source redactor-source-open')
+            .removeAttr('data-redactor-uuid')
+            .css('display', '')
+            .insertBefore(box);
+    });
+    drop('.redactor-box');
+
+    // jQuery UI datepicker: trigger button and marker class
+    drop('.ui-datepicker-trigger, .ui-datepicker-append');
+    find('.hasDatepicker').removeClass('hasDatepicker')
+        .find('.ui-datepicker-inline').remove();
+
+    // Translatable fields: unwrap the field, drop button and flag
+    find('div.translatable').each(function() {
+        var container = $(this),
+            wrapper = container.parent(),
+            field = container.children('input.translatable, textarea.translatable').first();
+        if (!field.length)
+            return;
+        field.removeClass('translatable')
+            .css('width', field.attr('data-translatable-width') || '')
+            .removeAttr('data-translatable-width')
+            .insertBefore(wrapper.children().length == 1 ? wrapper : container);
+        (wrapper.children().length == 1 ? wrapper : container).remove();
+    });
+
+    // Sticky bars: placeholder and scroll-up icon are added again
+    drop('div.sticky.placeholder');
+    find('div.sticky.bar a.sticky.scroll-up').remove();
+    find('div.sticky.bar.fixed').removeClass('fixed').css('top', '');
+
+    // Ticket lock: the lock of the cached page was released when it was
+    // left; forget its code, the lock is acquired again on submit
+    find('[data-lock-object-id]').attr('data-lock-id', '');
+    find('input[name=lockCode]').val('').attr('value', '');
+});
+// Anpassung Ende: osTicket #7007
+
 var fixupDatePickers = function() {
     // Reformat dates
     $('.dp', $(this)).each(function(i, e) {

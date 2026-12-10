@@ -43,6 +43,8 @@
       this.$menu = $(this.options.menu).appendTo('body');
       this.$element.wrap('<div class="translatable"></div>');
       this.$container = this.$element.parent();
+      // Anpassung: keep the original width for pages restored by pjax (osTicket #7007)
+      this.$element.attr('data-translatable-width', this.$element[0].style.width);
       if (this.$element.width() > 100)
           this.$element.width(this.$element.width()-35);
       this.$container.wrap('<div style="display:inline-block;position:relative;width:auto;white-space:nowrap;"></div>');

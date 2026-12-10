@@ -359,3 +359,11 @@ var ticket_onload = function($) {
 };
 $(ticket_onload);
 $(document).on('pjax:success', function() { ticket_onload(jQuery); });
+// Anpassung Anfang: osTicket #7007 - a ticket page restored from the pjax
+// cache (Back / Forward) gets no pjax:success: set it up again, otherwise the
+// lock is not acquired and a reply fails with "This action requires a lock"
+$(document).on('pjax:end', function(e, xhr) {
+    if (!xhr)
+        ticket_onload(jQuery);
+});
+// Anpassung Ende: osTicket #7007
