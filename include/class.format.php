@@ -34,9 +34,11 @@ class Format {
 
     static function filesize2bytes($size) {
         switch (substr($size, -1)) {
-        case 'M': case 'm': return (int)$size <<= 20;
-        case 'K': case 'k': return (int)$size <<= 10;
-        case 'G': case 'g': return (int)$size <<= 30;
+        // Cast first: "(int)$size <<= 20" shifted the string "128M"
+        // (non-numeric value warning) and only then cast the result
+        case 'M': case 'm': return ((int) $size) << 20;
+        case 'K': case 'k': return ((int) $size) << 10;
+        case 'G': case 'g': return ((int) $size) << 30;
         }
 
         return $size;
