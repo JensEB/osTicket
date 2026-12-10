@@ -271,6 +271,9 @@ extends InstrumentedList {
         if (!is_array($files))
             $files = array($files);
         foreach ($files as $file) {
+            // Reset per file - do not reuse the file / attachment of the
+            // previous iteration
+            $F = $existing = null;
             if (is_numeric($file))
                 $fileId = $file;
             elseif (is_array($file) && isset($file['id']) && $file['id'])
