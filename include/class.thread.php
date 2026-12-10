@@ -292,10 +292,10 @@ implements Searchable {
 
     function logCollaboratorEvents($collaborator, $vars) {
         $name = $collaborator->getName()->getOriginal();
-        $userId = (get_class($collaborator) == 'User')
-            ? $collaborator->getId() : $collaborator->user_id;
-        $action = $vars['del'] ? 'object.deleted' : 'object.created';
-        $addDel = $vars['del'] ? 'del' : 'add';
+        $userId = ($collaborator instanceof Collaborator)
+            ? $collaborator->user_id : $collaborator->getId();
+        $action = ($vars['del'] ?? null) ? 'object.deleted' : 'object.created';
+        $addDel = ($vars['del'] ?? null) ? 'del' : 'add';
 
         $this->getEvents()->log($this->getObject(), 'collab', array(
             $addDel => array($userId => array('name' => $name))
