@@ -476,7 +476,7 @@ implements TemplateVariable, Searchable {
         }
         foreach ($requested_names as $tid=>$tname) {
             // check staff access if staff-object ist available
-            if(   ($thisstaff = $opts['thisstaff'])
+            if(   ($thisstaff = ($opts['thisstaff'] ?? null))
                && is_object($thisstaff)
                && method_exists($thisstaff, 'checkTopicVisibility')
                && !$thisstaff->checkTopicVisibility($topics[$tid])
@@ -599,7 +599,7 @@ implements TemplateVariable, Searchable {
         $this->status_id = $vars['status_id'] ?: 0;
         $this->sla_id = $vars['sla_id'] ?: 0;
         $this->page_id = $vars['page_id'] ?: 0;
-        $this->isactive = $vars['isactive'];
+        $this->isactive = ($vars['isactive'] ?? null);
         $this->ispublic = $vars['ispublic'];
         $this->sequence_id = $vars['custom-numbers'] ? $vars['sequence_id'] : 0;
         $this->number_format = $vars['number_format'];

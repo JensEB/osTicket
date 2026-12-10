@@ -47,9 +47,9 @@ $qstr = Http::build_query($qs);
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
  <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo __('Frequently Asked Questions');?></h2>
-<?php if ($info['question']) { ?>
+<?php if (($info['question'] ?? null)) { ?>
      <div class="faq-title" style="margin:5px 0 15px"><?php echo $info['question']; ?></div>
 <?php } ?>
 <div>
@@ -70,7 +70,7 @@ $qstr = Http::build_query($qs);
             ); ?></option>
 <?php } ?>
     </select>
-    <div class="error"><?php echo $errors['category_id']; ?></div>
+    <div class="error"><?php echo ($errors['category_id'] ?? null); ?></div>
 
 <?php
 if ($topics = $thisstaff->getTopicNames()) {
@@ -102,17 +102,17 @@ if ($topics = $thisstaff->getTopicNames()) {
         <i class="help-tip icon-question-sign" href="#listing_type"></i>
     </div>
     <select name="ispublished">
-        <option value="2" <?php echo $info['ispublished'] == 2 ? 'selected="selected"' : ''; ?>>
+        <option value="2" <?php echo ($info['ispublished'] ?? null) == 2 ? 'selected="selected"' : ''; ?>>
             <?php echo __('Featured (promote to front page)'); ?>
         </option>
-        <option value="1" <?php echo $info['ispublished'] == 1 ? 'selected="selected"' : ''; ?>>
+        <option value="1" <?php echo ($info['ispublished'] ?? null) == 1 ? 'selected="selected"' : ''; ?>>
             <?php echo __('Public').' '.__('(publish)'); ?>
         </option>
-        <option value="0" <?php echo !$info['ispublished'] ? 'selected="selected"' : ''; ?>>
+        <option value="0" <?php echo !($info['ispublished'] ?? null) ? 'selected="selected"' : ''; ?>>
             <?php echo __('Internal').' '.('(private)'); ?>
         </option>
     </select>
-    <div class="error"><?php echo $errors['ispublished']; ?></div>
+    <div class="error"><?php echo ($errors['ispublished'] ?? null); ?></div>
   </div>
 </div>
 
@@ -154,7 +154,7 @@ if ($faq && count($langs) > 1) { ?>
     if ($tag == $cfg->getPrimaryLanguage()) {
         $namespace = $faq ? $faq->getId() : false;
         $answer = $values['answer'] ?? '';
-        $question = $info['question'];
+        $question = ($info['question'] ?? null);
         $qname = 'question';
         $aname = 'answer';
     }
@@ -169,13 +169,13 @@ if ($faq && count($langs) > 1) { ?>
     <div class="tab_content <?php
         if ($code != $cfg->getPrimaryLanguage()) echo "hidden";
      ?>" id="lang-<?php echo $tag; ?>"
-<?php if ($i['direction'] == 'rtl') echo 'dir="rtl" class="rtl"'; ?>
+<?php if (($i['direction'] ?? null) == 'rtl') echo 'dir="rtl" class="rtl"'; ?>
     >
     <div style="margin-bottom:0.5em;margin-top:9px">
         <b><?php echo __('Question');?>
             <span class="error">*</span>
         </b>
-        <div class="error"><?php echo $errors['question']; ?></div>
+        <div class="error"><?php echo ($errors['question'] ?? null); ?></div>
     </div>
     <input type="text" size="70" name="<?php echo $qname; ?>"
         style="font-size:110%;width:100%;box-sizing:border-box;"
@@ -183,7 +183,7 @@ if ($faq && count($langs) > 1) { ?>
     <div style="margin-bottom:0.5em;margin-top:9px">
         <b><?php echo __('Answer');?></b>
         <span class="error">*</span>
-        <div class="error"><?php echo $errors['answer']; ?></div>
+        <div class="error"><?php echo ($errors['answer'] ?? null); ?></div>
     </div>
     <div>
 <!-- Anpassung Anfang: variable osTicket-Breite: Redactor-Textfeld keine 100%
@@ -213,7 +213,7 @@ echo $attrs; ?>><?php echo $draft ?: Format::viewableImages($answer);
         <div><?php echo __(
             'These attachments are always available, regardless of the language in which the article is rendered'
         ); ?></div>
-        <div class="error"><?php echo $errors['files']; ?></div>
+        <div class="error"><?php echo ($errors['files'] ?? null); ?></div>
         <div style="margin-top:15px"></div>
     </div>
     <?php

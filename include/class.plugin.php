@@ -243,7 +243,7 @@ class PluginManager {
         return $ht['name'];
 */
         // return ID to check, if plugin is phar or not
-        return $ht['id'];
+        return ($ht['id'] ?? null);
 // Anpassung Ende: support audit plugin as phar and folder
     }
 
@@ -599,7 +599,7 @@ class Plugin extends VerySimpleModel {
             $this->isPhar());
         // Auto upgrade / downgrade plugins on-load - if we have version
         // mismatch. See upgrade routine for more information
-        if ($this->info['version'] && $this->getVersion() != $this->info['verion'])
+        if ($this->info['version'] && $this->getVersion() != ($this->info['verion'] ?? null))
             $this->upgrade();
     }
 
@@ -786,7 +786,7 @@ class Plugin extends VerySimpleModel {
 
     function update($vars, &$errors) {
         $this->isactive = $vars['isactive'];
-        $this->notes = $vars['notes'];
+        $this->notes = ($vars['notes'] ?? null);
         return $this->save(true);
     }
 
@@ -1169,9 +1169,9 @@ class PluginInstance extends VerySimpleModel {
         if ($form->isValid()
                 && $this->saveConfiguration($form, $errors)
                 && !$errors) {
-            $this->setFlag(self::FLAG_ENABLED, ($vars['isactive']));
+            $this->setFlag(self::FLAG_ENABLED, (($vars['isactive'] ?? null)));
             $this->name = Format::htmlchars($vars['name']);
-            $this->notes = Format::sanitize($vars['notes']);
+            $this->notes = Format::sanitize(($vars['notes'] ?? null));
             $this->updated = SqlFunction::NOW();
             return $this->save();
         }

@@ -3,8 +3,8 @@
 // $q - <CustomQueue> object for this navigation entry
 // $children - <Array<CustomQueue>> all direct children of this queue
 $queue = $q;
-$hasChildren = $children && (count($children) > 0);
-$selected = $_REQUEST['queue'] == $q->getId();
+$hasChildren = ($children ?? null) && (count(($children ?? [])) > 0);
+$selected = ($_REQUEST['queue'] ?? null) == $q->getId();
 global $thisstaff;
 ?>
 <!-- SubQ class: only if top level Q has subQ -->

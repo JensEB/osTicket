@@ -29,7 +29,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                         <?php
                         }
                     } ?>
-                </select>&nbsp;<font class="error">*&nbsp;<?php echo $errors['default_template_id']; ?></font>
+                </select>&nbsp;<font class="error">*&nbsp;<?php echo ($errors['default_template_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#default_email_templates"></i>
             </td>
         </tr>
@@ -49,7 +49,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                         }
                     } ?>
                  </select>
-                 &nbsp;<font class="error">*&nbsp;<?php echo $errors['default_email_id']; ?></font>
+                 &nbsp;<font class="error">*&nbsp;<?php echo ($errors['default_email_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#default_system_email"></i>
             </td>
         </tr>
@@ -69,7 +69,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                         }
                     } ?>
                  </select>
-                 &nbsp;<font class="error">*&nbsp;<?php echo $errors['alert_email_id']; ?></font>
+                 &nbsp;<font class="error">*&nbsp;<?php echo ($errors['alert_email_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#default_alert_email"></i>
             </td>
         </tr>
@@ -77,7 +77,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
             <td width="180" class="required"><?php echo __("Admin's Email Address");?>:</td>
             <td>
                 <input type="text" size=40 name="admin_email" value="<?php echo $config['admin_email']; ?>">
-                    &nbsp;<font class="error">*&nbsp;<?php echo $errors['admin_email']; ?></font>
+                    &nbsp;<font class="error">*&nbsp;<?php echo ($errors['admin_email'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#admins_email_address"></i>
             </td>
         </tr>
@@ -109,13 +109,13 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                 <input type="checkbox" name="strip_quoted_reply" <?php echo $config['strip_quoted_reply'] ? 'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>
                 <i class="help-tip icon-question-sign" href="#strip_quoted_reply"></i>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['strip_quoted_reply']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['strip_quoted_reply'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
             <td width="180"><?php echo __('Reply Separator Tag');?>:</td>
             <td><input type="text" name="reply_separator" value="<?php echo $config['reply_separator']; ?>">
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['reply_separator']; ?></font>&nbsp;<i class="help-tip icon-question-sign" href="#reply_separator_tag"></i>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['reply_separator'] ?? null); ?></font>&nbsp;<i class="help-tip icon-question-sign" href="#reply_separator_tag"></i>
             </td>
         </tr>
         <tr>
@@ -163,7 +163,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                         <?php
                     }
                     ?>
-                 </select>&nbsp;<font class="error">&nbsp;<?php echo $errors['default_smtp_id']; ?></font>
+                 </select>&nbsp;<font class="error">&nbsp;<?php echo ($errors['default_smtp_id'] ?? null); ?></font>
                  <i class="help-tip icon-question-sign" href="#default_mta"></i>
            </td>
        </tr>

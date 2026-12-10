@@ -140,7 +140,7 @@ class VariableReplacer {
         $parts = explode('.', $var, 2);
         try {
             if ($parts && ($obj=$this->getObj($parts[0])))
-                return $this->getVar($obj, $parts[1]);
+                return $this->getVar($obj, ($parts[1] ?? null));
         }
         catch (OOBContent $content) {
             $type = $content->getType();

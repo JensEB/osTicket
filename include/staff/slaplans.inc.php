@@ -11,14 +11,14 @@ $sortOptions=array(
         );
 
 $orderWays = array('DESC'=>'DESC', 'ASC'=>'ASC');
-$sort = ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ? strtolower($_REQUEST['sort']) : 'name';
+$sort = (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ? strtolower(($_REQUEST['sort'] ?? '')) : 'name';
 if ($sort && $sortOptions[$sort]) {
     $order_column = $sortOptions[$sort];
 }
 
 $order_column = $order_column ? $order_column : 'name';
 
-if ($_REQUEST['order'] && isset($orderWays[strtoupper($_REQUEST['order'])])) {
+if (($_REQUEST['order'] ?? null) && isset($orderWays[strtoupper($_REQUEST['order'])])) {
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 } else {
     $order = 'ASC';
@@ -29,10 +29,10 @@ if ($order_column && strpos($order_column,',')) {
 }
 $x=$sort.'_sort';
 $$x=' class="'.strtolower($order).'" ';
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = SLA::objects()->count();
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $pageNav->setURL('slas.php', $qs);
@@ -84,11 +84,11 @@ $qstr .= '&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="38%"><a <?php echo $name_sort; ?> href="slas.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
-            <th width="8%"><a <?php echo $status_sort; ?> href="slas.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
-            <th><a <?php echo $period_sort; ?> href="slas.php?<?php echo $qstr; ?>&sort=period"><?php echo __('Grace Period (hrs)');?></a></th>
-            <th width="15%" nowrap><a <?php echo $created_sort; ?>href="slas.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added');?></a></th>
-            <th width="20%" nowrap><a <?php echo $updated_sort; ?>href="slas.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
+            <th width="38%"><a <?php echo ($name_sort ?? null); ?> href="slas.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
+            <th width="8%"><a <?php echo ($status_sort ?? null); ?> href="slas.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
+            <th><a <?php echo ($period_sort ?? null); ?> href="slas.php?<?php echo $qstr; ?>&sort=period"><?php echo __('Grace Period (hrs)');?></a></th>
+            <th width="15%" nowrap><a <?php echo ($created_sort ?? null); ?>href="slas.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added');?></a></th>
+            <th width="20%" nowrap><a <?php echo ($updated_sort ?? null); ?>href="slas.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
         </tr>
     </thead>
     <tbody>

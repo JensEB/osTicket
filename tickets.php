@@ -23,7 +23,7 @@ if ($thisclient->isGuest())
 require_once(INCLUDE_DIR.'class.ticket.php');
 require_once(INCLUDE_DIR.'class.json.php');
 $ticket=null;
-if($_REQUEST['id']) {
+if(($_REQUEST['id'] ?? null)) {
     if (!($ticket = Ticket::lookup($_REQUEST['id']))) {
         $errors['err']=__('Unknown or invalid ticket ID.');
     } elseif(!$ticket->checkUserAccess($thisclient)) {
@@ -123,7 +123,7 @@ if ($_POST && is_object($ticket) && $ticket->getId()) {
     }
 }
 elseif (is_object($ticket) && $ticket->getId()) {
-    switch(strtolower($_REQUEST['a'])) {
+    switch(strtolower(($_REQUEST['a'] ?? ''))) {
     case 'print':
         if (!$ticket || !$ticket->pdfExport($_REQUEST['psize']))
             $errors['err'] = __('Unable to print to PDF.')
@@ -137,7 +137,7 @@ if($ticket && $ticket->checkUserAccess($thisclient)) {
     if (isset($_REQUEST['a']) && $_REQUEST['a'] == 'edit'
             && $ticket->hasClientEditableFields()) {
         $inc = 'edit.inc.php';
-        if (!$forms) $forms=DynamicFormEntry::forTicket($ticket->getId());
+        if (!($forms ?? null)) $forms=DynamicFormEntry::forTicket($ticket->getId());
         // Auto add new fields to the entries
         foreach ($forms as $form) {
             $form->filterFields(function($f) { return !$f->isStorable(); });

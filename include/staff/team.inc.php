@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 $info = $members = $qs = array();
-if ($team && $_REQUEST['a']!='add') {
+if ($team && ($_REQUEST['a'] ?? null)!='add') {
     //Editing Team
     $title=__('Update Team');
     $action='update';
@@ -26,7 +26,7 @@ $info = $team->getInfo();
 <form action="teams.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
  <input type="hidden" name="id" value="<?php echo $team->getId(); ?>">
  <h2><?php echo $title; ?>
     <?php if (isset($team->name)) { ?><small>
@@ -58,8 +58,8 @@ $info = $team->getInfo();
             </td>
             <td>
                 <input type="text" size="30" name="name" value="<?php echo Format::htmlchars($team->name); ?>"
-                    autofocus data-translate-tag="<?php echo $trans['name']; ?>"/>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                    autofocus data-translate-tag="<?php echo ($trans['name'] ?? null); ?>"/>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -92,7 +92,7 @@ $info = $team->getInfo();
                     } ?>
                     <option value="0" data-quick-add>&mdash; <?php echo __('Add New');?> &mdash;</option>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['lead_id']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['lead_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#lead"></i>
                 </span>
             </td>

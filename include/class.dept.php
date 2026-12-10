@@ -664,7 +664,7 @@ implements TemplateVariable, Searchable {
                 $query->filter(array(
                             'flags__hasbit' => Dept::FLAG_ACTIVE));
 
-            if ($manager=$criteria['manager'])
+            if ($manager=($criteria['manager'] ?? null))
                 $query->filter(array(
                             'manager_id' => is_object($manager)?$manager->getId():$manager));
 
@@ -837,7 +837,7 @@ implements TemplateVariable, Searchable {
         if ($this->getId()) {
             //flags
             $disableAutoClaim = $this->flagChanged(self::FLAG_DISABLE_AUTO_CLAIM, $vars['disable_auto_claim']);
-            $disableAutoAssign = $this->flagChanged(self::FLAG_DISABLE_REOPEN_AUTO_ASSIGN, $vars['disable_reopen_auto_assign']);
+            $disableAutoAssign = $this->flagChanged(self::FLAG_DISABLE_REOPEN_AUTO_ASSIGN, ($vars['disable_reopen_auto_assign'] ?? null));
             $ticketAssignment = ($this->getAssignmentFlag() != $vars['assignment_flag']);
             foreach ($vars as $key => $value) {
                 if ($key == 'status' && $this->getStatus() && strtolower($this->getStatus()) != $value) {
@@ -868,14 +868,14 @@ implements TemplateVariable, Searchable {
         $this->group_membership = $vars['group_membership'];
         $this->ticket_auto_response = isset($vars['ticket_auto_response'])?$vars['ticket_auto_response']:1;
         $this->message_auto_response = isset($vars['message_auto_response'])?$vars['message_auto_response']:1;
-        $this->flags = $vars['flags'] ?: 0;
+        $this->flags = ($vars['flags'] ?? null) ?: 0;
 
         $this->setFlag(self::FLAG_ASSIGN_MEMBERS_ONLY, isset($vars['assign_members_only']));
         $this->setFlag(self::FLAG_DISABLE_AUTO_CLAIM, isset($vars['disable_auto_claim']));
         $this->setFlag(self::FLAG_DISABLE_REOPEN_AUTO_ASSIGN, isset($vars['disable_reopen_auto_assign']));
 
         $filter_actions = FilterAction::objects()->filter(array('type' => 'dept', 'configuration' => '{"dept_id":'. $this->getId().'}'));
-        if ($filter_actions && $vars['status'] == 'active')
+        if ($filter_actions && ($vars['status'] ?? null) == 'active')
           FilterAction::setFilterFlags($filter_actions, 'Filter::FLAG_INACTIVE_DEPT', false);
         else
           FilterAction::setFilterFlags($filter_actions, 'Filter::FLAG_INACTIVE_DEPT', true);

@@ -861,7 +861,7 @@ class TextDomain {
                 }
                 $locale_names[] = "{$m['lang']}@{$m['modifier']}";
             }
-            if ($m['country']) {
+            if (($m['country'] ?? null)) {
                 $locale_names[] = "{$m['lang']}_{$m['country']}";
             }
             $locale_names[] = $m['lang'];

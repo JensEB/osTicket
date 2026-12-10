@@ -1908,7 +1908,7 @@ class TicketsAjaxAPI extends AjaxController {
                 && ($f=$iform->getField('duedate'))) {
             $f->configure('max', Misc::db2gmtime($ticket->getEstDueDate()));
         }
-        $vars = array_merge($_SESSION[':form-data'] ?: array(), $vars);
+        $vars = array_merge(($_SESSION[':form-data'] ?? []) ?: array(), $vars);
 
         if ($_POST) {
             Draft::deleteForNamespace(
@@ -1942,7 +1942,7 @@ class TicketsAjaxAPI extends AjaxController {
                 $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
                 if (($task=Task::create($vars, $errors))) {
 
-                  if ($_SESSION[':form-data']['eid']) {
+                  if (($_SESSION[':form-data']['eid'] ?? null)) {
                     //add internal note to ticket:
                     $taskLink = sprintf('<a href="tasks.php?id=%d"><b>#%s</b></a>',
                         $task->getId(),

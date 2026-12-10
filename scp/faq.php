@@ -17,10 +17,10 @@ require('staff.inc.php');
 require_once(INCLUDE_DIR.'class.faq.php');
 
 $faq=$category=null;
-if($_REQUEST['id'] && !($faq=FAQ::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($faq=FAQ::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid'), __('FAQ article'));
 
-if($_REQUEST['cid'] && !$faq && !($category=Category::lookup($_REQUEST['cid'])))
+if(($_REQUEST['cid'] ?? null) && !$faq && !($category=Category::lookup(($_REQUEST['cid'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid'), __('FAQ category'));
 
 $form_fields = array(
@@ -87,7 +87,7 @@ if ($_POST && $can_manage) {
                 Signal::send('object.created', $faq, $type);
                 // Delete draft for this new faq
                 Draft::deleteForNamespace('faq', $thisstaff->getId());
-            } elseif(!$errors['err'])
+            } elseif(!($errors['err'] ?? null))
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this FAQ article')),
                     __('Correct any errors below and try again.'));
@@ -156,7 +156,7 @@ if($faq && $faq->getId()) {
         $inc='faq.inc.php';
     elseif ($_REQUEST['a'] == 'print')
         return $faq->printPdf();
-}elseif($_REQUEST['a']=='add'
+}elseif(($_REQUEST['a'] ?? null)=='add'
         && $can_manage) {
     $inc='faq.inc.php';
 } elseif($category && $_REQUEST['a']!='search') {

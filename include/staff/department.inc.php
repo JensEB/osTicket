@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 $info = $qs = array();
-if($dept && $_REQUEST['a']!='add') {
+if($dept && ($_REQUEST['a'] ?? null)!='add') {
     //Editing Department.
     $title=__('Update Department');
     $action='update';
@@ -30,8 +30,8 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
 <form action="departments.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
 <h2><?php echo $title; ?>
     <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -61,23 +61,23 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                 <select name="pid">
                     <option value="">&mdash; <?php echo __('Top-Level Department'); ?> &mdash;</option>
                     <?php
-                    if($info['pid'])
+                    if(($info['pid'] ?? null))
                       $current_name = Dept::getNameById($info['pid']);
                     if ($depts=Dept::getPublicDepartments())
                     {
-                      if(!array_key_exists($info['pid'], $depts) && $info['pid'])
+                      if(!array_key_exists(($info['pid'] ?? ''), $depts) && ($info['pid'] ?? null))
                       {
                         $depts[$info['pid']] = $current_name;
                         $errors['pid'] = sprintf(__('%s selected must be active'), __('Parent Department'));
                       }
                     foreach ($depts as $id=>$name) {
-                        $selected=($info['pid'] && $id==$info['pid'])?'selected="selected"':'';
+                        $selected=(($info['pid'] ?? null) && $id==($info['pid'] ?? null))?'selected="selected"':'';
                         echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                     }
                   }
                   ?>
               </select>
-              &nbsp;<span class="error">*&nbsp;<?php echo $errors['pid']; ?></span>
+              &nbsp;<span class="error">*&nbsp;<?php echo ($errors['pid'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -86,9 +86,9 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
             </td>
             <td>
                 <input data-translate-tag="<?php echo $dept ? $dept->getTranslateTag() : '';
-                ?>" type="text" size="30" name="name" value="<?php echo $info['name']; ?>"
+                ?>" type="text" size="30" name="name" value="<?php echo ($info['name'] ?? null); ?>"
                 autofocus>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -100,9 +100,9 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     echo $dept->getStatus();
                 else { ?>
                 <select name="status">
-                  <option value="active"<?php echo (!strcasecmp($info['status'], 'active'))?'selected="selected"':'';?>><?php echo __('Active'); ?></option>
-                  <option value="disabled"<?php echo (!strcasecmp($info['status'], 'disabled'))?'selected="selected"':'';?>><?php echo __('Disabled'); ?></option>
-                  <option value="archived"<?php echo (!strcasecmp($info['status'], 'archived'))?'selected="selected"':'';?>><?php echo __('Archived'); ?></option>
+                  <option value="active"<?php echo (!strcasecmp(($info['status'] ?? ''), 'active'))?'selected="selected"':'';?>><?php echo __('Active'); ?></option>
+                  <option value="disabled"<?php echo (!strcasecmp(($info['status'] ?? ''), 'disabled'))?'selected="selected"':'';?>><?php echo __('Disabled'); ?></option>
+                  <option value="archived"<?php echo (!strcasecmp(($info['status'] ?? ''), 'archived'))?'selected="selected"':'';?>><?php echo __('Archived'); ?></option>
                 </select>
                 <?php } ?>
                 &nbsp;<span class="error">&nbsp;</span> <i class="help-tip icon-question-sign" href="#status"></i>
@@ -121,7 +121,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                 <input type="radio" name="ispublic" value="0" <?php echo !$info['ispublic']?'checked="checked"':''; ?>><strong><?php echo __('Private');?></strong> <?php echo mb_convert_case(__('(internal)'), MB_CASE_TITLE);?>
                 </label>
                 &nbsp;<i class="help-tip icon-question-sign" href="#type"></i>
-                &nbsp;<span class="error"><?php echo $errors['ispublic']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['ispublic'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -135,12 +135,12 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     if($slas=SLA::getSLAs()) {
                         foreach($slas as $id =>$name) {
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $id, ($info['sla_id']==$id)?'selected="selected"':'',$name);
+                                    $id, (($info['sla_id'] ?? null)==$id)?'selected="selected"':'',$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['sla_id']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#sla"></i>
+                &nbsp;<span class="error"><?php echo ($errors['sla_id'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#sla"></i>
             </td>
         </tr>
         <tr>
@@ -155,12 +155,12 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     if ($schedules=BusinessHoursSchedule::getSchedules()) {
                         foreach ($schedules as $s) {
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $s->getId(), ($info['schedule_id']==$s->getId()) ? 'selected="selected"' : '', $s->getName());
+                                    $s->getId(), (($info['schedule_id'] ?? null)==$s->getId()) ? 'selected="selected"' : '', $s->getName());
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['schedule_id']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#schedule"></i>
+                &nbsp;<span class="error"><?php echo ($errors['schedule_id'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#schedule"></i>
             </td>
         </tr>
         <tr>
@@ -177,13 +177,13 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                         .' ORDER by name';
                     if(($res=db_query($sql)) && db_num_rows($res)) {
                         while(list($id,$name)=db_fetch_row($res)){
-                            $selected=($info['manager_id'] && $id==$info['manager_id'])?'selected="selected"':'';
+                            $selected=(($info['manager_id'] ?? null) && $id==($info['manager_id'] ?? null))?'selected="selected"':'';
                             echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['manager_id']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['manager_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#manager"></i>
                 </span>
             </td>
@@ -192,9 +192,9 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
           <td><?php echo __('Ticket Assignment'); ?>:</td>
             <td>
                 <select name="assignment_flag">
-                  <option value="all"<?php echo ($info['assignment_flag'] == 'all')?'selected="selected"':'';?>><?php echo __('All'); ?></option>
-                  <option value="members"<?php echo ($info['assignment_flag'] == 'members') ?'selected="selected"':'';?>><?php echo __('Department Members'); ?></option>
-                  <option value="primary"<?php echo ($info['assignment_flag'] == 'primary') ?'selected="selected"':'';?>><?php echo __('Primary Members'); ?></option>
+                  <option value="all"<?php echo (($info['assignment_flag'] ?? null) == 'all')?'selected="selected"':'';?>><?php echo __('All'); ?></option>
+                  <option value="members"<?php echo (($info['assignment_flag'] ?? null) == 'members') ?'selected="selected"':'';?>><?php echo __('Department Members'); ?></option>
+                  <option value="primary"<?php echo (($info['assignment_flag'] ?? null) == 'primary') ?'selected="selected"':'';?>><?php echo __('Primary Members'); ?></option>
                 </select>
                 &nbsp;<span class="error">&nbsp;</span> <i class="help-tip icon-question-sign" href="#sandboxing"></i>
             </td>
@@ -204,7 +204,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
             <td>
                 <label>
                 <input type="checkbox" name="disable_auto_claim" <?php echo
-                 $info['disable_auto_claim'] ? 'checked="checked"' : ''; ?>>
+                 ($info['disable_auto_claim'] ?? null) ? 'checked="checked"' : ''; ?>>
                 <?php echo sprintf('<strong>%s</strong> %s',
                         __('Disable'),
                         __('auto claim')); ?>
@@ -219,7 +219,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
             <td>
                 <label>
                 <input type="checkbox" name="disable_reopen_auto_assign" <?php echo
-                 $info['disable_reopen_auto_assign'] ? 'checked="checked"' : ''; ?>>
+                 ($info['disable_reopen_auto_assign'] ?? null) ? 'checked="checked"' : ''; ?>>
                 <?php echo sprintf('<strong>%s</strong> %s',
                         __('Disable'),
                         __('auto assign on reopen')); ?>
@@ -245,7 +245,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     $sql='SELECT email_id,email,name FROM '.EMAIL_TABLE.' email ORDER by name';
                     if(($res=db_query($sql)) && db_num_rows($res)){
                         while(list($id,$email,$name)=db_fetch_row($res)){
-                            $selected=($info['email_id'] && $id==$info['email_id'])?'selected="selected"':'';
+                            $selected=(($info['email_id'] ?? null) && $id==($info['email_id'] ?? null))?'selected="selected"':'';
                             if($name)
                                 $email=Format::htmlchars("$name <$email>");
                             echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$email);
@@ -253,7 +253,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['email_id']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#email"></i>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['email_id'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#email"></i>
             </td>
         </tr>
         <tr>
@@ -267,13 +267,13 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     $sql='SELECT tpl_id,name FROM '.EMAIL_TEMPLATE_GRP_TABLE.' tpl WHERE isactive=1 ORDER by name';
                     if(($res=db_query($sql)) && db_num_rows($res)){
                         while(list($id,$name)=db_fetch_row($res)){
-                            $selected=($info['tpl_id'] && $id==$info['tpl_id'])?'selected="selected"':'';
+                            $selected=(($info['tpl_id'] ?? null) && $id==($info['tpl_id'] ?? null))?'selected="selected"':'';
                             echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['tpl_id']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#template"></i>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['tpl_id'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#template"></i>
             </td>
         </tr>
         <tr>
@@ -288,7 +288,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
             </td>
             <td>
                 <label>
-                <input type="checkbox" name="ticket_auto_response" value="0" <?php echo !$info['ticket_auto_response']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="ticket_auto_response" value="0" <?php echo !($info['ticket_auto_response'] ?? null)?'checked="checked"':''; ?> >
 
                 <?php echo sprintf(__('<strong>Disable</strong> for %s'), __('this department')); ?>
                 </label>
@@ -301,7 +301,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
             </td>
             <td>
                 <label>
-                <input type="checkbox" name="message_auto_response" value="0" <?php echo !$info['message_auto_response']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="message_auto_response" value="0" <?php echo !($info['message_auto_response'] ?? null)?'checked="checked"':''; ?> >
                 <?php echo sprintf(__('<strong>Disable</strong> for %s'), __('this department')); ?>
                 </label>
                 <i class="help-tip icon-question-sign" href="#new_message"></i>
@@ -329,7 +329,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['autoresp_email_id']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['autoresp_email_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#auto_response_email"></i>
                 </span>
             </td>
@@ -365,7 +365,7 @@ $info = Format::htmlchars(array_diff_key($values, ['signature' => true]), true);
         <tr>
             <th colspan="2">
                 <em><strong><?php echo __('Department Signature'); ?></strong>:
-                <span class="error">&nbsp;<?php echo $errors['signature']; ?></span>
+                <span class="error">&nbsp;<?php echo ($errors['signature'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#department_signature"></i></em>
             </th>
         </tr>
@@ -450,7 +450,7 @@ foreach ($dept->getMembers() as $member) {
             <option value="0">&mdash; <?php echo __('Select Role');?> &mdash;</option>
             <?php
             foreach (Role::getRoles() as $id=>$name) {
-              echo sprintf('<option value="%d" %s>%s</option>',$id,$sel,$name);
+              echo sprintf('<option value="%d" %s>%s</option>',$id,($sel ?? null),$name);
             }
             ?>
             <option value="0" data-quick-add>&mdash; <?php echo __('Add New');?> &mdash;</option>
@@ -533,7 +533,7 @@ if ($dept) {
             $member->role_id,
             $member->get('alerts', 0),
             ($member->dept_id == $info['id']) ? 1 : 0,
-            JsonDataEncoder::encode($errors['members'][$member->staff_id])
+            JsonDataEncoder::encode(($errors['members'][$member->staff_id] ?? null))
         );
     }
 
@@ -545,7 +545,7 @@ if ($dept) {
             $member->role_id,
             $member->get('alerts', 0),
             0,
-            JsonDataEncoder::encode($errors['members'][$member->staff_id])
+            JsonDataEncoder::encode(($errors['members'][$member->staff_id] ?? null))
         );
     }
 }

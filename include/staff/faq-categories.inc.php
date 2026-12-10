@@ -4,13 +4,13 @@ if(!defined('OSTSTAFFINC') || !$thisstaff) die('Access Denied');
 ?>
 <form id="kbSearch" action="kb.php" method="get">
     <input type="hidden" name="a" value="search">
-    <input type="hidden" name="cid" value="<?php echo Format::htmlchars($_REQUEST['cid']); ?>"/>
-    <input type="hidden" name="topicId" value="<?php echo Format::htmlchars($_REQUEST['topicId']); ?>"/>
+    <input type="hidden" name="cid" value="<?php echo Format::htmlchars(($_REQUEST['cid'] ?? null)); ?>"/>
+    <input type="hidden" name="topicId" value="<?php echo Format::htmlchars(($_REQUEST['topicId'] ?? null)); ?>"/>
 
     <div id="basic_search">
         <div class="attached input">
             <input id="query" type="text" size="20" name="q" autofocus
-                value="<?php echo Format::htmlchars($_REQUEST['q']); ?>">
+                value="<?php echo Format::htmlchars(($_REQUEST['q'] ?? null)); ?>">
             <button class="attached button" id="searchSubmit" type="submit">
                 <i class="icon icon-search"></i>
             </button>
@@ -49,7 +49,7 @@ $categories = Category::objects()
     ->all();
 array_unshift($categories, new Category(array('id' => 0, 'name' => __('All Categories'), 'faq_count' => $total)));
 foreach ($categories as $C) {
-        $active = $_REQUEST['cid'] == $C->getId(); ?>
+        $active = ($_REQUEST['cid'] ?? null) == $C->getId(); ?>
         <li <?php if ($active) echo 'class="active"'; ?>>
             <a href="#" data-cid="<?php echo $C->getId(); ?>">
                 <i class="icon-fixed-width <?php
@@ -81,8 +81,8 @@ if (!$thisstaff->hasPerm(Dept::PERM_DEPT))
     $staffTopics = $thisstaff->getTopicNames(false);
 
 foreach ($topics as $T) {
-        $active = $_REQUEST['topicId'] == $T->getId();
-        if (!$staffTopics || is_null($T->getId()) || ($staffTopics && array_key_exists($T->getId(), $staffTopics))) { ?>
+        $active = ($_REQUEST['topicId'] ?? null) == $T->getId();
+        if (!($staffTopics ?? null) || is_null($T->getId()) || (($staffTopics ?? null) && array_key_exists($T->getId(), ($staffTopics ?? [])))) { ?>
             <li <?php if ($active) echo 'class="active"'; ?>>
                 <a href="#" data-topic-id="<?php echo $T->getId(); ?>">
                     <i class="icon-fixed-width <?php
@@ -106,7 +106,7 @@ foreach ($topics as $T) {
     </div>
 <div>
 <?php
-if($_REQUEST['q'] || $_REQUEST['cid'] || $_REQUEST['topicId']) { //Search.
+if(($_REQUEST['q'] ?? null) || ($_REQUEST['cid'] ?? null) || ($_REQUEST['topicId'] ?? null)) { //Search.
     $faqs = FAQ::objects()
         ->annotate(array(
             'attachment_count'=>SqlAggregate::COUNT('attachments'),

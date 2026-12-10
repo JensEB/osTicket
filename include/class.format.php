@@ -62,7 +62,7 @@ class Format {
                 $str.= Charset::transcode($part->text, $part->charset, $encoding);
 
             $text = $str;
-        } elseif($text[0] == '=' && function_exists('iconv_mime_decode')) {
+        } elseif(isset($text[0]) && $text[0] == '=' && function_exists('iconv_mime_decode')) {
             $text = iconv_mime_decode($text, 0, $encoding);
         } elseif(!strcasecmp($encoding, 'utf-8')
                 && function_exists('imap_utf8')) {
@@ -312,7 +312,9 @@ class Format {
             $styles = preg_split('/;\s*/S', html_entity_decode($attributes['style']));
             $props = array();
             foreach ($styles as $i=>&$s) {
-                @list($prop, $val) = explode(':', $s);
+                $parts = explode(':', $s);
+                $prop = $parts[0];
+                $val = $parts[1] ?? '';
                 // mPDF expands each box shadow into costly PDF shading data.
                 // Ticket HTML must not choose an unbounded shadow list.
                 if (strtolower(trim($prop)) === 'box-shadow') {
@@ -1149,9 +1151,9 @@ class Format {
             return array('data'=>$data, 'type'=>'text/plain');
 
         $data = substr($data, 5);
-        list($meta, $contents) = explode(",", $data, 2);
+        list($meta, $contents) = explode(",", $data, 2) + array('', '');
         if ($meta)
-            list($type, $extra) = explode(";", $meta, 2);
+            list($type, $extra) = explode(";", $meta, 2) + array(null, '');
         else
             $extra = '';
         if (!isset($type) || !$type)

@@ -29,7 +29,7 @@ echo __('Add New Role'); ?></a>
     </div>
 </div>
 <?php
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = Role::objects()->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $pageNav->setURL('roles.php');
@@ -54,7 +54,7 @@ csrf_token(); ?>
                 ->offset($pageNav->getStart()) as $role) {
             $id = $role->getId();
             $sel = false;
-            if ($ids && in_array($id, $ids))
+            if (($ids ?? null) && in_array($id, ($ids ?? [])))
                 $sel = true; ?>
         <tr>
             <td align="center">

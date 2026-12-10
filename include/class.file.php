@@ -154,7 +154,7 @@ class AttachmentFile extends VerySimpleModel
         catch (IOException $ex) {
             Http::response(404, 'File not found');
         }
-        $data = &ob_get_contents();
+        $data = ob_get_contents();
         ob_end_clean();
         return $data;
     }
@@ -569,7 +569,7 @@ class AttachmentFile extends VerySimpleModel
         if (isset($file['data'])) {
             list($key, $file['signature'])
                 = self::_getKeyAndHash($file['data']);
-            if (!$file['key'])
+            if (!($file['key'] ?? null))
                 $file['key'] = $key;
         }
 

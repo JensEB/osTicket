@@ -33,7 +33,7 @@ if ($acct = $thisclient->getAccount()) {
             $TZ_NAME = 'timezone';
             $TZ_TIMEZONE = $info['timezone'];
             include INCLUDE_DIR.'staff/templates/timezone.tmpl.php'; ?>
-            <div class="error"><?php echo $errors['timezone']; ?></div>
+            <div class="error"><?php echo ($errors['timezone'] ?? null); ?></div>
         </td>
     </tr>
 <?php if ($cfg->getSecondaryLanguages()) { ?>
@@ -68,8 +68,8 @@ $selected = ($info['lang'] == $l['code']) ? 'selected="selected"' : ''; ?>
         <?php echo __('Current Password'); ?>:
     </td>
     <td>
-        <input type="password" size="18" name="cpasswd" maxlength="128" value="<?php echo $info['cpasswd']; ?>">
-        &nbsp;<span class="error">&nbsp;<?php echo $errors['cpasswd']; ?></span>
+        <input type="password" size="18" name="cpasswd" maxlength="128" value="<?php echo ($info['cpasswd'] ?? null); ?>">
+        &nbsp;<span class="error">&nbsp;<?php echo ($errors['cpasswd'] ?? null); ?></span>
     </td>
 </tr>
 <?php } ?>
@@ -78,8 +78,8 @@ $selected = ($info['lang'] == $l['code']) ? 'selected="selected"' : ''; ?>
         <?php echo __('New Password'); ?>:
     </td>
     <td>
-        <input type="password" size="18" name="passwd1" maxlength="128" value="<?php echo $info['passwd1']; ?>">
-        &nbsp;<span class="error">&nbsp;<?php echo $errors['passwd1']; ?></span>
+        <input type="password" size="18" name="passwd1" maxlength="128" value="<?php echo ($info['passwd1'] ?? null); ?>">
+        &nbsp;<span class="error">&nbsp;<?php echo ($errors['passwd1'] ?? null); ?></span>
     </td>
 </tr>
 <tr>
@@ -87,8 +87,8 @@ $selected = ($info['lang'] == $l['code']) ? 'selected="selected"' : ''; ?>
         <?php echo __('Confirm New Password'); ?>:
     </td>
     <td>
-        <input type="password" size="18" name="passwd2" maxlength="128" value="<?php echo $info['passwd2']; ?>">
-        &nbsp;<span class="error">&nbsp;<?php echo $errors['passwd2']; ?></span>
+        <input type="password" size="18" name="passwd2" maxlength="128" value="<?php echo ($info['passwd2'] ?? null); ?>">
+        &nbsp;<span class="error">&nbsp;<?php echo ($errors['passwd2'] ?? null); ?></span>
     </td>
 </tr>
 <?php } ?>

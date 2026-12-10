@@ -48,7 +48,7 @@ if($_POST){
 }
 $nav->setTabActive('emails');
 $ost->addExtraHeader('<meta name="tip-namespace" content="emails.diagnostic" />',
-    "$('#content').data('tipNamespace', '".$tip_namespace."');");
+    "$('#content').data('tipNamespace', '".($tip_namespace ?? null)."');");
 require(STAFFINC_DIR.'header.inc.php');
 require(STAFFINC_DIR.'emailtest.inc.php');
 include(STAFFINC_DIR.'footer.inc.php');

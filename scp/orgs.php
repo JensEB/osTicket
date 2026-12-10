@@ -20,8 +20,8 @@ if (!$thisstaff->hasPerm(User::PERM_DIRECTORY))
     Http::redirect('index.php');
 
 $org = null;
-if ($_REQUEST['id'] || $_REQUEST['org_id'])
-    $org = Organization::lookup($_REQUEST['org_id'] ?: $_REQUEST['id']);
+if (($_REQUEST['id'] ?? null) || ($_REQUEST['org_id'] ?? null))
+    $org = Organization::lookup(($_REQUEST['org_id'] ?? null) ?: $_REQUEST['id']);
 
 if ($_POST) {
     switch ($_REQUEST['a']) {
@@ -112,7 +112,7 @@ if ($_POST) {
     default:
         $errors['err'] = __('Unknown action');
     }
-} elseif (!$org && $_REQUEST['a'] == 'export') {
+} elseif (!$org && ($_REQUEST['a'] ?? null) == 'export') {
     require_once(INCLUDE_DIR.'class.export.php');
     $ts = date('Ymd');
     if (!($query=$_SESSION[':Q:orgs']))
@@ -125,7 +125,7 @@ if ($_POST) {
 $page = 'orgs.inc.php';
 if ($org) {
     $page = 'org-view.inc.php';
-    switch (strtolower($_REQUEST['t'])) {
+    switch (strtolower(($_REQUEST['t'] ?? ''))) {
     case 'tickets':
         if (isset($_SERVER['HTTP_X_PJAX'])) {
             $page='templates/tickets.tmpl.php';

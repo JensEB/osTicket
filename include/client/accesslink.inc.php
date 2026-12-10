@@ -1,8 +1,8 @@
 <?php
 if(!defined('OSTCLIENTINC')) die('Access Denied');
 
-$email=Format::input($_POST['lemail']?$_POST['lemail']:$_GET['e']);
-$ticketid=Format::input($_POST['lticket']?$_POST['lticket']:$_GET['t']);
+$email=Format::input(($_POST['lemail'] ?? null)?($_POST['lemail'] ?? null):($_GET['e'] ?? null));
+$ticketid=Format::input(($_POST['lticket'] ?? null)?($_POST['lticket'] ?? null):($_GET['t'] ?? null));
 
 if ($cfg->isClientEmailVerificationRequired())
     $button = __("Email Access Link");
@@ -21,7 +21,7 @@ else
     <?php csrf_token(); ?>
 <div style="display:table-row">
     <div class="login-box">
-    <div><strong><?php echo Format::htmlchars($errors['login']); ?></strong></div>
+    <div><strong><?php echo Format::htmlchars(($errors['login'] ?? null)); ?></strong></div>
     <div>
         <label for="email"><?php echo __('Email Address'); ?>:
         <input id="email" placeholder="<?php echo __('e.g. john.doe@osticket.com'); ?>" type="text"

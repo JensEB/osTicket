@@ -43,7 +43,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                     echo $seq->current($config['ticket_number_format']);
                     ?></span></span>
                 <i class="help-tip icon-question-sign" href="#number_format"></i>
-                <div class="error"><?php echo $errors['ticket_number_format']; ?></div>
+                <div class="error"><?php echo ($errors['ticket_number_format'] ?? null); ?></div>
             </td>
         </tr>
         <tr><td width="220"><?php echo __('Default Ticket Number Sequence'); ?>:</td>
@@ -87,7 +87,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
 
                     echo sprintf('<option value="%d" %s %s>%s</option>',
                             $status->getId(),
-                            ($config['default_ticket_status_id'] ==
+                            (($config['default_ticket_status_id'] ?? null) ==
                              $status->getId() && $isenabled)
                              ? 'selected="selected"' : '',
                              $isenabled ? '' : 'disabled="disabled"',
@@ -97,7 +97,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                 ?>
                 </select>
                 &nbsp;
-                <span class="error"><?php echo $errors['default_ticket_status_id']; ?></span>
+                <span class="error"><?php echo ($errors['default_ticket_status_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#default_ticket_status"></i>
                 </span>
             </td>
@@ -113,7 +113,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                     <?php
                     } ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['default_priority_id']; ?></span> <i class="help-tip icon-question-sign" href="#default_priority"></i>
+                &nbsp;<span class="error"><?php echo ($errors['default_priority_id'] ?? null); ?></span> <i class="help-tip icon-question-sign" href="#default_priority"></i>
              </td>
         </tr>
         <tr>
@@ -135,7 +135,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['default_sla_id']; ?></span>  <i class="help-tip icon-question-sign" href="#default_sla"></i>
+                &nbsp;<span class="error"><?php echo ($errors['default_sla_id'] ?? null); ?></span>  <i class="help-tip icon-question-sign" href="#default_sla"></i>
                 </span>
             </td>
         </tr>
@@ -168,7 +168,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                     <?php
                     } ?>
                 </select><br/>
-                <span class="error"><?php echo $errors['default_help_topic']; ?></span>
+                <span class="error"><?php echo ($errors['default_help_topic'] ?? null); ?></span>
             </td>
         </tr>
 <!-- Anpassung Anfang: block parent helptopic (globale Einstellung) -->
@@ -197,7 +197,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                     ?>><?php echo $desc; ?></option>
 <?php } ?>
                 </select>
-                <div class="error"><?php echo $errors['ticket_lock']; ?></div>
+                <div class="error"><?php echo ($errors['ticket_lock'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -214,7 +214,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
 <?php } ?>
                 </select>
                 <i class="help-tip icon-question-sign" href="#default_ticket_queue"></i>
-                <div class="error"><?php echo $errors['default_ticket_queue']; ?></div>
+                <div class="error"><?php echo ($errors['default_ticket_queue'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -222,7 +222,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <td>
                 <input type="text" name="max_open_tickets" size=4 value="<?php echo $config['max_open_tickets']; ?>">
                 <?php echo __('per end user'); ?>
-                <span class="error"><?php echo $errors['max_open_tickets']; ?></span>
+                <span class="error"><?php echo ($errors['max_open_tickets'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#maximum_open_tickets"></i>
             </td>
         </tr>
@@ -231,7 +231,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <td>
                 <input type="checkbox" name="enable_captcha" <?php echo $config['enable_captcha']?'checked="checked"':''; ?>>
                 <?php echo __('Enable CAPTCHA on new web tickets.');?>
-                &nbsp;<font class="error"><?php echo $errors['enable_captcha']; ?></font>
+                &nbsp;<font class="error"><?php echo ($errors['enable_captcha'] ?? null); ?></font>
                 &nbsp;<i class="help-tip icon-question-sign" href="#human_verification"></i>
             </td>
         </tr>
@@ -272,7 +272,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                 <select name="agent_email_type">
                     <?php
                     $aert = ['N'=>__('Internal Note'), 'R'=>__('Response')];
-                    $config['agent_email_type'] = $config['agent_email_type'] ?: 'N';
+                    $config['agent_email_type'] = ($config['agent_email_type'] ?? null) ?: 'N';
                     foreach($aert as $t => $desc) {
                         echo sprintf('<option value="%s" %s>%s</option>',
                                 $t,
@@ -405,7 +405,7 @@ $(function() {
     $(function() {
         var selector = '*[name="default_help_topic"]';
         var jsTreeOpts = [];
-        jsTreeOpts['initId']=<?php echo $info['default_help_topic']?:$config['default_help_topic']?:0;?>;
+        jsTreeOpts['initId']=<?php echo ($info['default_help_topic'] ?? null)?:($config['default_help_topic'] ?? null)?:0;?>;
         jsTreeOpts['initText']='&mdash; <?php echo addslashes(__('None')); ?> &mdash;';
         jsTreeOpts['elemData'] = <?php
                                     $opts = [ 'selectText' => ' — '.__('None').' — ',

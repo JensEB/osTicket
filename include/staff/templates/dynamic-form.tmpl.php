@@ -12,7 +12,7 @@ if (isset($options['entry']) && $options['mode'] == 'edit'
 if (isset($options['entry']) && $options['mode'] == 'edit') { ?>
 <tbody>
 <?php } ?>
-    <tr><td style="width:<?php echo $options['width'] ?: 150;?>px;"></td><td></td></tr>
+    <tr><td style="width:<?php echo ($options['width'] ?? null) ?: 150;?>px;"></td><td></td></tr>
 <?php
 // Keep up with the entry id in a hidden field to decide what to add and
 // delete when the parent form is submitted
@@ -23,7 +23,7 @@ if (isset($options['entry']) && $options['mode'] == 'edit') { ?>
 <?php if ($form->getTitle()) { ?>
     <tr><th colspan="2">
         <em>
-<?php if ($options['mode'] == 'edit') { ?>
+<?php if (($options['mode'] ?? null) == 'edit') { ?>
         <div class="pull-right">
     <?php if ($options['entry']
                 && $options['entry']->getDynamicForm()->get('type') == 'G') { ?>
@@ -67,7 +67,7 @@ if (isset($options['entry']) && $options['mode'] == 'edit') { ?>
             }
             else { ?>
                 <td class="multi-line <?php if ($field->isRequiredForStaff() || $field->isRequiredForClose()) echo 'required';
-                ?>" style="min-width:120px;" <?php if ($options['width'])
+                ?>" style="min-width:120px;" <?php if (($options['width'] ?? null))
                     echo "width=\"{$options['width']}\""; ?>>
                 <?php echo Format::htmlchars($field->getLocal('label')); ?>:</td>
                 <td><div style="position:relative"><?php
@@ -96,7 +96,7 @@ if (isset($options['entry']) && $options['mode'] == 'edit') { ?>
                     ?>" data-entry-id="<?php echo $field->getAnswer()->get('entry_id');
                     ?>"> <i class="icon-trash"></i> </a></div><?php
                 }
-                if ($a && !$a->getValue() && $field->isRequiredForClose() && get_class($field) != 'BooleanField') {
+                if (($a ?? null) && !($a->getValue() ?? null) && $field->isRequiredForClose() && get_class($field) != 'BooleanField') {
     ?><i class="icon-warning-sign help-tip warning"
         data-title="<?php echo __('Required to close ticket'); ?>"
         data-content="<?php echo __('Data is required in this field in order to close the related ticket'); ?>"
@@ -108,7 +108,7 @@ if (isset($options['entry']) && $options['mode'] == 'edit') { ?>
                 <?php
                 }
 // Anpassung Anfang: message not required by response
-                if(!($field->get('name') == 'message' && $_SESSION['noMessageRequired'] == 1) )
+                if(!($field->get('name') == 'message' && ($_SESSION['noMessageRequired'] ?? null) == 1) )
 // Anpassung Ende: message not required by response
                 foreach ($field->errors() as $e) { ?>
                     <div class="error"><?php echo Format::htmlchars($e); ?></div>

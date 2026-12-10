@@ -22,7 +22,7 @@ if (osTicket::is_ie())
 </head>
 <body>
     <div id="wizard">
-        <?php if ($warning) echo sprintf('<div class="warning_bar">%s</div>', $warning); ?>
+        <?php if (($warning ?? null)) echo sprintf('<div class="warning_bar">%s</div>', ($warning ?? null)); ?>
         <div id="header">
             <img id="logo" src="./images/<?php echo $wizard['logo'] ?: 'logo.png'; ?>" alt="osTicket">
             <div class="info"><?php echo $wizard['tagline']; ?></div>
@@ -42,10 +42,10 @@ if (($all_langs = Internationalization::availableLanguages())
     && (count($all_langs) > 1)
 ) {
     foreach ($all_langs as $code=>$info) {
-        list($lang, $locale) = explode('_', $code);
+        list($lang, $locale) = explode('_', $code) + array(null, null);
 ?>
         <a class="flag flag-<?php echo strtolower($locale ?: $info['flag'] ?: $lang); ?>"
-            href="?<?php echo urlencode($_GET['QUERY_STRING']); ?>&amp;lang=<?php echo $code;
+            href="?<?php echo urlencode(($_GET['QUERY_STRING'] ?? '')); ?>&amp;lang=<?php echo $code;
             ?>" title="<?php echo Internationalization::getLanguageDescription($code); ?>">&nbsp;</a>
 <?php }
 } ?>

@@ -11,14 +11,14 @@ $sortOptions = array(
 
 
 $orderWays = array('DESC'=>'DESC', 'ASC'=>'ASC');
-$sort = ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ?  strtolower($_REQUEST['sort']) : 'email';
+$sort = (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ?  strtolower(($_REQUEST['sort'] ?? '')) : 'email';
 if ($sort && $sortOptions[$sort]) {
         $order_column = $sortOptions[$sort];
 }
 
 $order_column = $order_column ? $order_column : 'email';
 
-if ($_REQUEST['order'] && isset($orderWays[strtoupper($_REQUEST['order'])]))
+if (($_REQUEST['order'] ?? null) && isset($orderWays[strtoupper($_REQUEST['order'])]))
 {
         $order = $orderWays[strtoupper($_REQUEST['order'])];
 } else {
@@ -27,10 +27,10 @@ if ($_REQUEST['order'] && isset($orderWays[strtoupper($_REQUEST['order'])]))
 
 $x=$sort.'_sort';
 $$x=' class="'.strtolower($order).'" ';
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = Email::objects()->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('emails.php', $qs);
 $showing = $pageNav->showing().' '._N('email', 'emails', $count);
 $qstr = '&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
@@ -72,11 +72,11 @@ $def_priority = ($c = $cfg->getDefaultPriority()) ? $c->getDesc() : '';
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="38%"><a <?php echo $email_sort; ?> href="emails.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email');?></a></th>
-            <th width="8%"><a  <?php echo $priority_sort; ?> href="emails.php?<?php echo $qstr; ?>&sort=priority"><?php echo __('Priority');?></a></th>
-            <th width="15%"><a  <?php echo $dept_sort; ?> href="emails.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
-            <th width="15%" nowrap><a  <?php echo $created_sort; ?>href="emails.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
-            <th width="20%" nowrap><a  <?php echo $updated_sort; ?>href="emails.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
+            <th width="38%"><a <?php echo ($email_sort ?? null); ?> href="emails.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email');?></a></th>
+            <th width="8%"><a  <?php echo ($priority_sort ?? null); ?> href="emails.php?<?php echo $qstr; ?>&sort=priority"><?php echo __('Priority');?></a></th>
+            <th width="15%"><a  <?php echo ($dept_sort ?? null); ?> href="emails.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
+            <th width="15%" nowrap><a  <?php echo ($created_sort ?? null); ?>href="emails.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
+            <th width="20%" nowrap><a  <?php echo ($updated_sort ?? null); ?>href="emails.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
         </tr>
     </thead>
     <tbody>

@@ -18,7 +18,7 @@ require_once('client.inc.php');
 
 $errors = array();
 // Check if the client is already signed in. Don't corrupt their session!
-if ($_GET['auth']
+if (($_GET['auth'] ?? null)
         && $thisclient
 /* Anpassung Anfang: make authtoken  URL safe
         && ($u = TicketUser::lookupByToken($_GET['auth']))

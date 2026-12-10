@@ -713,7 +713,7 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
                 $type = array('type' => $state);
                 break;
         }
-        if ($type)
+        if (($type ?? null))
             Signal::send('object.created', $this, $type);
         $this->getThread()->getEvents()->log($this, $state, $data, $user, $annul);
     }

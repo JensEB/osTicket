@@ -9,7 +9,7 @@ $tickets = Ticket::objects();
 $tickets->values('sla','duedate','est_duedate','status__state','isoverdue');
 // Anpassung Ende: Fälligkeitsampel
 
-if ($user) {
+if (($user ?? null)) {
     $filter = $tickets->copy()
         ->values_flat('ticket_id')
         ->filter(array('user_id' => $user->getId()))
@@ -37,14 +37,14 @@ $tickets->constrain(array('lock' => array(
 $tickets->distinct('ticket_id');
 
 // Save the query to the session for exporting
-$queue = sprintf(':%s:tickets', $user ? 'U' : 'O');
+$queue = sprintf(':%s:tickets', ($user ?? null) ? 'U' : 'O');
 $_SESSION[$queue] = $tickets;
 
 // Apply pagination
 $total = $tickets->count();
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $pageNav = new Pagenate($total, $page, PAGE_LIMIT);
-$pageNav->setURL(($user ? 'users.php' : 'orgs.php'), $args);
+$pageNav->setURL((($user ?? null) ? 'users.php' : 'orgs.php'), $args);
 $tickets = $pageNav->paginate($tickets);
 
 $tickets->annotate(array(
@@ -75,14 +75,14 @@ TicketForm::ensureDynamicDataView();
     if ($total) {
         echo '<strong>'.$pageNav->showing().'</strong>';
     } else {
-        echo sprintf(__('%s does not have any tickets'), $user? __('User') : __('Organization'));
+        echo sprintf(__('%s does not have any tickets'), ($user ?? null)? __('User') : __('Organization'));
     }
    ?>
 </div>
 <div style="margin-bottom:10px;">
     <div class="pull-right flush-right">
         <?php
-        if ($user) { ?>
+        if (($user ?? null)) { ?>
             <a class="green button action-button" href="tickets.php?a=open&uid=<?php echo $user->getId(); ?>">
                 <i class="icon-plus"></i> <?php print __('Create New Ticket'); ?></a>
         <?php
@@ -195,7 +195,7 @@ if ($total) { ?>
                             <span class="pull-right faded-more"><i class="icon-comments-alt"></i>
                             <small><?php echo $threadcount; ?></small></span>
 <?php               }
-                    if ($T['attachments'])
+                    if (($T['attachments'] ?? null))
                         echo '<i class="small icon-paperclip icon-flip-horizontal"></i>';
                     if ($T['collab_count'])
                         echo '<span class="faded-more" data-toggle="tooltip" title="'

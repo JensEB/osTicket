@@ -40,6 +40,7 @@ $showing = $pageNav->showing().' '._N('task', 'tasks', $count);
             print __('Add New Task'); ?></a>
     <?php
     }
+    $taskStatus = '';
     foreach ($tasks as $task)
         $taskStatus .= $task->isOpen() ? 'open' : 'closed';
 
@@ -111,7 +112,7 @@ if ($count) { ?>
             <td align="center" class="nohover">
                 <?php if ($access) { ?>
                 <input class="ckb" type="checkbox" name="tids[]"
-                value="<?php echo $id; ?>" <?php echo $sel?'checked="checked"':''; ?>>
+                value="<?php echo $id; ?>" <?php echo ($sel ?? null)?'checked="checked"':''; ?>>
                 <?php } ?>
             </td>
             <td align="center" nowrap>
@@ -133,7 +134,7 @@ if ($count) { ?>
             <td>
                 <?php
                 if ($access) { ?>
-                    <a <?php if ($flag) { ?> class="no-pjax"
+                    <a <?php if (($flag ?? null)) { ?> class="no-pjax"
                         title="<?php echo ucfirst($flag); ?> Task" <?php } ?>
                         href="<?php echo $viewhref; ?>"><?php
                     echo $title; ?></a>
@@ -144,9 +145,9 @@ if ($count) { ?>
                     if ($threadcount>1)
                         echo "<small>($threadcount)</small>&nbsp;".'<i
                             class="icon-fixed-width icon-comments-alt"></i>&nbsp;';
-                    if ($row['collaborators'])
+                    if (($row['collaborators'] ?? null))
                         echo '<i class="icon-fixed-width icon-group faded"></i>&nbsp;';
-                    if ($row['attachments'])
+                    if (($row['attachments'] ?? null))
                         echo '<i class="icon-fixed-width icon-paperclip"></i>&nbsp;';
                 ?>
             </td>

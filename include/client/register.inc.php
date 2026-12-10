@@ -56,7 +56,7 @@ $info = Format::htmlchars(($errors && $_POST)?$_POST:$info);
 echo '<tbody class="'.$hpClass.'">';
 // Anpassung Ende: Honeypot ?>
 <?php
-    $cf = $user_form ?: UserForm::getInstance();
+    $cf = ($user_form ?? null) ?: UserForm::getInstance();
     $cf->render(array('staff' => false, 'mode' => 'create'));
 ?>
 <tr>
@@ -72,9 +72,9 @@ echo '<tbody class="'.$hpClass.'">';
         <td>
             <?php
             $TZ_NAME = 'timezone';
-            $TZ_TIMEZONE = $info['timezone'];
+            $TZ_TIMEZONE = ($info['timezone'] ?? null);
             include INCLUDE_DIR.'staff/templates/timezone.tmpl.php'; ?>
-            <div class="error"><?php echo $errors['timezone']; ?></div>
+            <div class="error"><?php echo ($errors['timezone'] ?? null); ?></div>
         </td>
     </tr>
 <tr>

@@ -57,7 +57,7 @@ class XmlDataParser {
             # Collapse the :text to simple value for the key
             return $start[":text"];
         }
-        else if (strlen($start[":text"]) == 0) { unset($start[":text"]); }
+        else if (strlen($start[":text"] ?? '') == 0) { unset($start[":text"]); }
         # Recurse
         foreach ($start as $name => &$value) {
             if (is_array($value)) $value = $this->reduce($value);

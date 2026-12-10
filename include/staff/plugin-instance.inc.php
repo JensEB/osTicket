@@ -23,7 +23,7 @@ if ($instance) {
 <form action="" method="post" class="save">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
-    <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+    <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
     <input type="hidden" name="id" value="<?php echo $plugin->getId(); ?>">
     <input type="hidden" name="xid" value="<?php echo $instance ?
     $instance->getId() : 0; ?>">

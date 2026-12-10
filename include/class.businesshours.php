@@ -72,7 +72,8 @@ class BusinessHours {
         ksort($this->workhours);
         // Init holidays taking into account end date of the workhours in
         // the current scope.
-        $enddate = array_pop(array_keys($this->workhours));
+        $workdays = array_keys($this->workhours);
+        $enddate = array_pop($workdays);
         foreach ($this->getSchedule()->getHolidaysSchedules() as $schedule) {
             foreach ($schedule->getEntries() as $entry)
                 $this->holidays += $entry->getOccurrences($dt, $enddate);
@@ -130,7 +131,7 @@ class BusinessHours {
 
                 // Handle holidays - if within scope of current work day
                 $leadtime =0;
-                if (($holiday=$this->holidays[$d])) {
+                if (($holiday=($this->holidays[$d] ?? null))) {
                     $this->timeline(sprintf('%s -> Skip %f Holiday Hours from %s [%s]',
                             $d,
                             $holiday->getHours(),

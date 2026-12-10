@@ -7,7 +7,7 @@ $qs = array();
 $orgs = Organization::objects()
     ->annotate(array('user_count'=>SqlAggregate::COUNT('users')));
 
-if ($_REQUEST['query']) {
+if (($_REQUEST['query'] ?? null)) {
     $search = $_REQUEST['query'];
     $orgs->filter(Q::any(array(
         'name__contains' => $search,
@@ -24,38 +24,39 @@ $sortOptions = array(
         );
 
 $orderWays = array('DESC' => '-', 'ASC' => '');
-$sort= ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ? strtolower($_REQUEST['sort']) : 'name';
+$order = '';
+$sort= (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ? strtolower(($_REQUEST['sort'] ?? '')) : 'name';
 //Sorting options...
 if ($sort && $sortOptions[$sort])
     $order_column = $sortOptions[$sort];
 
 $order_column = $order_column ?: 'name';
 
-if ($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])])
+if (($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null))
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 
 if ($order_column && strpos($order_column,','))
     $order_column = str_replace(','," $order,",$order_column);
 
 $x=$sort.'_sort';
-$$x=' class="'.($order == '' ? 'asc' : 'desc').'" ';
+$$x=' class="'.(($order ?? null) == '' ? 'asc' : 'desc').'" ';
 $order_by="$order_column $order ";
 
 $total = $orgs->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))? $_GET['p'] : 1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))? ($_GET['p'] ?? null) : 1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $pageNav->paginate($orgs);
 
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('orgs.php', $qs);
-$qstr.='&amp;order='.($order=='-' ? 'ASC' : 'DESC');
+$qstr.='&amp;order='.(($order ?? null)=='-' ? 'ASC' : 'DESC');
 
 //echo $query;
 $_SESSION[':Q:orgs'] = $orgs;
 
 $orgs->values('id', 'name', 'created', 'updated');
-$orgs->order_by($order . $order_column);
+$orgs->order_by(($order ?? null) . $order_column);
 ?>
 <div id="basic_search">
     <div style="min-height:25px;">
@@ -63,7 +64,7 @@ $orgs->order_by($order . $order_column);
             <?php csrf_token(); ?>
             <div class="attached input">
             <input type="hidden" name="a" value="search">
-            <input type="search" class="basic-search" id="basic-org-search" name="query" autofocus size="30" value="<?php echo Format::htmlchars($_REQUEST['query']); ?>" autocomplete="off" autocorrect="off" autocapitalize="off">
+            <input type="search" class="basic-search" id="basic-org-search" name="query" autofocus size="30" value="<?php echo Format::htmlchars(($_REQUEST['query'] ?? null)); ?>" autocomplete="off" autocorrect="off" autocapitalize="off">
                 <button type="submit" class="attached button"><i class="icon-search"></i>
                 </button>
             <!-- <td>&nbsp;&nbsp;<a href="" id="advanced-user-search">[advanced]</a></td> -->
@@ -105,7 +106,7 @@ $orgs->order_by($order . $order_column);
 </div>
 <div class="clear"></div>
 <?php
-$showing = $search ? __('Search Results').': ' : '';
+$showing = ($search ?? null) ? __('Search Results').': ' : '';
 if ($orgs->exists(true))
     $showing .= $pageNav->showing();
 else
@@ -121,10 +122,10 @@ else
     <thead>
         <tr>
             <th nowrap width="4%">&nbsp;</th>
-            <th width="45%"><a <?php echo $name_sort; ?> href="orgs.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name'); ?></a></th>
-            <th width="11%"><a <?php echo $users_sort; ?> href="orgs.php?<?php echo $qstr; ?>&sort=users"><?php echo __('Users'); ?></a></th>
-            <th width="20%"><a <?php echo $create_sort; ?> href="orgs.php?<?php echo $qstr; ?>&sort=create"><?php echo __('Created'); ?></a></th>
-            <th width="20%"><a <?php echo $update_sort; ?> href="orgs.php?<?php echo $qstr; ?>&sort=update"><?php echo __('Last Updated'); ?></a></th>
+            <th width="45%"><a <?php echo ($name_sort ?? null); ?> href="orgs.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name'); ?></a></th>
+            <th width="11%"><a <?php echo ($users_sort ?? null); ?> href="orgs.php?<?php echo $qstr; ?>&sort=users"><?php echo __('Users'); ?></a></th>
+            <th width="20%"><a <?php echo ($create_sort ?? null); ?> href="orgs.php?<?php echo $qstr; ?>&sort=create"><?php echo __('Created'); ?></a></th>
+            <th width="20%"><a <?php echo ($update_sort ?? null); ?> href="orgs.php?<?php echo $qstr; ?>&sort=update"><?php echo __('Last Updated'); ?></a></th>
         </tr>
     </thead>
     <tbody>

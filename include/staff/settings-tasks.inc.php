@@ -40,7 +40,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                         echo $seq->current($config['task_number_format']);
                         ?></span></span>
                     <i class="help-tip icon-question-sign" href="#number_format"></i>
-                    <div class="error"><?php echo $errors['task_number_format']; ?></div>
+                    <div class="error"><?php echo ($errors['task_number_format'] ?? null); ?></div>
                 </td>
             </tr>
             <tr><td width="220"><?php echo __('Default Task Number Sequence'); ?>:</td>
@@ -70,12 +70,12 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                         $priorities= db_query('SELECT priority_id,priority_desc FROM '.TICKET_PRIORITY_TABLE);
                         while (list($id,$tag) = db_fetch_row($priorities)){ ?>
                             <option value="<?php echo $id; ?>"<?php echo
-                                ($config['default_task_priority_id']==$id)?'selected':''; ?>><?php echo $tag; ?></option>
+                                (($config['default_task_priority_id'] ?? null)==$id)?'selected':''; ?>><?php echo $tag; ?></option>
                         <?php
                         } ?>
                     </select>
                     &nbsp;<span class="error"><?php echo
-                    $errors['default_task_priority_id']; ?></span> <i class="help-tip icon-question-sign" href="#default_priority"></i>
+                    ($errors['default_task_priority_id'] ?? null); ?></span> <i class="help-tip icon-question-sign" href="#default_priority"></i>
                  </td>
             </tr>
             <tr>
@@ -112,32 +112,32 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <tr>
                 <td><em><b><?php echo __('Status'); ?>:</b></em> &nbsp;
                     <input type="radio" name="task_alert_active"  value="1"
-                    <?php echo $config['task_alert_active'] ? 'checked="checked"' : ''; ?>
+                    <?php echo ($config['task_alert_active'] ?? null) ? 'checked="checked"' : ''; ?>
                     /> <?php echo __('Enable'); ?>
                     <input type="radio" name="task_alert_active"  value="0"
-                    <?php echo !$config['task_alert_active'] ? 'checked="checked"' : ''; ?> />
+                    <?php echo !($config['task_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> />
                     <?php echo __('Disable'); ?>
-                    &nbsp;&nbsp;<font class="error"><?php echo $errors['task_alert_active']; ?></font></em>
+                    &nbsp;&nbsp;<font class="error"><?php echo ($errors['task_alert_active'] ?? null); ?></font></em>
                  </td>
             </tr>
             <tr>
                 <td>
                     <input type="checkbox" name="task_alert_admin" <?php
-                        echo $config['task_alert_admin'] ? 'checked="checked"' : ''; ?>>
+                        echo ($config['task_alert_admin'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Admin Email'); ?> <em>(<?php echo $cfg->getAdminEmail(); ?>)</em>
                 </td>
             </tr>
             <tr>
                 <td>
                     <input type="checkbox" name="task_alert_dept_manager"
-                    <?php echo $config['task_alert_dept_manager'] ? 'checked="checked"' : ''; ?>>
+                    <?php echo ($config['task_alert_dept_manager'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Manager'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                     <input type="checkbox" name="task_alert_dept_members"
-                    <?php echo $config['task_alert_dept_members'] ? 'checked="checked"' : ''; ?>>
+                    <?php echo ($config['task_alert_dept_members'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Members'); ?>
                 </td>
             </tr>
@@ -147,33 +147,33 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <tr>
                 <td><em><b><?php echo __('Status'); ?>:</b></em> &nbsp;
                   <input type="radio" name="task_activity_alert_active" value="1"
-                  <?php echo $config['task_activity_alert_active'] ? 'checked="checked"' : ''; ?> />
+                  <?php echo ($config['task_activity_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> />
                     <?php echo __('Enable'); ?>
                   &nbsp;&nbsp;
                   <input type="radio" name="task_activity_alert_active"  value="0"
-                  <?php echo !$config['task_activity_alert_active'] ? 'checked="checked"' : ''; ?> />
+                  <?php echo !($config['task_activity_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> />
                     <?php echo __('Disable'); ?>
-                  &nbsp;&nbsp;&nbsp;<font class="error"><?php echo $errors['task_activity_alert_active']; ?></font>
+                  &nbsp;&nbsp;&nbsp;<font class="error"><?php echo ($errors['task_activity_alert_active'] ?? null); ?></font>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_activity_alert_laststaff" <?php
-                  echo $config['task_activity_alert_laststaff'] ? 'checked="checked"' : ''; ?>>
+                  echo ($config['task_activity_alert_laststaff'] ?? null) ? 'checked="checked"' : ''; ?>>
                   <?php echo __('Last Respondent'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_activity_alert_assigned"
-                  <?php echo $config['task_activity_alert_assigned'] ? 'checked="checked"' : ''; ?>>
+                  <?php echo ($config['task_activity_alert_assigned'] ?? null) ? 'checked="checked"' : ''; ?>>
                   <?php echo __('Assigned Agent / Team'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_activity_alert_dept_manager"
-                  <?php echo $config['task_activity_alert_dept_manager'] ? 'checked="checked"' : ''; ?>>
+                  <?php echo ($config['task_activity_alert_dept_manager'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Manager'); ?>
                 </td>
             </tr>
@@ -183,33 +183,33 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <tr>
                 <td><em><b><?php echo __('Status'); ?>: </b></em> &nbsp;
                   <input name="task_assignment_alert_active" value="1" type="radio"
-                    <?php echo $config['task_assignment_alert_active'] ? 'checked="checked"' : ''; ?>>
+                    <?php echo ($config['task_assignment_alert_active'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Enable'); ?>
                     &nbsp;&nbsp;
                   <input name="task_assignment_alert_active" value="0" type="radio"
-                    <?php echo !$config['task_assignment_alert_active'] ? 'checked="checked"' : ''; ?>>
+                    <?php echo !($config['task_assignment_alert_active'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Disable'); ?>
-                   &nbsp;&nbsp;&nbsp;<font class="error"><?php echo $errors['task_assignment_alert_active']; ?></font>
+                   &nbsp;&nbsp;&nbsp;<font class="error"><?php echo ($errors['task_assignment_alert_active'] ?? null); ?></font>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_assignment_alert_staff" <?php echo
-                  $config['task_assignment_alert_staff'] ? 'checked="checked"' : ''; ?>>
+                  ($config['task_assignment_alert_staff'] ?? null) ? 'checked="checked"' : ''; ?>>
                   <?php echo __('Assigned Agent / Team'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox"name="task_assignment_alert_team_lead" <?php
-                  echo $config['task_assignment_alert_team_lead'] ? 'checked="checked"' : ''; ?>>
+                  echo ($config['task_assignment_alert_team_lead'] ?? null) ? 'checked="checked"' : ''; ?>>
                   <?php echo __('Team Lead'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox"name="task_assignment_alert_team_members"
-                  <?php echo $config['task_assignment_alert_team_members'] ? 'checked="checked"' : ''; ?>>
+                  <?php echo ($config['task_assignment_alert_team_members'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Team Members'); ?>
                 </td>
             </tr>
@@ -219,33 +219,33 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <tr>
                 <td><em><b><?php echo __('Status'); ?>:</b></em> &nbsp;
                 <input type="radio" name="task_transfer_alert_active"  value="1"
-                <?php echo $config['task_transfer_alert_active'] ? 'checked="checked"' : ''; ?> />
+                <?php echo ($config['task_transfer_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> />
                     <?php echo __('Enable'); ?>
                 <input type="radio" name="task_transfer_alert_active"  value="0"
-                <?php echo !$config['task_transfer_alert_active'] ? 'checked="checked"' : ''; ?> />
+                <?php echo !($config['task_transfer_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> />
                     <?php echo __('Disable'); ?>
                   &nbsp;&nbsp;&nbsp;<font class="error"><?php
-                  echo $errors['task_transfer_alert_active']; ?></font>
+                  echo ($errors['task_transfer_alert_active'] ?? null); ?></font>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_transfer_alert_assigned"
-                  <?php echo $config['task_transfer_alert_assigned']?'checked="checked"':''; ?>>
+                  <?php echo ($config['task_transfer_alert_assigned'] ?? null)?'checked="checked"':''; ?>>
                     <?php echo __('Assigned Agent / Team'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_transfer_alert_dept_manager"
-                  <?php echo $config['task_transfer_alert_dept_manager'] ? 'checked="checked"' : ''; ?>>
+                  <?php echo ($config['task_transfer_alert_dept_manager'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Manager'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_transfer_alert_dept_members"
-                  <?php echo $config['task_transfer_alert_dept_members'] ? 'checked="checked"' : ''; ?>>
+                  <?php echo ($config['task_transfer_alert_dept_members'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Members'); ?>
                 </td>
             </tr>
@@ -255,30 +255,30 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
             <tr>
                 <td><em><b><?php echo __('Status'); ?>:</b></em> &nbsp;
                   <input type="radio" name="task_overdue_alert_active"  value="1"
-                    <?php echo $config['task_overdue_alert_active'] ? 'checked="checked"' : ''; ?> /> <?php echo __('Enable'); ?>
+                    <?php echo ($config['task_overdue_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> /> <?php echo __('Enable'); ?>
                   <input type="radio" name="task_overdue_alert_active"  value="0"
-                    <?php echo !$config['task_overdue_alert_active'] ? 'checked="checked"' : ''; ?> /> <?php echo __('Disable'); ?>
-                  &nbsp;&nbsp;<font class="error"><?php echo $errors['task_overdue_alert_active']; ?></font>
+                    <?php echo !($config['task_overdue_alert_active'] ?? null) ? 'checked="checked"' : ''; ?> /> <?php echo __('Disable'); ?>
+                  &nbsp;&nbsp;<font class="error"><?php echo ($errors['task_overdue_alert_active'] ?? null); ?></font>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_overdue_alert_assigned" <?php
-                    echo $config['task_overdue_alert_assigned'] ? 'checked="checked"' : ''; ?>>
+                    echo ($config['task_overdue_alert_assigned'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Assigned Agent / Team'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_overdue_alert_dept_manager" <?php
-                    echo $config['task_overdue_alert_dept_manager'] ? 'checked="checked"' : ''; ?>>
+                    echo ($config['task_overdue_alert_dept_manager'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Manager'); ?>
                 </td>
             </tr>
             <tr>
                 <td>
                   <input type="checkbox" name="task_overdue_alert_dept_members" <?php
-                    echo $config['task_overdue_alert_dept_members'] ? 'checked="checked"' : ''; ?>>
+                    echo ($config['task_overdue_alert_dept_members'] ?? null) ? 'checked="checked"' : ''; ?>>
                     <?php echo __('Department Members'); ?>
                 </td>
             </tr>

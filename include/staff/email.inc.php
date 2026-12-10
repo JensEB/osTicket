@@ -1,7 +1,7 @@
 <?php
 if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 $info = $qs = array();
-if ($email && $_REQUEST['a'] != 'add'){
+if ($email && ($_REQUEST['a'] ?? null) != 'add'){
     $title = __('Update Email Address');
     $action = 'update';
     $submit_text = __('Save Changes');
@@ -34,7 +34,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="emails.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
  <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
  <ul class="tabs">
     <li class="active"><a id="account_tab" href="#account"
@@ -68,9 +68,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Email Address');?>
             </td>
             <td>
-                <input type="text" size="35" name="email" value="<?php echo $info['email']; ?>"
+                <input type="text" size="35" name="email" value="<?php echo ($info['email'] ?? null); ?>"
                     autofocus>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['email']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['email'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -78,8 +78,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Email Name');?>
             </td>
             <td>
-                <input type="text" size="35" name="name" value="<?php echo $info['name']; ?>">
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?>&nbsp;</span>
+                <input type="text" size="35" name="name" value="<?php echo ($info['name'] ?? null); ?>">
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?>&nbsp;</span>
             </td>
         </tr>
         <tr>
@@ -98,14 +98,14 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 echo __('System Default'); ?> &mdash;</option>
 			    <?php
                 if ($depts=Dept::getPublicDepartments()) {
-                  if($info['dept_id'] && !array_key_exists($info['dept_id'], $depts))
+                  if(($info['dept_id'] ?? null) && !array_key_exists(($info['dept_id'] ?? null), $depts))
                   {
                     $depts[$info['dept_id']] = $email->dept;
                     $warn = sprintf(__('%s selected must be active'), __('Department'));
                   }
 
                     foreach ($depts as $id => $name) {
-				        $selected=($info['dept_id'] && $id==$info['dept_id'])?'selected="selected"':'';
+				        $selected=(($info['dept_id'] ?? null) && $id==($info['dept_id'] ?? null))?'selected="selected"':'';
 				        echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
 				    }
 			    }
@@ -132,7 +132,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 			    $sql='SELECT priority_id, priority_desc FROM '.PRIORITY_TABLE.' pri ORDER by priority_urgency DESC';
 			    if(($res=db_query($sql)) && db_num_rows($res)){
 				while(list($id,$name)=db_fetch_row($res)){
-				    $selected=($info['priority_id'] && $id==$info['priority_id'])?'selected="selected"':'';
+				    $selected=(($info['priority_id'] ?? null) && $id==($info['priority_id'] ?? null))?'selected="selected"':'';
 				    echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
 				}
 			    }
@@ -140,7 +140,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 			</select>
 			<i class="help-tip icon-question-sign" href="#new_ticket_priority"></i>
 		</span>
-		&nbsp;<span class="error"><?php echo $errors['priority_id']; ?></span>
+		&nbsp;<span class="error"><?php echo ($errors['priority_id'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -154,12 +154,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 			    <?php
                     $warn = '';
                     $topics = Topic::getHelpTopics();
-                    if($info['topic_id'] && !array_key_exists($info['topic_id'], $topics)) {
+                    if(($info['topic_id'] ?? null) && !array_key_exists(($info['topic_id'] ?? null), $topics)) {
                       $topics[$info['topic_id']] = $email->topic;
                       $warn = sprintf(__('%s selected must be active'), __('Help Topic'));
                     }
                     foreach ($topics as $id=>$topic) { ?>
-                        <option value="<?php echo $id; ?>"<?php echo ($info['topic_id']==$id)?'selected':''; ?>><?php echo $topic; ?></option>
+                        <option value="<?php echo $id; ?>"<?php echo (($info['topic_id'] ?? null)==$id)?'selected':''; ?>><?php echo $topic; ?></option>
                     <?php
                     } ?>
 			</select>
@@ -169,7 +169,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
       <?php } ?>
 			<i class="help-tip icon-question-sign" href="#new_ticket_help_topic"></i>
 		</span>
-                <span class="error"> <?php echo $errors['topic_id']; ?> </span>
+                <span class="error"> <?php echo ($errors['topic_id'] ?? null); ?> </span>
             </td>
         </tr>
         <tr>
@@ -177,7 +177,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Auto-Response'); ?>
             </td>
             <td>
-                <label><input type="checkbox" name="noautoresp" value="1" <?php echo $info['noautoresp']?'checked="checked"':''; ?> >
+                <label><input type="checkbox" name="noautoresp" value="1" <?php echo ($info['noautoresp'] ?? null)?'checked="checked"':''; ?> >
                 <?php echo sprintf(__('<strong>Disable</strong> for %s'), __('this email')); ?>
                 </label>
                 <i class="help-tip icon-question-sign" href="#auto_response"></i>
@@ -186,7 +186,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
         <tr>
             <th colspan="2">
                 <em><strong><?php echo __('Internal Notes');?></strong>: <?php
-                echo __("Be liberal, they're internal");?> &nbsp;<span class="error">&nbsp;<?php echo $errors['notes']; ?></span></em>
+                echo __("Be liberal, they're internal");?> &nbsp;<span class="error">&nbsp;<?php echo ($errors['notes'] ?? null); ?></span></em>
             </th>
         </tr>
         <tr>
@@ -282,7 +282,7 @@ $(function() {
     $(function() {
         var selector = '*[name="topic_id"]';
         var jsTreeOpts = [];
-        jsTreeOpts['initId']=<?php echo $info['topic_id']?:0;?>;
+        jsTreeOpts['initId']=<?php echo ($info['topic_id'] ?? null)?:0;?>;
         jsTreeOpts['initText']='— <?php echo addslashes(__('System Default')); ?> —';
         jsTreeOpts['elemData'] = <?php
                                     $opts = [

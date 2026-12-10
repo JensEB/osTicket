@@ -6,31 +6,31 @@ $select='SELECT rule.* ';
 $from='FROM '.FILTER_RULE_TABLE.' rule ';
 $where='WHERE rule.filter_id='.db_input($filter->getId());
 $search=false;
-if($_REQUEST['q'] && strlen($_REQUEST['q'])>3) {
+if(($_REQUEST['q'] ?? null) && strlen(($_REQUEST['q'] ?? ''))>3) {
     $search=true;
     if(strpos($_REQUEST['q'],'@') && Validator::is_email($_REQUEST['q']))
         $where.=' AND rule.val='.db_input($_REQUEST['q']);
     else
         $where.=' AND rule.val LIKE "%'.db_input($_REQUEST['q'],false).'%"';
 
-}elseif($_REQUEST['q']) {
+}elseif(($_REQUEST['q'] ?? null)) {
     $errors['q']=__('Term too short!');
 }
 
 $sortOptions=array('email'=>'rule.val','status'=>'isactive','created'=>'rule.created','updated'=>'rule.updated');
 $orderWays=array('DESC'=>'DESC','ASC'=>'ASC');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'email';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'email';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $order_column =$sortOptions[$sort];
 }
 $order_column=$order_column?$order_column:'rule.val';
 
-if($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])]) {
+if(($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null)) {
     $order=$orderWays[strtoupper($_REQUEST['order'])];
 }
 
-$order=$order?$order:'ASC';
+$order=($order ?? null)?($order ?? null):'ASC';
 if($order_column && strpos($order_column,',')){
     $order_column=str_replace(','," $order,",$order_column);
 }
@@ -39,10 +39,10 @@ $$x=' class="'.strtolower($order).'" ';
 $order_by="$order_column $order ";
 
 $total=db_count('SELECT count(DISTINCT rule.id) '.$from.' '.$where);
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('banlist.php', $qs);
 $qstr.='&amp;order='.($order=='DESC'?'ASC':'DESC');
 $query="$select $from $where ORDER BY $order_by LIMIT ".$pageNav->getStart().",".$pageNav->getLimit();
@@ -54,7 +54,7 @@ $query="$select $from $where ORDER BY $order_by LIMIT ".$pageNav->getStart().","
             <input type="hidden" name="a" value="filter" >
             <div class="attached input">
                 <input name="q" type="text" class="basic-search" size="30" autofocus
-                       value="<?php echo Format::htmlchars($_REQUEST['q']); ?>">
+                       value="<?php echo Format::htmlchars(($_REQUEST['q'] ?? null)); ?>">
                 <button type="submit" class="attached button"><i class="icon-search"></i></button>
             </div>
         </form>
@@ -110,10 +110,10 @@ $query="$select $from $where ORDER BY $order_by LIMIT ".$pageNav->getStart().","
         <thead>
             <tr>
                 <th width="4%">&nbsp;</th>
-                <th width="56%"><a <?php echo $email_sort; ?> href="banlist.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
-                <th width="10%"><a  <?php echo $status_sort; ?> href="banlist.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Ban Status');?></a></th>
-                <th width="10%"><a <?php echo $created_sort; ?> href="banlist.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added');?></a></th>
-                <th width="20%"><a <?php echo $updated_sort; ?> href="banlist.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
+                <th width="56%"><a <?php echo ($email_sort ?? null); ?> href="banlist.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
+                <th width="10%"><a  <?php echo ($status_sort ?? null); ?> href="banlist.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Ban Status');?></a></th>
+                <th width="10%"><a <?php echo ($created_sort ?? null); ?> href="banlist.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added');?></a></th>
+                <th width="20%"><a <?php echo ($updated_sort ?? null); ?> href="banlist.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
             </tr>
         </thead>
         <tbody>

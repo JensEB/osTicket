@@ -14,7 +14,7 @@ $sortOptions = array(
         );
 
 $orderWays = array('DESC'=>'DESC', 'ASC'=>'ASC');
-$sort = ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ? strtolower($_REQUEST['sort']) : 'name';
+$sort = (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ? strtolower(($_REQUEST['sort'] ?? '')) : 'name';
 
 switch ($cfg->getAgentNameFormat()) {
 case 'last':
@@ -31,7 +31,7 @@ if ($sort && $sortOptions[$sort]) {
 
 $order_column = $order_column ?: array('firstname', 'lastname');
 
-if ($_REQUEST['order'] && isset($orderWays[strtoupper($_REQUEST['order'])])) {
+if (($_REQUEST['order'] ?? null) && isset($orderWays[strtoupper($_REQUEST['order'])])) {
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 } else {
     $order = 'ASC';
@@ -42,12 +42,12 @@ $$x=' class="'.strtolower($order).'" ';
 
 //Filers
 $filters = array();
-if ($_REQUEST['did'] && is_numeric($_REQUEST['did'])) {
+if (($_REQUEST['did'] ?? null) && is_numeric(($_REQUEST['did'] ?? null))) {
     $filters += array('dept_id' => $_REQUEST['did']);
     $qs += array('did' => $_REQUEST['did']);
 }
 
-if ($_REQUEST['tid'] && is_numeric($_REQUEST['tid'])) {
+if (($_REQUEST['tid'] ?? null) && is_numeric(($_REQUEST['tid'] ?? null))) {
     $filters += array('teams__team_id' => $_REQUEST['tid']);
     $qs += array('tid' => $_REQUEST['tid']);
 }
@@ -68,10 +68,10 @@ if ($filters)
     $agents->filter($filters);
 
 // paginate
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = $agents->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('staff.php', $qs);
 $showing = $pageNav->showing().' '._N('agent', 'agents', $count);
 $qstr = '&amp;'. Http::build_query($qs);
@@ -88,13 +88,13 @@ $agents->limit($pageNav->getLimit())->offset($pageNav->getStart());
                 <select name="did" id="did">
                     <option value="0">&mdash;
                         <?php echo __( 'All Departments');?> &mdash;</option>
-                    <?php if (($depts=Dept::getDepartments())) { foreach ($depts as $id=> $name) { $sel=($_REQUEST['did'] && $_REQUEST['did']==$id)?'selected="selected"':''; echo sprintf('
+                    <?php if (($depts=Dept::getDepartments())) { foreach ($depts as $id=> $name) { $sel=(($_REQUEST['did'] ?? null) && ($_REQUEST['did'] ?? null)==$id)?'selected="selected"':''; echo sprintf('
                     <option value="%d" %s>%s</option>',$id,$sel,$name); } } ?>
                 </select>
                 <select name="tid" id="tid">
                     <option value="0">&mdash;
                         <?php echo __( 'All Teams');?> &mdash;</option>
-                    <?php if (($teams=Team::getTeams())) { foreach ($teams as $id=> $name) { $sel=($_REQUEST['tid'] && $_REQUEST['tid']==$id)?'selected="selected"':''; echo sprintf('
+                    <?php if (($teams=Team::getTeams())) { foreach ($teams as $id=> $name) { $sel=(($_REQUEST['tid'] ?? null) && ($_REQUEST['tid'] ?? null)==$id)?'selected="selected"':''; echo sprintf('
                     <option value="%d" %s>%s</option>',$id,$sel,$name); } } ?>
                 </select>
                 <input type="submit" name="submit" class="button muted" value="<?php echo __('Apply');?>" />
@@ -177,12 +177,12 @@ $agents->limit($pageNav->getLimit())->offset($pageNav->getStart());
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="28%"><a <?php echo $name_sort; ?> href="staff.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
-            <th width="16%"><a <?php echo $username_sort; ?> href="staff.php?<?php echo $qstr; ?>&sort=username"><?php echo __('Username');?></a></th>
-            <th width="8%"><a  <?php echo $status_sort; ?> href="staff.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
-            <th width="14%"><a  <?php echo $dept_sort; ?>href="staff.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
-            <th width="14%"><a <?php echo $created_sort; ?> href="staff.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
-            <th width="16%"><a <?php echo $login_sort; ?> href="staff.php?<?php echo $qstr; ?>&sort=login"><?php echo __('Last Login');?></a></th>
+            <th width="28%"><a <?php echo ($name_sort ?? null); ?> href="staff.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
+            <th width="16%"><a <?php echo ($username_sort ?? null); ?> href="staff.php?<?php echo $qstr; ?>&sort=username"><?php echo __('Username');?></a></th>
+            <th width="8%"><a  <?php echo ($status_sort ?? null); ?> href="staff.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
+            <th width="14%"><a  <?php echo ($dept_sort ?? null); ?>href="staff.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
+            <th width="14%"><a <?php echo ($created_sort ?? null); ?> href="staff.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
+            <th width="16%"><a <?php echo ($login_sort ?? null); ?> href="staff.php?<?php echo $qstr; ?>&sort=login"><?php echo __('Last Login');?></a></th>
         </tr>
     </thead>
     <tbody>

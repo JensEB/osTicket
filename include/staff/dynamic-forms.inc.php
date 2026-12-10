@@ -32,7 +32,7 @@ $other_forms = DynamicForm::objects()
     ->filter(array('type'=>'G'))
     ->exclude(array('flags__hasbit' => DynamicForm::FLAG_DELETED));
 
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = $other_forms->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $pageNav->setURL('forms.php');

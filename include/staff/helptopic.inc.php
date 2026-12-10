@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 $info = $qs = $forms = array();
-if($topic && $_REQUEST['a']!='add') {
+if($topic && ($_REQUEST['a'] ?? null)!='add') {
     $title=__('Update Help Topic');
     $action='update';
     $submit_text=__('Save Changes');
@@ -39,8 +39,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="helptopics.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
 
 <div id="topic-tabs_container">
 <div class="tab_content" id="info">
@@ -51,9 +51,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                <?php echo __('Topic');?>:
             </td>
             <td>
-                <input type="text" size="30" name="topic" value="<?php echo $info['topic']; ?>"
-                autofocus data-translate-tag="<?php echo $trans['name']; ?>"/>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['topic']; ?></span> <i class="help-tip icon-question-sign" href="#topic"></i>
+                <input type="text" size="30" name="topic" value="<?php echo ($info['topic'] ?? null); ?>"
+                autofocus data-translate-tag="<?php echo ($trans['name'] ?? null); ?>"/>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['topic'] ?? null); ?></span> <i class="help-tip icon-question-sign" href="#topic"></i>
             </td>
         </tr>
         <tr>
@@ -62,11 +62,11 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             </td>
             <td>
                 <select name="status">
-                  <option value="active"<?php echo ($info['status'] == __('Active'))?'selected="selected"':'';?>><?php echo __('Active'); ?></option>
-                  <option value="disabled"<?php echo ($info['status'] == __('Disabled'))?'selected="selected"':'';?>><?php echo __('Disabled'); ?></option>
-                  <option value="archived"<?php echo ($info['status'] == __('Archived'))?'selected="selected"':'';?>><?php echo __('Archived'); ?></option>
+                  <option value="active"<?php echo (($info['status'] ?? null) == __('Active'))?'selected="selected"':'';?>><?php echo __('Active'); ?></option>
+                  <option value="disabled"<?php echo (($info['status'] ?? null) == __('Disabled'))?'selected="selected"':'';?>><?php echo __('Disabled'); ?></option>
+                  <option value="archived"<?php echo (($info['status'] ?? null) == __('Archived'))?'selected="selected"':'';?>><?php echo __('Archived'); ?></option>
                 </select>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['status']; ?></span> <i class="help-tip icon-question-sign" href="#htstatus"></i>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['status'] ?? null); ?></span> <i class="help-tip icon-question-sign" href="#htstatus"></i>
             </td>
         </tr>
         <tr>
@@ -76,7 +76,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             <td>
                 <input type="radio" name="ispublic" value="1" <?php echo $info['ispublic']?'checked="checked"':''; ?>> <?php echo __('Public'); ?>
                 <input type="radio" name="ispublic" value="0" <?php echo !$info['ispublic']?'checked="checked"':''; ?>> <?php echo __('Private/Internal'); ?>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['ispublic']; ?></span> <i class="help-tip icon-question-sign" href="#type"></i>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['ispublic'] ?? null); ?></span> <i class="help-tip icon-question-sign" href="#type"></i>
             </td>
         </tr>
         <tr>
@@ -88,13 +88,13 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     <option value="">&mdash; <?php echo __('Top-Level Topic'); ?> &mdash;</option><?php
                     $topics = Topic::getHelpTopics();
                     foreach ($topics as $id=>$topic) {
-                        if ($id == $info['topic_id'])
+                        if ($id == ($info['topic_id'] ?? null))
                             continue; ?>
-                        <option value="<?php echo $id; ?>"<?php echo ($info['topic_pid']==$id)?'selected':''; ?>><?php echo $topic; ?></option>
+                        <option value="<?php echo $id; ?>"<?php echo (($info['topic_pid'] ?? null)==$id)?'selected':''; ?>><?php echo $topic; ?></option>
                     <?php
                     } ?>
                 </select> <i class="help-tip icon-question-sign" href="#parent_topic"></i>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['pid']; ?></span>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['pid'] ?? null); ?></span>
             </td>
         </tr>
 
@@ -126,16 +126,16 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <select name="dept_id" data-quick-add="department">
                     <option value="0">&mdash; <?php echo __('System Default'); ?> &mdash;</option>
                     <?php
-                    if($info['dept_id'])
+                    if(($info['dept_id'] ?? null))
                       $current_name = Dept::getNameById($info['dept_id']);
                     if ($depts=Dept::getPublicDepartments()) {
-                      if(!array_key_exists($info['dept_id'], $depts) && $info['dept_id'])
+                      if(!array_key_exists(($info['dept_id'] ?? ''), $depts) && ($info['dept_id'] ?? null))
                       {
                         $depts[$info['dept_id']] = $current_name;
                         $warn = sprintf(__('%s selected must be active'), __('Department'));
                       }
                     foreach ($depts as $id=>$name) {
-                        $selected=($info['dept_id'] && $id==$info['dept_id'])?'selected="selected"':'';
+                        $selected=(($info['dept_id'] ?? null) && $id==($info['dept_id'] ?? null))?'selected="selected"':'';
                         echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                     }
                   }
@@ -147,7 +147,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     &nbsp;<span class="error">*&nbsp;<?php echo $warn; ?></span>
                 <?php } ?>
                 <i class="help-tip icon-question-sign" href="#department"></i>
-                <div class="error"><?php echo $errors['dept_id']; ?></div>
+                <div class="error"><?php echo ($errors['dept_id'] ?? null); ?></div>
             </td>
         </tr>
         <tr class="border">
@@ -156,31 +156,31 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             </td>
             <td>
                 <label>
-                <input type="radio" name="custom-numbers" value="0" <?php echo !$info['custom-numbers']?'checked="checked"':''; ?>
+                <input type="radio" name="custom-numbers" value="0" <?php echo !($info['custom-numbers'] ?? null)?'checked="checked"':''; ?>
                     onchange="javascript:$('#custom-numbers').hide();"> <?php echo __('System Default'); ?>
                 </label>&nbsp;<label>
-                <input type="radio" name="custom-numbers" value="1" <?php echo $info['custom-numbers']?'checked="checked"':''; ?>
+                <input type="radio" name="custom-numbers" value="1" <?php echo ($info['custom-numbers'] ?? null)?'checked="checked"':''; ?>
                     onchange="javascript:$('#custom-numbers').show(200);"> <?php echo __('Custom'); ?>
                 </label>&nbsp; <i class="help-tip icon-question-sign" href="#custom_numbers"></i>
             </td>
         </tr>
     </tbody>
-    <tbody id="custom-numbers" style="<?php if (!$info['custom-numbers']) echo 'display:none'; ?>">
+    <tbody id="custom-numbers" style="<?php if (!($info['custom-numbers'] ?? null)) echo 'display:none'; ?>">
         <tr>
             <td style="padding-left:20px">
                 <?php echo __('Format'); ?>:
             </td>
             <td>
-                <input type="text" name="number_format" value="<?php echo $info['number_format']; ?>"/>
+                <input type="text" name="number_format" value="<?php echo ($info['number_format'] ?? null); ?>"/>
                 <span class="faded"><?php echo __('e.g.'); ?> <span id="format-example"><?php
-                    if ($info['custom-numbers']) {
+                    if (($info['custom-numbers'] ?? null)) {
                         if ($info['sequence_id'])
                             $seq = Sequence::lookup($info['sequence_id']);
                         if (!isset($seq))
                             $seq = new RandomSequence();
                         echo $seq->current($info['number_format']);
                     } ?></span></span>
-                <div class="error"><?php echo $errors['number_format']; ?></div>
+                <div class="error"><?php echo ($errors['number_format'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -190,11 +190,11 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             </td>
             <td>
                 <select name="sequence_id">
-                <option value="0" <?php if ($info['sequence_id'] == 0) echo $selected;
+                <option value="0" <?php if (($info['sequence_id'] ?? null) == 0) echo $selected;
                     ?>>&mdash; <?php echo __('Random'); ?> &mdash;</option>
 <?php foreach (Sequence::objects() as $s) { ?>
                 <option value="<?php echo $s->id; ?>" <?php
-                    if ($info['sequence_id'] == $s->id) echo $selected;
+                    if (($info['sequence_id'] ?? null) == $s->id) echo $selected;
                     ?>><?php echo Format::htmlchars($s->name); ?></option>
 <?php } ?>
                 </select>
@@ -222,7 +222,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 
                         echo sprintf('<option value="%d" %s %s>%s</option>',
                                 $status->getId(),
-                                ($info['status_id'] == $status->getId())
+                                (($info['status_id'] ?? null) == $status->getId())
                                  ? 'selected="selected"' : '',
                                  $isenabled ? '' : 'disabled="disabled"',
                                  $name
@@ -231,7 +231,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     ?>
                 </select>
                 &nbsp;
-                <span class="error"><?php echo $errors['status_id']; ?></span>
+                <span class="error"><?php echo ($errors['status_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#status"></i>
                 </span>
             </td>
@@ -246,13 +246,13 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     <?php
                     if (($priorities=Priority::getPriorities())) {
                         foreach ($priorities as $id => $name) {
-                            $selected=($info['priority_id'] && $id==$info['priority_id'])?'selected="selected"':'';
+                            $selected=(($info['priority_id'] ?? null) && $id==($info['priority_id'] ?? null))?'selected="selected"':'';
                             echo sprintf('<option value="%d" %s>%s</option>', $id, $selected, $name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['priority_id']; ?></span>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['priority_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#priority"></i>
             </td>
         </tr>
@@ -267,12 +267,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     if($slas=SLA::getSLAs()) {
                         foreach($slas as $id =>$name) {
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $id, ($info['sla_id']==$id)?'selected="selected"':'',$name);
+                                    $id, (($info['sla_id'] ?? null)==$id)?'selected="selected"':'',$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['sla_id']; ?></span>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['sla_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#sla_plan"></i>
             </td>
         </tr>
@@ -287,12 +287,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                             if(strcasecmp($page->getType(), 'thank-you')) continue;
                             echo sprintf('<option value="%d" %s>%s</option>',
                                     $page->getId(),
-                                    ($info['page_id']==$page->getId())?'selected="selected"':'',
+                                    (($info['page_id'] ?? null)==$page->getId())?'selected="selected"':'',
                                     $page->getName());
                         }
                     }
                     ?>
-                </select>&nbsp;<font class="error"><?php echo $errors['page_id']; ?></font>
+                </select>&nbsp;<font class="error"><?php echo ($errors['page_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#thank_you_page"></i>
             </td>
         </tr>
@@ -309,7 +309,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                                 sprintf(__('Agents (%d)'), count($users)));
                         foreach ($users as $id => $name) {
                             $k="s$id";
-                            $selected = ($info['assign']==$k || $info['staff_id']==$id)?'selected="selected"':'';
+                            $selected = (($info['assign'] ?? null)==$k || ($info['staff_id'] ?? null)==$id)?'selected="selected"':'';
                             ?>
                             <option value="<?php echo $k; ?>"<?php echo $selected; ?>><?php echo $name; ?></option>
 
@@ -322,7 +322,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                         echo sprintf(__('Teams (%d)'), count($teams)); ?>"><?php
                         foreach ($teams as $id => $name) {
                             $k="t$id";
-                            $selected = ($info['assign']==$k || $info['team_id']==$id) ? 'selected="selected"' : '';
+                            $selected = (($info['assign'] ?? null)==$k || ($info['team_id'] ?? null)==$id) ? 'selected="selected"' : '';
                             ?>
                             <option value="<?php echo $k; ?>"<?php echo $selected; ?>><?php echo $name; ?></option>
                         <?php
@@ -332,7 +332,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     <?php
                     } ?>
                 </select>
-                &nbsp;<span class="error">&nbsp;<?php echo $errors['assign']; ?></span>
+                &nbsp;<span class="error">&nbsp;<?php echo ($errors['assign'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#auto_assign_to"></i>
             </td>
         </tr>
@@ -341,7 +341,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Auto-Response'); ?>:
             </td>
             <td>
-                <input type="checkbox" name="noautoresp" value="1" <?php echo $info['noautoresp']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="noautoresp" value="1" <?php echo ($info['noautoresp'] ?? null)?'checked="checked"':''; ?> >
                     <?php echo __('<strong>Disable</strong> new ticket auto-response'); ?>
                     <i class="help-tip icon-question-sign" href="#ticket_auto_response"></i>
             </td>
@@ -418,7 +418,7 @@ foreach ($forms as $F) {
         </option>
     <?php } ?>
    </select>
-   &nbsp;<span class="error">&nbsp;<?php echo $errors['form_id']; ?></span>
+   &nbsp;<span class="error">&nbsp;<?php echo ($errors['form_id'] ?? null); ?></span>
    <i class="help-tip icon-question-sign" href="#custom_form"></i>
 </div>
 
@@ -482,12 +482,12 @@ $(function() {
     $(function() {
         var selector = '*[name="topic_pid"]';
         var jsTreeOpts = [];
-        jsTreeOpts['initId']=<?php echo $info['topic_pid']?:0;?>;
+        jsTreeOpts['initId']=<?php echo ($info['topic_pid'] ?? null)?:0;?>;
         jsTreeOpts['initText']=' — <?php echo addslashes(__('Top-Level Topic')); ?> — ';
         jsTreeOpts['elemData'] = <?php
                                     $opts = [
                                               'selectText' => ' — '.__('Top-Level Topic').' — ',
-                                              'denyTopics' => [$info['topic_id']],
+                                              'denyTopics' => [($info['topic_id'] ?? null)],
                                               'ignoreRestrictions' => true
                                             ];
                                     $data = Topic::getHelpTopicsTreeData(false, false, $opts);

@@ -87,7 +87,7 @@ class Installer extends SetupWizard {
         else
             $this->helpdesk_url = rtrim($url, '/') . '/';
 
-        if(!Validator::process($f,$vars,$this->errors) && !$this->errors['err'])
+        if(!Validator::process($f,$vars,$this->errors) && empty($this->errors['err']))
             $this->errors['err'] = sprintf('%s — %s',
                 __('Missing or invalid data'),
                 __('Correct any errors below and try again'));

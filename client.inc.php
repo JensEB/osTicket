@@ -27,7 +27,9 @@ if (!Validator::check_acl('client'))
     die(__('Access Denied'));
 
 /*Some more include defines specific to client only */
-define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
+// CLIENTINC_DIR is already defined in bootstrap.php
+if (!defined('CLIENTINC_DIR'))
+    define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
 define('OSTCLIENTINC',TRUE);
 
 define('ASSETS_PATH',ROOT_PATH.'assets/default/');

@@ -18,7 +18,7 @@ include_once(INCLUDE_DIR.'class.filter.php');
 require_once(INCLUDE_DIR.'class.canned.php');
 
 $filter=null;
-if($_REQUEST['id'] && !($filter=Filter::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($filter=Filter::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid'), __('ticket filter'));
 
 /* NOTE: Banlist has its own interface*/
@@ -45,7 +45,7 @@ if($_POST){
                 $type = array('type' => 'created');
                 Signal::send('object.created', $filter, $type);
                 $_REQUEST['a']=null;
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this ticket filter')),
                     __('Correct any errors below and try again.'));
@@ -132,7 +132,7 @@ if($_POST){
 
 $page='filters.inc.php';
 $tip_namespace = 'manage.filter';
-if($filter || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($filter || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
   if($filter) {
     foreach ($filter->getActions() as $A) {
       $config = JsonDataParser::parse($A->configuration);
@@ -144,10 +144,10 @@ if($filter || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
     }
   }
 
-  if($dept && !$dept->isActive())
+  if(($dept ?? null) && !($dept->isActive() ?? null))
     $warn = sprintf(__('%s is assigned a %s that is not active.'), __('Ticket Filter'), __('Department'));
 
-  if($topic && !$topic->isActive())
+  if(($topic ?? null) && !($topic->isActive() ?? null))
     $warn = sprintf(__('%s is assigned a %s that is not active.'), __('Ticket Filter'), __('Help Topic'));
 
     $page='filter.inc.php';

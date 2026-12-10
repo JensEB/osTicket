@@ -2,10 +2,10 @@
 if (!defined('OSTADMININC') || !$thisstaff->isAdmin()) die('Access Denied');
 
 
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = Topic::objects()->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
-$pageNav->setURL('helptopics.php', $_qstr);
+$pageNav->setURL('helptopics.php', ($_qstr ?? null));
 $showing = $pageNav->showing().' '._N('help topic', 'help topics', $count);
 
 $order_by = 'sort';
@@ -96,7 +96,7 @@ $order_by = 'sort';
         if ($count) {
             $topics = Topic::objects()
                 ->order_by(sprintf('%s%s',
-                            strcasecmp($order, 'DESC') ? '' : '-',
+                            strcasecmp(($order ?? ''), 'DESC') ? '' : '-',
                             $order_by))
                 ->limit($pageNav->getLimit())
                 ->offset($pageNav->getStart());

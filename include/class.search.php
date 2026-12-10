@@ -148,7 +148,7 @@ class SearchInterface {
 
         case $model instanceof User:
             $cdata = array();
-            foreach ($model->getDynamicData($false) as $e)
+            foreach ($model->getDynamicData(($false ?? null)) as $e)
                 foreach ($e->getAnswers() as $tag=>$a)
                     if ($tag != 'subject' && ($v = $a->getSearchable()))
                         $cdata[] = $v;
@@ -1269,7 +1269,7 @@ class DepartmentChoiceField extends AdvancedSearchSelectionField {
     function getDepts($criteria=array()) {
         global $thisstaff;
 
-        $staff = $criteria['staff'];
+        $staff = ($criteria['staff'] ?? null);
         $depts = array();
         if ($staff)
             foreach ($staff->getDepartmentNames(true) as $id => $name)
@@ -1286,7 +1286,7 @@ class DepartmentChoiceField extends AdvancedSearchSelectionField {
         $config = $this->getConfiguration();
 
         $criteria = array(
-                'staff' => $config['staff'] ?: $thisstaff
+                'staff' => ($config['staff'] ?? null) ?: $thisstaff
                 );
         if (!isset($this->_choices))
             $this->_choices = $this->getDepts($criteria);

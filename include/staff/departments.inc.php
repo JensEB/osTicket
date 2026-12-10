@@ -14,14 +14,14 @@ $sortOptions=array(
     );
 
 $orderWays = array('DESC'=>'DESC', 'ASC'=>'ASC');
-$sort = ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ? strtolower($_REQUEST['sort']) : 'name';
+$sort = (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ? strtolower(($_REQUEST['sort'] ?? '')) : 'name';
 if ($sort && $sortOptions[$sort]) {
     $order_column = $sortOptions[$sort];
 }
 
 $order_column = $order_column ? $order_column : 'name';
 
-if ($_REQUEST['order'] && isset($orderWays[strtoupper($_REQUEST['order'])])) {
+if (($_REQUEST['order'] ?? null) && isset($orderWays[strtoupper($_REQUEST['order'])])) {
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 } else {
     $order = 'ASC';
@@ -32,12 +32,12 @@ if ($order_column && strpos($order_column,',')) {
 }
 $x=$sort.'_sort';
 $$x=' class="'.strtolower($order).'" ';
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = Dept::objects()->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
 $qstr .= '&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('departments.php', $qs);
 $showing = $pageNav->showing().' '._N('department', 'departments', $count);
 ?>
@@ -90,13 +90,13 @@ $showing = $pageNav->showing().' '._N('department', 'departments', $count);
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="12%"><a <?php echo $name_sort; ?> href="departments.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
-            <th width="5%"><a <?php echo $status_sort; ?> href="departments.php?<?php echo $qstr;?>&sort=status"><?php echo __('Status');?></a></th>
-            <th width="5%"><a  <?php echo $type_sort; ?> href="departments.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type');?></a></th>
-            <th width="5%"><a  <?php echo $users_sort; ?>href="departments.php?<?php echo $qstr; ?>&sort=members"><?php echo __('Agents');?></a></th>
-            <th width="25%"><a  <?php echo $email_sort; ?> href="departments.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
-            <th width="10%"><a  <?php echo $manager_sort; ?> href="departments.php?<?php echo $qstr; ?>&sort=manager"><?php echo __('Manager');?></a></th>
-            <th width="15%"><a  <?php echo $created_sort; ?> href="departments.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
+            <th width="12%"><a <?php echo ($name_sort ?? null); ?> href="departments.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
+            <th width="5%"><a <?php echo ($status_sort ?? null); ?> href="departments.php?<?php echo $qstr;?>&sort=status"><?php echo __('Status');?></a></th>
+            <th width="5%"><a  <?php echo ($type_sort ?? null); ?> href="departments.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type');?></a></th>
+            <th width="5%"><a  <?php echo ($users_sort ?? null); ?>href="departments.php?<?php echo $qstr; ?>&sort=members"><?php echo __('Agents');?></a></th>
+            <th width="25%"><a  <?php echo ($email_sort ?? null); ?> href="departments.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
+            <th width="10%"><a  <?php echo ($manager_sort ?? null); ?> href="departments.php?<?php echo $qstr; ?>&sort=manager"><?php echo __('Manager');?></a></th>
+            <th width="15%"><a  <?php echo ($created_sort ?? null); ?> href="departments.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Created');?></a></th>
         </tr>
     </thead>
     <tbody>

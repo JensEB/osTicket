@@ -8,7 +8,7 @@ $qs = array();
 $users = User::objects()
     ->annotate(array('ticket_count'=>SqlAggregate::COUNT('tickets')));
 
-if ($_REQUEST['query']) {
+if (($_REQUEST['query'] ?? null)) {
     $search = $_REQUEST['query'];
     $filter = Q::any(array(
         'emails__address__contains' => $search,
@@ -31,31 +31,31 @@ $sortOptions = array('name' => 'name',
                      'create' => 'created',
                      'update' => 'updated');
 $orderWays = array('DESC'=>'-','ASC'=>'');
-$sort= ($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])]) ? strtolower($_REQUEST['sort']) : 'name';
+$sort= (($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null)) ? strtolower(($_REQUEST['sort'] ?? '')) : 'name';
 //Sorting options...
 if ($sort && $sortOptions[$sort])
     $order_column =$sortOptions[$sort];
 
 $order_column = $order_column ?: 'name';
 
-if ($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])])
+if (($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null))
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 
 if ($order_column && strpos($order_column,','))
     $order_column = str_replace(','," $order,",$order_column);
 
 $x=$sort.'_sort';
-$$x=' class="'.($order == '' ? 'asc' : 'desc').'" ';
+$$x=' class="'.(($order ?? null) == '' ? 'asc' : 'desc').'" ';
 
 $total = $users->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total,$page,PAGE_LIMIT);
 $pageNav->paginate($users);
 
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('users.php', $qs);
-$qstr.='&amp;order='.($order=='-' ? 'ASC' : 'DESC');
+$qstr.='&amp;order='.(($order ?? null)=='-' ? 'ASC' : 'DESC');
 
 //echo $query;
 $_SESSION[':Q:users'] = $users;
@@ -65,9 +65,9 @@ $users->values('id', 'name', 'default_email__address', 'account__id',
 // Anpassung Anfang: org on userlist
 $users->values('org__name');
 // Anpassung Ende: org on userlist
-$users->order_by($order . $order_column);
+$users->order_by(($order ?? null) . $order_column);
 // Anpassung Anfang: TAPI-Funktion
-if($TAPI) {
+if(($TAPI ?? null)) {
     if($users->exists(true) && ($users->count() == 1)) {
         // Telefonnummer eindeutig - Kundenkartei öffnen
         $url = "./users.php?id=".$users[0]['id'];
@@ -96,7 +96,7 @@ if($TAPI) {
             <input type="hidden" name="a" value="search">
             <div class="attached input">
                 <input type="text" class="basic-search" id="basic-user-search" name="query"
-                         size="30" value="<?php echo Format::htmlchars($_REQUEST['query']); ?>"
+                         size="30" value="<?php echo Format::htmlchars(($_REQUEST['query'] ?? null)); ?>"
                         autocomplete="off" autocorrect="off" autocapitalize="off">
             <!-- <td>&nbsp;&nbsp;<a href="" id="advanced-user-search">[advanced]</a></td> -->
                 <button type="submit" class="attached button"><i class="icon-search"></i>
@@ -168,7 +168,7 @@ if($TAPI) {
 </div>
 <div class="clear"></div>
 <?php
-$showing = $search ? __('Search Results').': ' : '';
+$showing = ($search ?? null) ? __('Search Results').': ' : '';
 if($users->exists(true))
     $showing .= $pageNav->showing();
 else
@@ -183,23 +183,23 @@ else
     <thead>
         <tr>
             <th nowrap width="4%">&nbsp;</th>
-            <th><a <?php echo $name_sort; ?> href="users.php?<?php
+            <th><a <?php echo ($name_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=name"><?php echo __('Name'); ?></a></th>
 <!-- Anpassung Anfang: org on userlist
-            <th width="22%"><a  <?php echo $status_sort; ?> href="users.php?<?php
+            <th width="22%"><a  <?php echo ($status_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=status"><?php echo __('Status'); ?></a></th>
-            <th width="20%"><a <?php echo $create_sort; ?> href="users.php?<?php
+            <th width="20%"><a <?php echo ($create_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=create"><?php echo __('Created'); ?></a></th>
-            <th width="20%"><a <?php echo $update_sort; ?> href="users.php?<?php
+            <th width="20%"><a <?php echo ($update_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=update"><?php echo __('Updated'); ?></a></th>
 -->
-            <th width="15%"><a  <?php echo $status_sort; ?> href="users.php?<?php
+            <th width="15%"><a  <?php echo ($status_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=status"><?php echo __('Status'); ?></a></th>
-            <th width="22%"><a  <?php echo $org_sort; ?> href="users.php?<?php
+            <th width="22%"><a  <?php echo ($org_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=org"><?php echo __('Organization'); ?></a></th>
-            <th width="15%"><a <?php echo $create_sort; ?> href="users.php?<?php
+            <th width="15%"><a <?php echo ($create_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=create"><?php echo __('Created'); ?></a></th>
-            <th width="15%"><a <?php echo $update_sort; ?> href="users.php?<?php
+            <th width="15%"><a <?php echo ($update_sort ?? null); ?> href="users.php?<?php
                 echo $qstr; ?>&sort=update"><?php echo __('Updated'); ?></a></th>
 <!-- Anpassung Ende: org on userlist -->
         </tr>
@@ -276,7 +276,7 @@ if ($total) {
     echo sprintf('&nbsp;'.__('Page').': %s &nbsp; <a class="no-pjax"
             href="users.php?a=export&qh=%s">'.__('Export').'</a></div>',
             $pageNav->getPageLinks(),
-            $qhash);
+            ($qhash ?? null));
 }
 ?>
 </form>

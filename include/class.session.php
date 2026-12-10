@@ -49,7 +49,7 @@ namespace osTicket\Session {
         }
 
         static public function factory(string $bk, array $options = []) {
-            list ($bk, $handler, $secondary) = explode(':', $bk);
+            list ($bk, $handler, $secondary) = explode(':', $bk) + [null, null, null];
             if (!($backend=self::getBackend($bk)))
                 throw new Exception('Unknown Session Backend: '.$bk);
 

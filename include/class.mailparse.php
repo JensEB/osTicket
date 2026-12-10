@@ -500,7 +500,7 @@ class Mail_Parse {
          *     * has a name parameter
          */
         if($part && (
-                ($part->disposition
+                (!empty($part->disposition)
                     && (!strcasecmp($part->disposition,'attachment')
                         || !strcasecmp($part->disposition,'inline'))
                 )
@@ -562,7 +562,7 @@ class Mail_Parse {
                     'type'  => strtolower($part->ctype_primary.'/'.$part->ctype_secondary),
                     );
 
-            if ($part->ctype_parameters['charset']
+            if (($part->ctype_parameters['charset'] ?? null)
                     && 0 === strcasecmp($part->ctype_primary, 'text'))
                 $file['data'] = $this->mime_encode($part->body,
                     $part->ctype_parameters['charset']);
@@ -601,12 +601,12 @@ class Mail_Parse {
 
         if($part==null) {
             $part=$this->getStruct();
-            if (!$part->parts)
+            if (empty($part->parts))
                 if($result=$this->getAttachments($part))
                     $files=array_merge($files,$result);
         }
 
-        if($part->parts){
+        if(!empty($part->parts)){
             foreach($part->parts as $k=>$p){
                 if($p && ($result=$this->getAttachments($p))) {
                     $files=array_merge($files,$result);
@@ -626,7 +626,7 @@ class Mail_Parse {
         elseif ($priority = self::parsePriority($this->getHeader())) {
             $urgency = $priority + 1;
         }
-        if ($urgency) {
+        if (($urgency ?? null)) {
             $sql = 'SELECT `priority_id` FROM '.PRIORITY_TABLE
                 .' WHERE `priority_urgency`='.db_input($urgency)
                 .' LIMIT 1';
@@ -927,9 +927,9 @@ class EmailDataParser {
     private function isAllowedAttachmentType($file, $field, $allowed) {
         // The sender controls the MIME header. Prefer the configured filename
         // extensions; for MIME-only policies, inspect the decoded content.
-        if ($allowed['__extensions'])
+        if ($allowed['__extensions'] ?? null)
             return $field->isValidFileType($file['name'], false);
-        if (!$allowed['__mimetypes'])
+        if (!($allowed['__mimetypes'] ?? null))
             return true;
         if (!function_exists('finfo_open')
                 || !($finfo = finfo_open(FILEINFO_MIME_TYPE)))

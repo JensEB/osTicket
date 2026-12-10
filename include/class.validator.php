@@ -71,7 +71,7 @@ class Validator {
             case 'int':
                 if(!is_numeric($this->input[$k]))
                      $this->errors[$k]=$field['error'];
-                elseif ($field['min'] && $this->input[$k] < $field['min'])
+                elseif (($field['min'] ?? null) && ($this->input[$k] ?? null) < ($field['min'] ?? null))
                      $this->errors[$k]=$field['error'];
 // Anpassung Anfang: help-topic-drop-down (jsTree) - topicId = 0 -> not valid
                 if($k == 'topicId' && !$this->input[$k]){

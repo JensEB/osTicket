@@ -4,13 +4,13 @@ $qs = array();
 $agents = $thisstaff->getDeptAgents();
 
 // htmlchar 'order' param To Escape XSS
-if ($_REQUEST['order'])
+if (($_REQUEST['order'] ?? null))
     $_REQUEST['order'] = Format::htmlchars($_REQUEST['order']);
 // htmlchar 'sort' param To Escape XSS
-if ($_REQUEST['sort'])
+if (($_REQUEST['sort'] ?? null))
     $_REQUEST['sort'] = Format::htmlchars($_REQUEST['sort']);
 
-if($_REQUEST['q']) {
+if(($_REQUEST['q'] ?? null)) {
     $searchTerm=$_REQUEST['q'];
     if($searchTerm){
         if(is_numeric($searchTerm)){
@@ -31,7 +31,7 @@ if($_REQUEST['q']) {
     }
 }
 
-if($_REQUEST['did'] && is_numeric($_REQUEST['did'])) {
+if(($_REQUEST['did'] ?? null) && is_numeric(($_REQUEST['did'] ?? null))) {
     $agents->filter(array('dept'=>$_REQUEST['did']));
     $qs += array('did' => $_REQUEST['did']);
 }
@@ -50,45 +50,45 @@ case 'legal':
 // Otherwise leave unchanged
 }
 
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'name';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'name';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $order_column =$sortOptions[$sort];
 }
 $order_column = $order_column ?: 'firstname,lastname';
 
-if($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])]) {
+if(($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null)) {
     $order=$orderWays[strtoupper($_REQUEST['order'])];
 }
 
 $x=$sort.'_sort';
-$$x=' class="'.strtolower($_REQUEST['order'] ?: 'desc').'" ';
+$$x=' class="'.strtolower(($_REQUEST['order'] ?? '') ?: 'desc').'" ';
 foreach ((array) $order_column as $C) {
-    $agents->order_by($order.$C);
+    $agents->order_by(($order ?? null).$C);
 }
 
 $total=$agents->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('directory.php', $qs);
 $pageNav->paginate($agents);
 
 //Ok..lets roll...create the actual query
-$qstr.='&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
+$qstr.='&amp;order='.(($order ?? null)=='DESC' ? 'ASC' : 'DESC');
 
 ?>
 
 <div id="basic_search">
     <div style="min-height:25px;">
     <form action="directory.php" method="GET" name="filter">
-       <input type="text" name="q" value="<?php echo Format::htmlchars($_REQUEST['q']); ?>" >
+       <input type="text" name="q" value="<?php echo Format::htmlchars(($_REQUEST['q'] ?? null)); ?>" >
         <select name="did" id="did">
              <option value="0">&mdash; <?php echo __('All Departments');?> &mdash;</option>
              <?php
                 foreach ($thisstaff->getDepartmentNames() as $id=>$name) {
-                    $sel=($_REQUEST['did'] && $_REQUEST['did']==$id)?'selected="selected"':'';
+                    $sel=(($_REQUEST['did'] ?? null) && ($_REQUEST['did'] ?? null)==$id)?'selected="selected"':'';
                     echo sprintf('<option value="%d" %s>%s</option>',$id,$sel,$name);
                 }
              ?>
@@ -116,12 +116,12 @@ $qstr.='&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
 <table class="list" border="0" cellspacing="1" cellpadding="0" width="940">
     <thead>
         <tr>
-            <th width="20%"><a <?php echo $name_sort; ?> href="directory.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
-            <th width="15%"><a  <?php echo $dept_sort; ?>href="directory.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
-            <th width="25%"><a  <?php echo $email_sort; ?>href="directory.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
-            <th width="15%"><a <?php echo $phone_sort; ?> href="directory.php?<?php echo $qstr; ?>&sort=phone"><?php echo __('Phone Number');?></a></th>
-            <th width="10%"><a <?php echo $ext_sort; ?> href="directory.php?<?php echo $qstr; ?>&sort=ext"><?php echo __(/* As in a phone number `extension` */ 'Extension');?></a></th>
-            <th width="15%"><a <?php echo $mobile_sort; ?> href="directory.php?<?php echo $qstr; ?>&sort=mobile"><?php echo __('Mobile Number');?></a></th>
+            <th width="20%"><a <?php echo ($name_sort ?? null); ?> href="directory.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
+            <th width="15%"><a  <?php echo ($dept_sort ?? null); ?>href="directory.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
+            <th width="25%"><a  <?php echo ($email_sort ?? null); ?>href="directory.php?<?php echo $qstr; ?>&sort=email"><?php echo __('Email Address');?></a></th>
+            <th width="15%"><a <?php echo ($phone_sort ?? null); ?> href="directory.php?<?php echo $qstr; ?>&sort=phone"><?php echo __('Phone Number');?></a></th>
+            <th width="10%"><a <?php echo ($ext_sort ?? null); ?> href="directory.php?<?php echo $qstr; ?>&sort=ext"><?php echo __(/* As in a phone number `extension` */ 'Extension');?></a></th>
+            <th width="15%"><a <?php echo ($mobile_sort ?? null); ?> href="directory.php?<?php echo $qstr; ?>&sort=mobile"><?php echo __('Mobile Number');?></a></th>
         </tr>
     </thead>
     <tbody>

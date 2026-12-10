@@ -65,7 +65,7 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                                 }
                             } ?>
                             </select>
-                            <div class="error"><?php echo Format::htmlchars($errors['agent_avatar']); ?></div>
+                            <div class="error"><?php echo Format::htmlchars(($errors['agent_avatar'] ?? null)); ?></div>
                         </td>
                     </tr>
                     <tr>
@@ -92,14 +92,14 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                                     $id = $P->getBkId();
                                     echo sprintf('<option value="%s" %s>%s</option>',
                                             $id,
-                                            (($config['agent_passwd_policy'] == $id) ?
+                                            ((($config['agent_passwd_policy'] ?? null) == $id) ?
                                              'selected="selected"' : ''),
                                             $P->getName());
                                 }
                             ?>
                             </select>
                             <font class="error"><?php echo
-                            $errors['agent_passwd_policy']; ?></font>
+                            ($errors['agent_passwd_policy'] ?? null); ?></font>
                             <i class="help-tip icon-question-sign" href="#agent_password_policy"></i>
                         </td>
                     </tr>
@@ -117,14 +117,14 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                                 echo $config['pw_reset_window']; ?>">
                                 <em><?php echo __('minutes'); ?></em>
                                 <i class="help-tip icon-question-sign" href="#reset_token_expiration"></i>
-                                &nbsp;<font class="error"><?php echo $errors['pw_reset_window']; ?></font>
+                                &nbsp;<font class="error"><?php echo ($errors['pw_reset_window'] ?? null); ?></font>
                         </td>
                     </tr>
                     <tr>
                         <td><?php echo __('Multifactor Authentication'); ?>:</td>
                         <td>
                             <input type="checkbox" name="require_agent_2fa" <?php
-                            echo $config['require_agent_2fa'] ? 'checked="checked"' : ''; ?>>
+                            echo ($config['require_agent_2fa'] ?? null) ? 'checked="checked"' : ''; ?>>
                             &nbsp;
                             <?php
                             echo __('Require agents to turn on 2FA');

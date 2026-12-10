@@ -32,12 +32,13 @@ class DynamicFormsAjaxAPI extends AjaxController {
                     Format::htmlchars($data));
         }
 
+        $html = $media = '';
         foreach ($topic->getForms() as $form) {
             if ($form->isDeleted() || !$form->hasAnyVisibleFields())
                 continue;
 
             ob_start();
-            $form->getForm($_SESSION[':form-data'])->render(array(
+            $form->getForm(($_SESSION[':form-data'] ?? null))->render(array(
                 'staff' => !$client,
                 'mode' => 'create'));
             $html .= ob_get_clean();

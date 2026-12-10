@@ -7,7 +7,7 @@ $pageTypes = array(
         'other' => __('Other'),
         );
 $info = $qs = array();
-if($page && $_REQUEST['a']!='add'){
+if($page && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Page');
     $action='update';
     $submit_text=__('Save Changes');
@@ -40,8 +40,8 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['body', 'trans', '
 <form action="pages.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo $title; ?>
     <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -63,9 +63,9 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['body', 'trans', '
               <?php echo __('Name'); ?>:
             </td>
             <td>
-                <input type="text" size="40" name="name" value="<?php echo $info['name']; ?>"
-                    autofocus data-translate-tag="<?php echo $trans['name']; ?>"/>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                <input type="text" size="40" name="name" value="<?php echo ($info['name'] ?? null); ?>"
+                    autofocus data-translate-tag="<?php echo ($trans['name'] ?? null); ?>"/>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -80,15 +80,15 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['body', 'trans', '
                     <?php
                     foreach($pageTypes as $k => $v)
                         echo sprintf('<option value="%s" %s>%s</option>',
-                                $k, (($info['type']==$k)?'selected="selected"':''), $v);
+                                $k, ((($info['type'] ?? null)==$k)?'selected="selected"':''), $v);
                     ?>
                 </select>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['type']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['type'] ?? null); ?></span>
                 &nbsp;<i class="help-tip icon-question-sign" href="#type"></i>
                 </span>
             </td>
         </tr>
-        <?php if ($info['name'] && $info['type'] == 'other') { ?>
+        <?php if (($info['name'] ?? null) && $info['type'] == 'other') { ?>
         <tr>
             <td width="180" class="required">
                 <?php echo __('Public URL'); ?>:
@@ -108,7 +108,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['body', 'trans', '
                 <strong><?php echo __('Active'); ?></strong>
                 <input type="radio" name="isactive" value="0" <?php echo !$info['isactive']?'checked="checked"':''; ?>>
                 <?php echo __('Disabled'); ?>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['isactive']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['isactive'] ?? null); ?></span>
             </td>
         </tr>
     </tbody>
@@ -137,7 +137,7 @@ if ($page && count($langs) > 1) { ?>
 }
 
 // For landing page, constrain to the diplayed width of 565px;
-if ($info['type'] == 'landing')
+if (($info['type'] ?? null) == 'landing')
     $width = '565px';
 else
     $width = '';
@@ -148,8 +148,8 @@ else
         <textarea name="body" cols="21" rows="12" class="richtext draft"
           data-width="<?php echo $width; ?>"
 <?php
-    if (!$info['type'] || $info['type'] == 'thank-you') echo 'data-root-context="thank-you"';
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('page', $info['id'], $values['body'] ?? '', $imageOptions);
+    if (!($info['type'] ?? null) || ($info['type'] ?? null) == 'thank-you') echo 'data-root-context="thank-you"';
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('page', ($info['id'] ?? null), $values['body'] ?? '', $imageOptions);
     echo $attrs; ?>><?php echo $draft ?: Format::viewableImages($values['body'] ?? '', $imageOptions, true); ?></textarea>
       </div>
 
@@ -176,7 +176,7 @@ else
           ); ?></em>
       </div>
 
-      <div class="error" style="margin: 5px 0"><?php echo $errors['body']; ?></div>
+      <div class="error" style="margin: 5px 0"><?php echo ($errors['body'] ?? null); ?></div>
       <div class="clear"></div>
     </div>
   </div>

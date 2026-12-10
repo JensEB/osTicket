@@ -5,7 +5,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access
 
 $info = $qs = array();
 $parent = null;
-if (!$queue) {
+if (!($queue ?? null)) {
     $queue = CustomQueue::create(array(
         'flags' => CustomQueue::FLAG_QUEUE,
         'parent_id' => 0,
@@ -29,8 +29,8 @@ else {
 <form action="queues.php?<?php echo Http::build_query($qs); ?>" method="post" id="save" autocomplete="off">
   <?php csrf_token(); ?>
   <input type="hidden" name="do" value="<?php echo $action; ?>">
-  <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
-  <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+  <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+  <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
   <h2><a href="settings.php?t=tickets#queues"><?php echo __('Ticket Queues'); ?></a>
       <i class="icon-caret-right" style="color:rgba(0,0,0,.3);"></i> <?php echo $title; ?>
       <?php if (isset($queue->id)) { ?><small>
@@ -61,7 +61,7 @@ else {
           echo Format::htmlchars($queue->getName()); ?>"
           style="width:100%" />
         <br/>
-        <div class="error"><?php echo $errors['queue-name']; ?></div>
+        <div class="error"><?php echo ($errors['queue-name'] ?? null); ?></div>
         <br/>
         <div>
           <div><strong><?php echo __("Parent Queue"); ?>:</strong></div>
@@ -79,7 +79,7 @@ else {
               ><?php echo $cq->getFullName(); ?></option>
   <?php } ?>
           </select>
-          <span class="error"><?php echo Format::htmlchars($errors['parent_id']); ?></span>
+          <span class="error"><?php echo Format::htmlchars(($errors['parent_id'] ?? null)); ?></span>
         </div>
         <div class="faded <?php echo $parent ? ' ': 'hidden'; ?>"
             id="inherited-parent" style="margin-top: 1em;">
@@ -91,7 +91,7 @@ else {
         <hr/>
         <div><strong><?php echo __("Queue Search Criteria"); ?></strong></div>
         <hr/>
-        <div class="error"><?php echo $errors['criteria']; ?></div>
+        <div class="error"><?php echo ($errors['criteria'] ?? null); ?></div>
         <div class="advanced-search">
 <?php
             $form = $queue->getForm();
@@ -121,7 +121,7 @@ else {
 <?php } ?>
         </select>
         <div class="error"><?php
-            echo Format::htmlchars($errors['filter']); ?></div>
+            echo Format::htmlchars(($errors['filter'] ?? null)); ?></div>
         <br/>
 
         <div><strong><?php echo __("Default Sorting"); ?></strong></div>
@@ -141,7 +141,7 @@ else {
 <?php } ?>
         </select>
         <div class="error"><?php
-            echo Format::htmlchars($errors['sort_id']); ?></div>
+            echo Format::htmlchars(($errors['sort_id'] ?? null)); ?></div>
       </td>
     </table>
   </div>

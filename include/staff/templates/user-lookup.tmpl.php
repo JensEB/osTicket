@@ -17,18 +17,18 @@ if (!isset($info['lookup']) || $info['lookup'] !== false) { ?>
 <?php
 }
 
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
-<div id="selected-user-info" style="display:<?php echo $user ? 'block' :'none'; ?>;margin:5px;">
-<form method="post" class="user" action="<?php echo $info['action'] ?  $info['action'] : '#users/lookup'; ?>">
-    <input type="hidden" id="user-id" name="id" value="<?php echo $user ? $user->getId() : 0; ?>"/>
+<div id="selected-user-info" style="display:<?php echo ($user ?? null) ? 'block' :'none'; ?>;margin:5px;">
+<form method="post" class="user" action="<?php echo ($info['action'] ?? null) ?  ($info['action'] ?? null) : '#users/lookup'; ?>">
+    <input type="hidden" id="user-id" name="id" value="<?php echo ($user ?? null) ? ($user->getId() ?? null) : 0; ?>"/>
 <?php
-if ($user) { ?>
+if (($user ?? null)) { ?>
     <div class="avatar pull-left" style="margin: 0 10px;">
     <?php echo $user->getAvatar(); ?>
     </div>
@@ -43,7 +43,7 @@ if ($thisstaff->hasPerm(User::PERM_CREATE)) { ?>
         id="unselect-user"  href="#"><i class="icon-remove"></i>
         <?php echo __('Add New User'); ?></a>
 <?php }
-if ($user) { ?>
+if (($user ?? null)) { ?>
     <div><strong id="user-name"><?php echo Format::htmlchars($user->getName()->getOriginal()); ?></strong></div>
     <div>&lt;<span id="user-email"><?php echo Format::htmlchars($user->getEmail()); ?></span>&gt;</div>
 <?php if (empty($info['selection_only'])) { ?>
@@ -85,9 +85,9 @@ if ($user) { ?>
      </p>
 </form>
 </div>
-<div id="new-user-form" style="display:<?php echo $user ? 'none' :'block'; ?>;">
+<div id="new-user-form" style="display:<?php echo ($user ?? null) ? 'none' :'block'; ?>;">
 <?php if ($thisstaff->hasPerm(User::PERM_CREATE)) { ?>
-<form method="post" class="user" action="<?php echo $info['action'] ?: '#users/lookup/form'; ?>">
+<form method="post" class="user" action="<?php echo ($info['action'] ?? null) ?: '#users/lookup/form'; ?>">
     <table width="100%" class="fixed">
     <?php
         $form = $form ?: UserForm::getInstance();
@@ -97,7 +97,7 @@ if ($user) { ?>
     <p class="full-width">
         <span class="buttons pull-left">
             <input type="reset" value="<?php echo __('Reset'); ?>">
-            <input type="button" name="cancel" class="<?php echo $user ?  'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
+            <input type="button" name="cancel" class="<?php echo ($user ?? null) ?  'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
         </span>
         <span class="buttons pull-right">
             <input type="submit" value="<?php echo __('Add User'); ?>">
@@ -109,7 +109,7 @@ else { ?>
     <hr/>
     <p class="full-width">
         <span class="buttons pull-left">
-            <input type="button" name="cancel" class="<?php echo $user ?  'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
+            <input type="button" name="cancel" class="<?php echo ($user ?? null) ?  'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
         </span>
      </p>
 <?php } ?>
@@ -127,7 +127,7 @@ $(function() {
         },
         onselect: function (obj) {
             $('#the-lookup-form').load(
-                '<?php echo $info['onselect']? $info['onselect']: "ajax.php/users/select/"; ?>'+encodeURIComponent(obj.id)
+                '<?php echo ($info['onselect'] ?? null)? ($info['onselect'] ?? null): "ajax.php/users/select/"; ?>'+encodeURIComponent(obj.id)
             );
         },
         property: "/bin/true"

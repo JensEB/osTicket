@@ -921,7 +921,7 @@ class TicketStatusList extends CustomListHandler {
         $filters =  array();
         if ($criteria['enabled'])
             $filters['mode__hasbit'] = TicketStatus::ENABLED;
-        if ($criteria['states'] && is_array($criteria['states']))
+        if (($criteria['states'] ?? null) && is_array(($criteria['states'] ?? null)))
             $filters['state__in'] = $criteria['states'];
         else
             $filters['state__isnull'] = false;
@@ -1381,7 +1381,7 @@ implements CustomListItem, TemplateVariable, Searchable {
                             $this->_settings[$id][$this->get('state')] = $this->get('state');
                             break;
                         default:
-                            if (!$this->_settings[$id] && $this->_settings[$name])
+                            if (!($this->_settings[$id] ?? null) && ($this->_settings[$name] ?? null))
                                 $this->_settings[$id] = $this->_settings[$name];
                     }
                 }

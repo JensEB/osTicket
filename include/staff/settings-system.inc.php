@@ -41,7 +41,7 @@ if($updateData = addFunc::getUpdateData()) {
                 <span>
                 <label><input type="radio" name="isonline"  value="1"   <?php echo $config['isonline']?'checked="checked"':''; ?> />&nbsp;<b><?php echo __('Online'); ?></b>&nbsp;</label>
                 <label><input type="radio" name="isonline"  value="0"   <?php echo !$config['isonline']?'checked="checked"':''; ?> />&nbsp;<b><?php echo __('Offline'); ?></b></label>
-                &nbsp;<font class="error"><?php echo $config['isoffline']?'osTicket '.__('Offline'):''; ?></font>
+                &nbsp;<font class="error"><?php echo ($config['isoffline'] ?? null)?'osTicket '.__('Offline'):''; ?></font>
                 <i class="help-tip icon-question-sign" href="#helpdesk_status"></i>
                 </span>
             </td>
@@ -50,14 +50,14 @@ if($updateData = addFunc::getUpdateData()) {
             <td width="220" class="required"><?php echo __('Helpdesk URL');?>:</td>
             <td>
                 <input type="text" size="40" name="helpdesk_url" value="<?php echo $config['helpdesk_url']; ?>">
-                &nbsp;<font class="error">*&nbsp;<?php echo $errors['helpdesk_url']; ?></font>
+                &nbsp;<font class="error">*&nbsp;<?php echo ($errors['helpdesk_url'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#helpdesk_url"></i>
         </td>
         </tr>
         <tr>
             <td width="220" class="required"><?php echo __('Helpdesk Name/Title');?>:</td>
             <td><input type="text" size="40" name="helpdesk_title" value="<?php echo $config['helpdesk_title']; ?>">
-                &nbsp;<font class="error">*&nbsp;<?php echo $errors['helpdesk_title']; ?></font>
+                &nbsp;<font class="error">*&nbsp;<?php echo ($errors['helpdesk_title'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#helpdesk_name_title"></i>
             </td>
         </tr>
@@ -75,7 +75,7 @@ if($updateData = addFunc::getUpdateData()) {
                         }
                     } ?>
                     <option value="0" data-quick-add>&mdash; <?php echo __('Add New');?> &mdash;</option>
-                </select>&nbsp;<font class="error">*&nbsp;<?php echo $errors['default_dept_id']; ?></font>
+                </select>&nbsp;<font class="error">*&nbsp;<?php echo ($errors['default_dept_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#default_department"></i>
             </td>
         </tr>
@@ -85,7 +85,7 @@ if($updateData = addFunc::getUpdateData()) {
                 <input type="checkbox" name="force_https" <?php
                 echo ($config['force_https'] == "on") ? 'checked="checked"' : ''; ?>>
                 <?php echo __('Force all requests through HTTPS.'); ?>
-                <font class="error"><?php echo $errors['force_https']; ?></font>
+                <font class="error"><?php echo ($errors['force_https'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#force_https"></i>
             </td>
         </tr>
@@ -93,7 +93,7 @@ if($updateData = addFunc::getUpdateData()) {
             <td><?php echo __('Collision Avoidance Duration'); ?>:</td>
             <td>
                 <input type="text" name="autolock_minutes" size=4 value="<?php echo $config['autolock_minutes']; ?>">
-                <font class="error"><?php echo $errors['autolock_minutes']; ?></font>&nbsp;<?php echo __('minutes'); ?>
+                <font class="error"><?php echo ($errors['autolock_minutes'] ?? null); ?></font>&nbsp;<?php echo __('minutes'); ?>
                 &nbsp;<i class="help-tip icon-question-sign" href="#collision_avoidance"></i>
             </td>
         </tr>
@@ -120,7 +120,7 @@ if($updateData = addFunc::getUpdateData()) {
                     <option value=2 <?php echo $config['log_level'] == 2 ? 'selected="selected"':''; ?>> <?php echo __('WARN');?></option>
                     <option value=1 <?php echo $config['log_level'] == 1 ? 'selected="selected"':''; ?>> <?php echo __('ERROR');?></option>
                 </select>
-                <font class="error">&nbsp;<?php echo $errors['log_level']; ?></font>
+                <font class="error">&nbsp;<?php echo ($errors['log_level'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#default_log_level"></i>
             </td>
         </tr>
@@ -172,10 +172,10 @@ if($updateData = addFunc::getUpdateData()) {
 <!-- Anpassung Ende: variable osTicket-Breite -->
         <tr>
             <td><?php echo __('Allow System iFrame'); ?>:</td>
-            <td><input type="text" size="40" name="allow_iframes" value="<?php echo $config['allow_iframes']; ?>"
+            <td><input type="text" size="40" name="allow_iframes" value="<?php echo ($config['allow_iframes'] ?? null); ?>"
                     placeholder="eg. https://domain.tld, *.domain.tld">
                 <i class="help-tip icon-question-sign" href="#allow_iframes"></i>
-            <?php if ($errors['allow_iframes']) { ?>
+            <?php if (($errors['allow_iframes'] ?? null)) { ?>
                 <br>
                 <font class="error">&nbsp;<?php echo $errors['allow_iframes']; ?></font>
             <?php } ?>
@@ -187,7 +187,7 @@ if($updateData = addFunc::getUpdateData()) {
                     value="<?php echo $config['embedded_domain_whitelist']; ?>"
                     placeholder="eg. domain.tld, sub.domain.tld">
                 <i class="help-tip icon-question-sign" href="#embedded_domain_whitelist"></i>
-            <?php if ($errors['embedded_domain_whitelist']) { ?>
+            <?php if (($errors['embedded_domain_whitelist'] ?? null)) { ?>
                 <br>
                 <font class="error">&nbsp;<?php echo $errors['embedded_domain_whitelist']; ?></font>
             <?php } ?>
@@ -195,7 +195,7 @@ if($updateData = addFunc::getUpdateData()) {
         </tr>
         <tr>
             <td><?php echo __('ACL'); ?>:</td>
-            <td><input type="text" size="40" name="acl" value="<?php echo $config['acl']; ?>"
+            <td><input type="text" size="40" name="acl" value="<?php echo ($config['acl'] ?? null); ?>"
                     placeholder="eg. 192.168.1.1, 192.168.2.2, 192.168.3.3">
                 &nbsp;Apply To:
                 <select name="acl_backend">
@@ -207,7 +207,7 @@ if($updateData = addFunc::getUpdateData()) {
                     <?php } ?>
                 </select>
                 <i class="help-tip icon-question-sign" href="#acl"></i>
-            <?php if ($errors['acl']) { ?>
+            <?php if (($errors['acl'] ?? null)) { ?>
                 <br>
                 <font class="error">&nbsp;<?php echo $errors['acl']; ?></font>
             <?php } ?>
@@ -228,7 +228,7 @@ if($updateData = addFunc::getUpdateData()) {
                     <?php
                     foreach (Internationalization::allLocales() as $code=>$name) { ?>
                     <option value="<?php echo $code; ?>" <?php
-                        if ($code == $config['default_locale'])
+                        if ($code == ($config['default_locale'] ?? null))
                             echo 'selected="selected"';
                     ?>><?php echo $name; ?></option>
 
@@ -245,7 +245,7 @@ if($updateData = addFunc::getUpdateData()) {
                 $TZ_NAME = 'default_timezone';
                 $TZ_ALLOW_DEFAULT = false;
                 include STAFFINC_DIR.'templates/timezone.tmpl.php'; ?>
-                <div class="error"><?php echo $errors['default_timezone']; ?></div>
+                <div class="error"><?php echo ($errors['default_timezone'] ?? null); ?></div>
             </td>
         </tr>
         <tr><td width="220" class="required"><?php echo __('Date and Time Format');?>:</td>
@@ -259,7 +259,7 @@ if($updateData = addFunc::getUpdateData()) {
     'custom' => '— '.__("Advanced").' —',
 ) as $v=>$name) { ?>
                     <option value="<?php echo $v; ?>" <?php
-                    if ($v == $config['date_formats'])
+                    if ($v == ($config['date_formats'] ?? null))
                         echo 'selected="selected"';
                     ?>><?php echo $name; ?></option>
 <?php } ?>
@@ -268,13 +268,13 @@ if($updateData = addFunc::getUpdateData()) {
         </tr>
 
     </tbody>
-    <tbody id="advanced-time" <?php if ($config['date_formats'] != 'custom')
+    <tbody id="advanced-time" <?php if (($config['date_formats'] ?? null) != 'custom')
         echo 'style="display:none;"'; ?>>
         <tr>
             <td width="220" class="indented required"><?php echo __('Time Format');?>:</td>
             <td>
                 <input type="text" name="time_format" value="<?php echo $config['time_format']; ?>" class="date-format-preview">
-                    &nbsp;<font class="error">*&nbsp;<?php echo $errors['time_format']; ?></font>
+                    &nbsp;<font class="error">*&nbsp;<?php echo ($errors['time_format'] ?? null); ?></font>
                     <em><?php echo Format::time(null, false); ?></em>
                 <span class="faded date-format-preview" data-for="time_format">
                     <?php echo Format::time('now'); ?>
@@ -283,7 +283,7 @@ if($updateData = addFunc::getUpdateData()) {
         </tr>
         <tr><td width="220" class="indented required"><?php echo __('Date Format');?>:</td>
             <td><input type="text" name="date_format" value="<?php echo $config['date_format']; ?>" class="date-format-preview">
-                        &nbsp;<font class="error">*&nbsp;<?php echo $errors['date_format']; ?></font>
+                        &nbsp;<font class="error">*&nbsp;<?php echo ($errors['date_format'] ?? null); ?></font>
                         <em><?php echo Format::date(null, false); ?></em>
                 <span class="faded date-format-preview" data-for="date_format">
                     <?php echo Format::date('now'); ?>
@@ -292,7 +292,7 @@ if($updateData = addFunc::getUpdateData()) {
         </tr>
         <tr><td width="220" class="indented required"><?php echo __('Date and Time Format');?>:</td>
             <td><input type="text" name="datetime_format" value="<?php echo $config['datetime_format']; ?>" class="date-format-preview">
-                        &nbsp;<font class="error">*&nbsp;<?php echo $errors['datetime_format']; ?></font>
+                        &nbsp;<font class="error">*&nbsp;<?php echo ($errors['datetime_format'] ?? null); ?></font>
                         <em><?php echo Format::datetime(null, false); ?></em>
                 <span class="faded date-format-preview" data-for="datetime_format">
                     <?php echo Format::datetime('now'); ?>
@@ -301,7 +301,7 @@ if($updateData = addFunc::getUpdateData()) {
         </tr>
         <tr><td width="220" class="indented required"><?php echo __('Day, Date and Time Format');?>:</td>
             <td><input type="text" name="daydatetime_format" value="<?php echo $config['daydatetime_format']; ?>" class="date-format-preview">
-                        &nbsp;<font class="error">*&nbsp;<?php echo $errors['daydatetime_format']; ?></font>
+                        &nbsp;<font class="error">*&nbsp;<?php echo ($errors['daydatetime_format'] ?? null); ?></font>
                         <em><?php echo Format::daydatetime(null, false); ?></em>
                 <span class="faded date-format-preview" data-for="daydatetime_format">
                     <?php echo Format::daydatetime('now'); ?>
@@ -327,7 +327,7 @@ if($updateData = addFunc::getUpdateData()) {
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['schedule_id'];
+                &nbsp;<span class="error"><?php echo ($errors['schedule_id'] ?? null);
                 ?></span>&nbsp;<i class="help-tip icon-question-sign"
                 href="#default_schedule"></i>
             </td>
@@ -351,7 +351,7 @@ if($updateData = addFunc::getUpdateData()) {
                         ?>><?php echo Internationalization::getLanguageDescription($l['code']); ?></option>
 <?php } ?>
                 </select>
-                <span class="error">&nbsp;<?php echo $errors['system_language']; ?></span>
+                <span class="error">&nbsp;<?php echo ($errors['system_language'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#primary_language"></i>
             </td>
         </tr>
@@ -384,7 +384,7 @@ if($updateData = addFunc::getUpdateData()) {
             <select name="add_secondary_language">
                 <option value="">&mdash; <?php echo __('Add a Language'); ?> &mdash;</option>
 <?php foreach($langs as $l) {
-    $selected = ($config['add_secondary_language'] == $l['code']) ? 'selected="selected"' : '';
+    $selected = (($config['add_secondary_language'] ?? null) == $l['code']) ? 'selected="selected"' : '';
     if (!$selected && $l['code'] == $cfg->getPrimaryLanguage())
         continue;
     if (!$selected && in_array($l['code'], $cfg->getSecondaryLanguages()))
@@ -393,7 +393,7 @@ if($updateData = addFunc::getUpdateData()) {
                     ?>><?php echo Internationalization::getLanguageDescription($l['code']); ?></option>
 <?php } ?>
             </select>
-            <span class="error">&nbsp;<?php echo $errors['add_secondary_language']; ?></span>
+            <span class="error">&nbsp;<?php echo ($errors['add_secondary_language'] ?? null); ?></span>
             <i class="help-tip icon-question-sign" href="#secondary_language"></i>
         </td></tr>
         <tr>
@@ -418,7 +418,7 @@ if($updateData = addFunc::getUpdateData()) {
                 }?>
                 </select>
                 &nbsp;<font class="error">*&nbsp;<?php echo
-                $errors['default_storage_bk']; ?></font>
+                ($errors['default_storage_bk'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign"
                 href="#default_storage_bk"></i>
             </td>
@@ -485,7 +485,7 @@ if($updateData = addFunc::getUpdateData()) {
                     ?>
                 </select>
                 <i class="help-tip icon-question-sign" href="#max_file_size"></i>
-                <div class="error"><?php echo $errors['max_file_size']; ?></div>
+                <div class="error"><?php echo ($errors['max_file_size'] ?? null); ?></div>
             </td>
         </tr>
         <tr>

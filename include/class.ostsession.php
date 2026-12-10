@@ -471,7 +471,7 @@ class DatabaseSessionRecord extends VerySimpleModel
         if (!isset($vars['user_ip']))
             $vars['user_ip'] = $_SERVER['REMOTE_ADDR'];
         if (!isset($vars['user_agent']))
-            $vars['user_agent'] = $_SERVER['HTTP_USER_AGENT'];
+            $vars['user_agent'] = ($_SERVER['HTTP_USER_AGENT'] ?? null);
         // Default to system SESSION_TTL if session_maxlife is not set
         $maxlife = $vars['session_maxlife'] ?? SESSION_TTL;
         // filter out the $vars to just the fields we support - backend can

@@ -2,7 +2,7 @@
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 
 $info = $qs = array();
-if($template && $_REQUEST['a']!='add'){
+if($template && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Template');
     $action='update';
     $submit_text=__('Save Changes');
@@ -23,8 +23,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="templates.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="tpl_id" value="<?php echo $info['tpl_id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="tpl_id" value="<?php echo ($info['tpl_id'] ?? null); ?>">
  <h2><?php echo $title; ?>
     <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -44,8 +44,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
               <?php echo __('Name');?>:
             </td>
             <td>
-                <input type="text" size="30" name="name" value="<?php echo $info['name']; ?>">
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                <input type="text" size="30" name="name" value="<?php echo ($info['name'] ?? null); ?>">
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -57,7 +57,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <label><input type="radio" name="isactive" value="1" <?php echo $info['isactive']?'checked="checked"':''; ?>><strong>&nbsp;<?php echo __('Enabled'); ?></strong></label>
                 &nbsp;
                 <label><input type="radio" name="isactive" value="0" <?php echo !$info['isactive']?'checked="checked"':''; ?>>&nbsp;<?php echo __('Disabled'); ?></label>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['isactive']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#status"></i>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['isactive'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#status"></i>
                 </span>
             </td>
         </tr>
@@ -122,13 +122,13 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     $sql='SELECT tpl_id,name FROM '.EMAIL_TEMPLATE_GRP_TABLE.' ORDER by name';
                     if(($res=db_query($sql)) && db_num_rows($res)){
                         while(list($id,$name)=db_fetch_row($res)){
-                            $selected=($info['tpl_id'] && $id==$info['tpl_id'])?'selected="selected"':'';
+                            $selected=(($info['tpl_id'] ?? null) && $id==($info['tpl_id'] ?? null))?'selected="selected"':'';
                             echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['tpl_id']; ?></span><i class="help-tip icon-question-sign" href="#template_to_clone"></i>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['tpl_id'] ?? null); ?></span><i class="help-tip icon-question-sign" href="#template_to_clone"></i>
             </td>
         </tr>
 </tbody>
@@ -147,7 +147,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                         ?>><?php echo Internationalization::getLanguageDescription($l['code']); ?></option>
 <?php } ?>
                 </select>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['lang_id']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['lang_id'] ?? null); ?></span>
                 <i class="help-tip icon-question-sign" href="#language"></i>
             </td>
         </tr>

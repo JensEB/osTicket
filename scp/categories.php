@@ -25,7 +25,7 @@ if(!$thisstaff ||
 
 
 $category=null;
-if($_REQUEST['id'] && !($category=Category::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($category=Category::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('Category'));
 
 if($_POST){
@@ -51,7 +51,7 @@ if($_POST){
                 $_REQUEST['a']=null;
                 $type = array('type' => 'created');
                 Signal::send('object.created', $category, $type);
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this category')),
                     __('Correct any errors below and try again.'));
@@ -135,7 +135,7 @@ if($_POST){
 
 $page='categories.inc.php';
 $tip_namespace = 'knowledgebase.category';
-if($category || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($category || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
     $page='category.inc.php';
 }
 

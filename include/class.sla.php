@@ -249,7 +249,7 @@ implements TemplateVariable {
 
         $entries = array();
         foreach ($slas as $row) {
-            if ($criteria['nameOnly'])
+            if (($criteria['nameOnly'] ?? null))
                 $entries[$row[0]] = __(self::getLocalById($row[0], 'name', $row[1]));
             else {
                 $row[2] = $row[2] & self::FLAG_ACTIVE;

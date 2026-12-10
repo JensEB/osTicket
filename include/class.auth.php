@@ -723,7 +723,7 @@ abstract class StaffAuthenticationBackend  extends AuthenticationBackend {
     static function getUser() {
 
         if (!isset($_SESSION['_auth']['staff'])
-                || !$_SESSION['_auth']['staff']['key'])
+                || empty($_SESSION['_auth']['staff']['key']))
             return null;
 
         list($id, $auth) = explode(':', $_SESSION['_auth']['staff']['key']);
@@ -962,7 +962,7 @@ abstract class UserAuthenticationBackend  extends AuthenticationBackend {
     static function getUser() {
 
         if (!isset($_SESSION['_auth']['user'])
-                || !$_SESSION['_auth']['user']['key'])
+                || empty($_SESSION['_auth']['user']['key']))
             return null;
 
         list($id, $auth) = explode(':', $_SESSION['_auth']['user']['key']);
@@ -1355,7 +1355,7 @@ class AuthTokenAuthentication extends UserAuthenticationBackend {
             return null;
 
         $user = null;
-        if ($_GET['auth']) {
+        if (($_GET['auth'] ?? null)) {
             if (($u = TicketUser::lookupByToken($_GET['auth'])))
                 $user = new ClientSession($u);
         }
@@ -1377,7 +1377,10 @@ class AuthTokenAuthentication extends UserAuthenticationBackend {
                     ($user->isOwner() ? 'o':'c'),
                     $user->getId(),
                     $user->getTicketId(),
-                    md5($user->getId().$this->id));
+                    // Formerly md5($user->getId().$this->id) - $this->id was
+                    // never set (only the static $id exists), i.e. an empty
+                    // string. Keep the value so existing sessions stay valid.
+                    md5($user->getId()));
 
         return $authkey;
     }

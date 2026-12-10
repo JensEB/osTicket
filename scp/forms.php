@@ -3,7 +3,7 @@ require('admin.inc.php');
 require_once(INCLUDE_DIR."/class.dynamic_forms.php");
 
 $form=null;
-if($_REQUEST['id'] && !($form=DynamicForm::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($form=DynamicForm::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('custom form'));
 
 if($_POST) {
@@ -25,7 +25,7 @@ if($_POST) {
             $form->save(true);
             foreach ($form->getDynamicFields() as $field) {
                 $id = $field->get('id');
-                if ($_POST["delete-$id"] == 'on' && $field->isDeletable()) {
+                if (($_POST["delete-$id"] ?? null) == 'on' && $field->isDeletable()) {
                     if ($_POST["delete-data-$id"]) {
                         DynamicFormEntryAnswer::objects()
                             ->filter(array('field_id'=>$id))
@@ -40,7 +40,7 @@ if($_POST) {
                 if (isset($_POST["name-$id"]) && !$field->isNameForced())
                     $field->set('name', trim($_POST["name-$id"]));
                 # TODO: make sure all help topics still have all required fields
-                $field->setRequirementMode($_POST["visibility-$id"]);
+                $field->setRequirementMode(($_POST["visibility-$id"] ?? null));
 
                 foreach (array('sort','label') as $f) {
                     if (isset($_POST["$f-$id"])) {
@@ -148,7 +148,7 @@ if($_POST) {
 }
 
 $page='dynamic-forms.inc.php';
-if($form || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add')))
+if($form || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add')))
     $page='dynamic-form.inc.php';
 
 $ost->addExtraHeader('<meta name="tip-namespace" content="forms" />',

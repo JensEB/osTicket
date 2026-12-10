@@ -126,7 +126,7 @@ class ModelMeta implements ArrayAccess {
         $this->subclasses[$child->model] = $child;
         // Merge 'joins' settings (instead of replacing)
         if (isset($this->meta['joins'])) {
-            $meta['joins'] = array_merge($meta['joins'] ?: array(),
+            $meta['joins'] = array_merge(($meta['joins'] ?? []) ?: array(),
                 $this->meta['joins']);
         }
         return $meta + $this->meta + self::$base;
@@ -183,7 +183,7 @@ class ModelMeta implements ArrayAccess {
                     '%s: Reverse does not specify any constraints'),
                     $j['reverse']));
             foreach ($info['constraint'] as $foreign => $local) {
-                list($L,$field) = is_array($local) ? $local : explode('.', $local);
+                list($L,$field) = (is_array($local) ? $local : explode('.', $local)) + [null, null];
                 $constraint[$field ?: $L] = array($fmodel, $foreign);
             }
             if (!isset($j['list']))
@@ -194,8 +194,9 @@ class ModelMeta implements ArrayAccess {
         }
         else {
             foreach ($j['constraint'] as $local => $foreign) {
-                list($class, $field) = $constraint[$local]
+                $constraint[$local]
                     = is_array($foreign) ? $foreign : explode('.', $foreign);
+                list($class, $field) = $constraint[$local] + [null, null];
             }
         }
         if (isset($j['list']) && !isset($j['broker'])) {
@@ -205,8 +206,8 @@ class ModelMeta implements ArrayAccess {
             throw new OrmException($j['broker'] . ': List broker does not exist');
         }
         foreach ($constraint as $local => $foreign) {
-            list($class, $field) = $foreign;
-            if ((isset($local[0]) && $local[0] == "'") || $field[0] == "'" || !class_exists($class))
+            list($class, $field) = (array) $foreign + [null, null];
+            if ((isset($local[0]) && ($local[0] ?? null) == "'") || ($field[0] ?? null) == "'" || !class_exists($class))
                 continue;
             $j['fkey'] = $foreign;
             $j['local'] = $local;
@@ -375,7 +376,7 @@ class VerySimpleModel {
                         continue;
                     }
                     else {
-                        $criteria[$F] = $this->ht[$local];
+                        $criteria[$F] = ($this->ht[$local] ?? null);
                     }
                 }
                 try {
@@ -1294,7 +1295,7 @@ class QuerySet implements IteratorAggregate, ArrayAccess, Serializable, Countabl
 
     function extra(array $extra) {
         foreach ($extra as $section=>$info) {
-            $this->extra[$section] = array_merge($this->extra[$section] ?: array(), $info);
+            $this->extra[$section] = array_merge(($this->extra[$section] ?? []) ?: array(), $info);
         }
         return $this;
     }
@@ -1342,7 +1343,7 @@ class QuerySet implements IteratorAggregate, ArrayAccess, Serializable, Countabl
 
     function first() {
         $list = $this->limit(1)->all();
-        return $list[0];
+        return ($list[0] ?? null);
     }
 
     /**
@@ -1749,7 +1750,7 @@ implements ArrayAccess {
     }
     function offsetGet($offset): mixed {
         $this->fillTo($offset+1);
-        return $this->storage[$offset];
+        return ($this->storage[$offset] ?? null);
     }
     function offsetUnset($a): void {
         throw new Exception(__('QuerySet is read-only'));
@@ -2852,7 +2853,7 @@ class MySqlCompiler extends SqlCompiler {
         else
             $table = $this->quote($model::getMeta('table'));
         foreach ($info['constraint'] as $local => $foreign) {
-            list($rmodel, $right) = $foreign;
+            list($rmodel, $right) = (array) $foreign + [null, null];
             // Support a constant constraint with
             // "'constant'" => "Model.field_name"
             if ($local[0] == "'") {
@@ -3294,8 +3295,8 @@ class MySqlCompiler extends SqlCompiler {
             .'ORDER BY ORDINAL_POSITION';
         $ex = new MysqlExecutor($sql, array());
         $columns = array();
-        while (list($column) = $ex->getRow()) {
-            $columns[] = $column;
+        while ($row = $ex->getRow()) {
+            $columns[] = $row[0];
         }
         return $cache[$table] = $columns;
     }

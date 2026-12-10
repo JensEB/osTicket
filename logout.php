@@ -16,7 +16,7 @@
 
 require('client.inc.php');
 //Check token: Make sure the user actually clicked on the link to logout.
-if ($thisclient && $_GET['auth'] && $ost->validateLinkToken($_GET['auth']))
+if ($thisclient && ($_GET['auth'] ?? null) && $ost->validateLinkToken(($_GET['auth'] ?? null)))
    $thisclient->logOut();
 
 osTicketSession::destroyCookie();

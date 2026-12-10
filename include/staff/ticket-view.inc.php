@@ -46,7 +46,7 @@ elseif ($ticket->isAssigned()
                 implode('/', $ticket->getAssignees())
                 ));
 
-if (!$errors['err']) {
+if (!($errors['err'] ?? null)) {
 
     if ($lock && $lock->getStaffId()!=$thisstaff->getId())
         $errors['err'] = sprintf(__('%s is currently locked by %s'),
@@ -58,7 +58,7 @@ if (!$errors['err']) {
         $errors['err'] = __('EndUser email address is not valid! Consider updating it before responding');
 }
 
-$unbannable=($emailBanned) ? BanList::includes($ticket->getEmail()) : false;
+$unbannable=(($emailBanned ?? null)) ? BanList::includes($ticket->getEmail()) : false;
 
 if($ticket->isOverdue())
     $warn.='&nbsp;&nbsp;<span class="Icon overdueTicket">'.__('Marked overdue!').'</span>';
@@ -257,7 +257,7 @@ if($ticket->isOverdue())
 
 
 <?php           if ($thisstaff->hasPerm(Email::PERM_BANLIST)) {
-                     if(!$emailBanned) {?>
+                     if(!($emailBanned ?? null)) {?>
                         <li><a class="confirm-action" id="ticket-banemail"
                             href="#banemail"><i class="icon-ban-circle"></i> <?php echo sprintf(
                                 Format::htmlchars(__('Ban Email <%s>')),
@@ -752,7 +752,7 @@ foreach (DynamicFormEntry::forTicket($ticket->getId()) as $form) {
 <div class="clear"></div>
 
 <?php
-$tcount = $ticket->getThreadEntries($types) ? $ticket->getThreadEntries($types)->count() : 0;
+$tcount = $ticket->getThreadEntries(($types ?? null)) ? $ticket->getThreadEntries(($types ?? null))->count() : 0;
 ?>
 <ul  class="tabs clean threads" id="ticket_tabs" >
     <li class="active"><a id="ticket-thread-tab" href="#ticket_thread"><?php
@@ -817,7 +817,7 @@ if($acount) {
 ?>
 <div class="clear"></div>
 <?php
-if ($errors['err'] && isset($_POST['a'])) {
+if (($errors['err'] ?? null) && isset($_POST['a'])) {
     // Reflect errors back to the tab.
     $errors[$_POST['a']] = $errors['err'];
 } elseif($warn) { ?>
@@ -849,7 +849,7 @@ if ($errors['err'] && isset($_POST['a'])) {
     </ul>
     <?php
     if ($role->hasPerm(Ticket::PERM_REPLY) && !($blockReply)) {
-        $replyTo = $_POST['reply-to'] ?: 'all';
+        $replyTo = ($_POST['reply-to'] ?? null) ?: 'all';
         $emailReply = ($replyTo != 'none');
         ?>
     <form id="reply" class="tab_content spellcheck exclusive save" style="position: static;"
@@ -859,12 +859,12 @@ if ($errors['err'] && isset($_POST['a'])) {
         echo $ticket->getId(); ?>#reply" name="reply" method="post" enctype="multipart/form-data">
         <?php csrf_token(); ?>
         <input type="hidden" name="id" value="<?php echo $ticket->getId(); ?>">
-        <input type="hidden" name="msgId" value="<?php echo $msgId; ?>">
+        <input type="hidden" name="msgId" value="<?php echo ($msgId ?? null); ?>">
         <input type="hidden" name="a" value="reply">
         <input type="hidden" name="lockCode" value="<?php echo $mylock ? $mylock->getCode() : ''; ?>">
         <table style="width:100%" border="0" cellspacing="0" cellpadding="3">
             <?php
-            if ($errors['reply']) {?>
+            if (($errors['reply'] ?? null)) {?>
             <tr><td width="120">&nbsp;</td><td class="error"><?php echo $errors['reply']; ?>&nbsp;</td></tr>
             <?php
             }?>
@@ -968,7 +968,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                          </span>
                          <?php
                         }  ?>
-                         <span class="error">&nbsp;&nbsp;<?php echo $errors['ccs']; ?></span>
+                         <span class="error">&nbsp;&nbsp;<?php echo ($errors['ccs'] ?? null); ?></span>
                         </div>
                         <?php
                         if ($role->hasPerm(Ticket::PERM_EDIT) && $thread && $ticket->getId() == $thread->getObjectId()) { ?>
@@ -1024,7 +1024,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                                 __('Do Not Email Reply'))
                             );
 
-                    $replyTo = $_POST['reply-to'] ?: 'all';
+                    $replyTo = ($_POST['reply-to'] ?? null) ?: 'all';
                     $emailReply = ($replyTo != 'none');
                     ?>
                     <select id="reply-to" name="reply-to">
@@ -1060,7 +1060,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                 </td>
                 <td>
                 <?php
-                if ($errors['response'])
+                if (($errors['response'] ?? null))
                     echo sprintf('<div class="error">%s</div>',
                             $errors['response']);
 
@@ -1105,8 +1105,8 @@ if ($errors['err'] && isset($_POST['a'])) {
                         rows="9" wrap="soft"
                         class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                             ?> draft draft-delete fullscreen" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.response', $ticket->getId(), $info['response']);
-    echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['response'] : $draft);
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.response', $ticket->getId(), ($info['response'] ?? null));
+    echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? ($info['response'] ?? null) : $draft);
                     ?></textarea>
                 <div id="reply_form_attachments" class="attachments">
                 <?php
@@ -1121,7 +1121,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                 </td>
                 <td>
                     <?php
-                    $info['signature']=$info['signature']?$info['signature']:$thisstaff->getDefaultSignatureType();
+                    $info['signature']=($info['signature'] ?? null)?($info['signature'] ?? null):$thisstaff->getDefaultSignatureType();
                     ?>
                     <label><input type="radio" name="signature" value="none" checked="checked"> <?php echo __('None');?></label>
                     <?php
@@ -1153,7 +1153,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                     } ?>
                     <select name="reply_status_id">
                     <?php
-                    $statusId = $info['reply_status_id'] ?: $ticket->getStatusId();
+                    $statusId = ($info['reply_status_id'] ?? null) ?: $ticket->getStatusId();
                     $states = array('open');
                     if ($role->hasPerm(Ticket::PERM_CLOSE) && !$outstanding)
                         $states = array_merge($states, array('closed'));
@@ -1198,7 +1198,7 @@ if ($errors['err'] && isset($_POST['a'])) {
         <input type="hidden" name="lockCode" value="<?php echo $mylock ? $mylock->getCode() : ''; ?>">
         <table width="100%" border="0" cellspacing="0" cellpadding="3">
             <?php
-            if($errors['postnote']) {?>
+            if(($errors['postnote'] ?? null)) {?>
             <tr>
                 <td width="120">&nbsp;</td>
                 <td class="error"><?php echo $errors['postnote']; ?></td>
@@ -1213,20 +1213,20 @@ if ($errors['err'] && isset($_POST['a'])) {
                     <div>
                         <div class="faded" style="padding-left:0.15em"><?php
                         echo __('Note title - summary of the note (optional)'); ?></div>
-                        <input type="text" name="title" id="title" size="60" value="<?php echo $info['title']; ?>" >
+                        <input type="text" name="title" id="title" size="60" value="<?php echo ($info['title'] ?? null); ?>" >
                         <br/>
-                        <span class="error">&nbsp;<?php echo $errors['title']; ?></span>
+                        <span class="error">&nbsp;<?php echo ($errors['title'] ?? null); ?></span>
                     </div>
                 </td></tr>
                 <tr><td colspan="2">
-                    <div class="error"><?php echo $errors['note']; ?></div>
+                    <div class="error"><?php echo ($errors['note'] ?? null); ?></div>
                     <textarea name="note" id="internal_note" cols="80"
                         placeholder="<?php echo __('Note details'); ?>"
                         rows="9" wrap="soft"
                         class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                             ?> draft draft-delete fullscreen" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.note', $ticket->getId(), $info['note']);
-    echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['note'] : $draft);
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.note', $ticket->getId(), ($info['note'] ?? null));
+    echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? ($info['note'] ?? null) : $draft);
                         ?></textarea>
                 <div class="attachments">
                 <?php
@@ -1244,7 +1244,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                     <div class="faded"></div>
                     <select name="note_status_id">
                         <?php
-                        $statusId = $info['note_status_id'] ?: $ticket->getStatusId();
+                        $statusId = ($info['note_status_id'] ?? null) ?: $ticket->getStatusId();
                         $states = array('open');
                         if ($ticket->isCloseable() === true
                                 && $role->hasPerm(Ticket::PERM_CLOSE))
@@ -1262,7 +1262,7 @@ if ($errors['err'] && isset($_POST['a'])) {
                         }
                         ?>
                     </select>
-                    &nbsp;<span class='error'>*&nbsp;<?php echo $errors['note_status_id']; ?></span>
+                    &nbsp;<span class='error'>*&nbsp;<?php echo ($errors['note_status_id'] ?? null); ?></span>
                 </td>
             </tr>
         </table>
@@ -1307,7 +1307,7 @@ if ($errors['err'] && isset($_POST['a'])) {
             <select id="psize" name="psize">
                 <option value="">&mdash; <?php echo __('Select Print Paper Size');?> &mdash;</option>
                 <?php
-                  $psize =$_SESSION['PAPER_SIZE']?$_SESSION['PAPER_SIZE']:$thisstaff->getDefaultPaperSize();
+                  $psize =($_SESSION['PAPER_SIZE'] ?? null)?($_SESSION['PAPER_SIZE'] ?? null):$thisstaff->getDefaultPaperSize();
                   foreach(Export::$paper_sizes as $v) {
                       echo sprintf('<option value="%s" %s>%s</option>',
                                 $v,($psize==$v)?'selected="selected"':'', __($v));

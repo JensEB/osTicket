@@ -162,7 +162,7 @@ class Role extends RoleModel {
         elseif (($r=Role::lookup(array('name'=>$name)))
                 && $r->getId() != $vars['id'])
             $errors['name'] = __('Name already in use');
-        elseif (!$vars['perms'] || !count($vars['perms']))
+        elseif (!($vars['perms'] ?? null) || !count(($vars['perms'] ?? [])))
             $errors['err'] = __('Must check at least one permission for the role');
 
         if ($errors)
@@ -359,7 +359,7 @@ class RolePermission {
         }
         else {
             static::$_permissions[$group] = array_merge(
-                static::$_permissions[$group] ?: array(), $perms);
+                (static::$_permissions[$group] ?? []) ?: array(), $perms);
         }
     }
 }

@@ -17,7 +17,7 @@ require('admin.inc.php');
 include_once(INCLUDE_DIR.'class.api.php');
 
 $api=null;
-if($_REQUEST['id'] && !($api=API::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($api=API::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('API Key'));
 
 if($_POST){
@@ -109,7 +109,7 @@ if($_POST){
 $page='apikeys.inc.php';
 $tip_namespace = 'manage.api_keys';
 
-if($api || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add')))
+if($api || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add')))
     $page = 'apikey.inc.php';
 
 $nav->setTabActive('manage');

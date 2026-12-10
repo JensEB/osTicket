@@ -198,7 +198,7 @@ class ds {
         global $thisstaff;
 
 
-        $savedDsId = $_SESSION['dsId'] ?: 0;
+        $savedDsId = ($_SESSION['dsId'] ?? null) ?: 0;
         $submittedDsId = isset($_REQUEST['dsId'])?intval($_REQUEST['dsId']):false;
         $dsId = $submittedDsId!==false ? $submittedDsId : $savedDsId;
 
@@ -581,9 +581,9 @@ class jstreeElement {
     */
 
     static function generateTree($data, $options=array()) {
-        $parent = $options['parent']?:0;
-        $depth = $options['depth']?:0;
-        if($options['fromString'] && $options['fromString']==TRUE) {
+        $parent = ($options['parent'] ?? null)?:0;
+        $depth = ($options['depth'] ?? null)?:0;
+        if(($options['fromString'] ?? null) && ($options['fromString'] ?? null)==TRUE) {
             $delimiter = $options['delimiter']?:'/';
             $data = self::generateDataArrayFromString($data,$delimiter);
         }
@@ -613,15 +613,15 @@ class jstreeElement {
                     $treeItem .= '"children" : '.$children.',';
                     // add states (opended, disabled, selected)
                     $treeItem .= '"state" : {';
-                        $treeItem .= 'opened:'.($item['opended']?'true':'false').',';
+                        $treeItem .= 'opened:'.(($item['opended'] ?? null)?'true':'false').',';
                         $treeItem .= 'disabled:'.($item['disabled']?'true':'false').',';
-                        $treeItem .= 'selected:'.($item['selected']?'true':'false').',';
+                        $treeItem .= 'selected:'.(($item['selected'] ?? null)?'true':'false').',';
                     $treeItem .= '},';
 
                     // additional attributes for the generated li element
-                    $treeItem .= $item['li_attr']?'"li_attr" : "'.$item['li_attr'].'",':'';
+                    $treeItem .= ($item['li_attr'] ?? null)?'"li_attr" : "'.($item['li_attr'] ?? null).'",':'';
                     // additional attributes for the generated a element
-                    $treeItem .= $item['a_attr']?'"a_attr" : "'.$item['a_attr'].'",':'';
+                    $treeItem .= ($item['a_attr'] ?? null)?'"a_attr" : "'.($item['a_attr'] ?? null).'",':'';
                 $treeItem .= '},';
                 $tree .= $treeItem;
             }
@@ -692,7 +692,7 @@ class jstreeElement {
 class AntiSpam_Honeypot {
 
     static function getHpClass() {
-        if($_SESSION['hpClass']) {
+        if(($_SESSION['hpClass'] ?? null)) {
             return $_SESSION['hpClass'];
         }
         $class = substr(preg_replace("/[^0-9a-zA-Z]/", "",
@@ -707,7 +707,7 @@ class AntiSpam_Honeypot {
     }
 
     static function getHpInputName() {
-        if($_SESSION['hpInputName']) {
+        if(($_SESSION['hpInputName'] ?? null)) {
             return $_SESSION['hpInputName'];
         }
         $name = '_'.substr(preg_replace( "/[^0-9a-zA-Z]/", "",

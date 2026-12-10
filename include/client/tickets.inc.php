@@ -17,11 +17,11 @@ if (isset($_REQUEST['status'])) {
 }
 
 $org_tickets = $thisclient->canSeeOrgTickets();
-if ($settings['keywords']) {
+if (($settings['keywords'] ?? null)) {
     // Don't show stat counts for searches
     $openTickets = $closedTickets = -1;
 }
-elseif ($settings['topic_id']) {
+elseif (($settings['topic_id'] ?? null)) {
     $openTickets = $thisclient->getNumTopicTicketsInState($settings['topic_id'],
         'open', $org_tickets);
     $closedTickets = $thisclient->getNumTopicTicketsInState($settings['topic_id'],
@@ -42,25 +42,25 @@ $sortOptions=array('id'=>'number', 'subject'=>'cdata__subject',
 $orderWays=array('DESC'=>'-','ASC'=>'');
 //Sorting options...
 $order_by=$order=null;
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'date';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'date';
 if($sort && $sortOptions[$sort])
     $order_by =$sortOptions[$sort];
 
 $order_by=$order_by ?: $sortOptions['date'];
-if ($_REQUEST['order'] && !is_null($orderWays[strtoupper($_REQUEST['order'])]))
+if (($_REQUEST['order'] ?? null) && !is_null(($orderWays[strtoupper($_REQUEST['order'])] ?? null)))
     $order = $orderWays[strtoupper($_REQUEST['order'])];
 else
     $order = $orderWays['DESC'];
 
 $x=$sort.'_sort';
-$$x=' class="'.strtolower($_REQUEST['order'] ?: 'desc').'" ';
+$$x=' class="'.strtolower(($_REQUEST['order'] ?? '') ?: 'desc').'" ';
 
 $basic_filter = Ticket::objects();
-if ($settings['topic_id']) {
+if (($settings['topic_id'] ?? null)) {
     $basic_filter = $basic_filter->filter(array('topic_id' => $settings['topic_id']));
 }
 
-if ($settings['status'])
+if (($settings['status'] ?? null))
     $status = strtolower($settings['status']);
     switch ($status) {
     default:
@@ -95,7 +95,7 @@ if ($thisclient->canSeeOrgTickets()) {
 }
 
 // Perform basic search
-if ($settings['keywords']) {
+if (($settings['keywords'] ?? null)) {
     $q = trim($settings['keywords']);
     if (is_numeric($q)) {
         $tickets->filter(array('number__startswith'=>$q));
@@ -110,10 +110,10 @@ $tickets->distinct('ticket_id');
 TicketForm::ensureDynamicDataView();
 
 $total=$visibility->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('tickets.php', $qs);
 $tickets->filter(array('ticket_id__in' => $visibility));
 $pageNav->paginate($tickets);
@@ -124,7 +124,7 @@ if(!$results_type)
 	$results_type=ucfirst($status).' '.__('Tickets');
 }
 $showing.=($status)?(' '.$results_type):' '.__('All Tickets');
-if($search)
+if(($search ?? null))
     $showing=__('Search Results').": $showing";
 
 $negorder=$order=='-'?'ASC':'DESC'; //Negate the sorting
@@ -141,7 +141,7 @@ $tickets->values(
 <div class="flush-left">
 <form action="tickets.php" method="get" id="ticketSearchForm">
     <input type="hidden" name="a"  value="search">
-    <input type="text" name="keywords" size="30" value="<?php echo Format::htmlchars($settings['keywords']); ?>">
+    <input type="text" name="keywords" size="30" value="<?php echo Format::htmlchars(($settings['keywords'] ?? null)); ?>">
     <input type="submit" value="<?php echo __('Search');?>">
 <div class="pull-right">
     <?php echo __('Help Topic'); ?>:
@@ -163,7 +163,7 @@ foreach (Topic::getHelpTopics(true) as $id=>$name) {
 </form>
 </div>
 
-<?php if ($settings['keywords'] || $settings['topic_id'] || $_REQUEST['sort']) { ?>
+<?php if (($settings['keywords'] ?? null) || ($settings['topic_id'] ?? null) || ($_REQUEST['sort'] ?? null)) { ?>
 <div style="margin-top:10px"><strong><a href="?clear" style="color:#777"><i class="icon-remove-circle"></i> <?php echo __('Clear all filters and sort'); ?></a></strong></div>
 <?php } ?>
 

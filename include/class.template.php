@@ -457,7 +457,7 @@ class EmailTemplateGroup {
         if(($res=db_query($sql)) && db_num_rows($res))
             list($id)=db_fetch_row($res);
 
-        return $id;
+        return ($id ?? null);
     }
 
     static function lookup($id){
@@ -478,7 +478,7 @@ class EmailTemplateGroup {
         elseif(($tid=EmailTemplateGroup::getIdByName($vars['name'])) && $tid!=$id)
             $errors['name']=__('Template name already exists');
 
-        if(!$id && ($vars['tpl_id'] && !($tpl=EmailTemplateGroup::lookup($vars['tpl_id']))))
+        if(!$id && (($vars['tpl_id'] ?? null) && !($tpl=EmailTemplateGroup::lookup(($vars['tpl_id'] ?? null)))))
             $errors['tpl_id']=__('Invalid template set specified');
 
         if($errors) return false;

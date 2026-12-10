@@ -154,7 +154,7 @@ if ($blockReply = $ticket->isChild() && $ticket->getMergeType() != 'visual')
   ?>
 
 <div class="clear" style="padding-bottom:10px;"></div>
-<?php if($errors['err']) { ?>
+<?php if(($errors['err'] ?? null)) { ?>
     <div id="msg_error"><?php echo $errors['err']; ?></div>
 <?php }elseif($msg) { ?>
     <div id="msg_notice"><?php echo $msg; ?></div>
@@ -171,13 +171,13 @@ if ((!$ticket->isClosed() || $ticket->isReopenable()) && !$blockReply) { ?>
     <div>
         <p><em><?php
          echo __('To best assist you, we request that you be specific and detailed'); ?></em>
-        <font class="error">*&nbsp;<?php echo $errors['message']; ?></font>
+        <font class="error">*&nbsp;<?php echo ($errors['message'] ?? null); ?></font>
         </p>
         <textarea name="<?php echo $messageField->getFormName(); ?>" id="message" cols="50" rows="9" wrap="soft"
             class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                 ?> draft" <?php
-list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.client', $ticket->getId(), $info['message']);
-echo $attrs; ?>><?php echo $draft ?: $info['message'];
+list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.client', $ticket->getId(), ($info['message'] ?? null));
+echo $attrs; ?>><?php echo $draft ?: ($info['message'] ?? null);
             ?></textarea>
     <?php
     if ($messageField->isAttachmentsEnabled()) {

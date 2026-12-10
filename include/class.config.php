@@ -379,7 +379,7 @@ class OsticketConfig extends Config {
         if ($user)
             $zone = $user->getTimezone();
 
-        if (!$zone)
+        if (!($zone ?? null))
             $zone = $this->get('default_timezone');
 
         if (!$zone)
@@ -924,7 +924,7 @@ class OsticketConfig extends Config {
     function getDefaultTicketSequence() {
         if ($this->get('ticket_sequence_id'))
             $sequence = Sequence::lookup($this->get('ticket_sequence_id'));
-        if (!$sequence)
+        if (!($sequence ?? null))
             $sequence = new RandomSequence();
         return $sequence;
     }
@@ -1350,7 +1350,7 @@ class OsticketConfig extends Config {
             'helpdesk_title'=>$vars['helpdesk_title'],
             'helpdesk_url'=>$vars['helpdesk_url'],
             'default_dept_id'=>$vars['default_dept_id'],
-            'force_https'=>$vars['force_https'] ? 'on' : '',
+            'force_https'=>($vars['force_https'] ?? null) ? 'on' : '',
             'max_page_size'=>$vars['max_page_size'],
             'log_level'=>$vars['log_level'],
             'log_graceperiod'=>$vars['log_graceperiod'],
@@ -1565,7 +1565,7 @@ class OsticketConfig extends Config {
             'task_number_format'=>$vars['task_number_format'] ?: '######',
             'task_sequence_id'=>$vars['task_sequence_id'] ?: 0,
             'default_task_priority_id'=>$vars['default_task_priority_id'],
-            'default_task_sla_id'=>$vars['default_task_sla_id'],
+            'default_task_sla_id'=>($vars['default_task_sla_id'] ?? null),
             'task_alert_active'=>$vars['task_alert_active'],
             'task_alert_admin'=>isset($vars['task_alert_admin']) ? 1 : 0,
             'task_alert_dept_manager'=>isset($vars['task_alert_dept_manager']) ? 1 : 0,

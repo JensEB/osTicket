@@ -3,7 +3,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access
 
 $info = $qs = array();
 
-if ($_REQUEST['a']=='add'){
+if (($_REQUEST['a'] ?? null)=='add'){
     if (!$staff) {
         $staff = Staff::create(array(
             'isactive' => true,
@@ -42,8 +42,8 @@ $extras = new ArrayObject();
 <form action="staff.php?<?php echo Http::build_query($qs); ?>" method="post" class="save" autocomplete="off">
   <?php csrf_token(); ?>
   <input type="hidden" name="do" value="<?php echo $action; ?>">
-  <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
-  <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+  <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+  <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
 
   <h2><?php echo $title; ?>
       <?php if (isset($staff->staff_id)) { ?><small>
@@ -76,8 +76,8 @@ $extras = new ArrayObject();
             <input type="text" size="20" maxlength="64" style="width: 145px" name="lastname" class="auto last"
               value="<?php echo Format::htmlchars($staff->lastname); ?>"
               placeholder="<?php echo __("Last Name"); ?>" />
-            <div class="error"><?php echo $errors['firstname']; ?></div>
-            <div class="error"><?php echo $errors['lastname']; ?></div>
+            <div class="error"><?php echo ($errors['firstname'] ?? null); ?></div>
+            <div class="error"><?php echo ($errors['lastname'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -86,7 +86,7 @@ $extras = new ArrayObject();
             <input type="email" size="40" maxlength="64" style="width: 300px" name="email" class="auto email"
               value="<?php echo Format::htmlchars($staff->email); ?>"
               placeholder="<?php echo __('e.g. me@mycompany.com'); ?>" />
-            <div class="error"><?php echo $errors['email']; ?></div>
+            <div class="error"><?php echo ($errors['email'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -97,8 +97,8 @@ $extras = new ArrayObject();
             <?php echo __('Ext');?>
             <input type="text" size="5" name="phone_ext"
               value="<?php echo Format::htmlchars($staff->phone_ext); ?>">
-            <div class="error"><?php echo $errors['phone']; ?></div>
-            <div class="error"><?php echo $errors['phone_ext']; ?></div>
+            <div class="error"><?php echo ($errors['phone'] ?? null); ?></div>
+            <div class="error"><?php echo ($errors['phone_ext'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -106,7 +106,7 @@ $extras = new ArrayObject();
           <td>
             <input type="tel" size="18" name="mobile" class="auto mobile"
               value="<?php echo Format::htmlchars($staff->mobile); ?>" />
-            <div class="error"><?php echo $errors['mobile']; ?></div>
+            <div class="error"><?php echo ($errors['mobile'] ?? null); ?></div>
           </td>
         </tr>
         </table></div></td></tr>
@@ -127,12 +127,12 @@ $extras = new ArrayObject();
               name="username" value="<?php echo Format::htmlchars($staff->username); ?>" />
 <?php if (!($bk = $staff->getAuthBackend()) || $bk->supportsPasswordChange()) { ?>
             <button type="button" class="action-button" onclick="javascript:
-            $.dialog('ajax.php/staff/'+<?php echo $info['id'] ?: '0'; ?>+'/set-password', 201);">
+            $.dialog('ajax.php/staff/'+<?php echo ($info['id'] ?? null) ?: '0'; ?>+'/set-password', 201);">
               <i class="icon-refresh"></i> <?php echo __('Set Password'); ?>
             </button>
 <?php } ?>
             <i class="offset help-tip icon-question-sign" href="#username"></i>
-            <div class="error"><?php echo $errors['username']; ?></div>
+            <div class="error"><?php echo ($errors['username'] ?? null); ?></div>
           </td>
         </tr>
 <?php
@@ -200,8 +200,8 @@ if ($bks=Staff2FABackend::allRegistered() && $current = $staff->get2FABackend())
         </tr>
         <tr>
           <td colspan="2">
-            <div class="error"><?php echo $errors['isadmin']; ?></div>
-            <div class="error"><?php echo $errors['isactive']; ?></div>
+            <div class="error"><?php echo ($errors['isadmin'] ?? null); ?></div>
+            <div class="error"><?php echo ($errors['isactive'] ?? null); ?></div>
             <label class="checkbox">
             <input type="checkbox" name="islocked" value="1"
               <?php echo (!$staff->isactive) ? 'checked="checked"' : ''; ?> />
@@ -273,7 +273,7 @@ if ($bks=Staff2FABackend::allRegistered() && $current = $staff->get2FABackend())
               <option value="0" data-quick-add>&mdash; <?php echo __('Add New');?> &mdash;</option>
             </select>
             <i class="offset help-tip icon-question-sign" href="#primary_department"></i>
-            <div class="error"><?php echo $errors['dept_id']; ?></div>
+            <div class="error"><?php echo ($errors['dept_id'] ?? null); ?></div>
             <?php
             if($warn) { ?>
                 &nbsp;<span class="error">*&nbsp;<?php echo $warn; ?></span>
@@ -291,7 +291,7 @@ if ($bks=Staff2FABackend::allRegistered() && $current = $staff->get2FABackend())
               <option value="0" data-quick-add>&mdash; <?php echo __('Add New');?> &mdash;</option>
             </select>
             <i class="offset help-tip icon-question-sign" href="#primary_role"></i>
-            <div class="error"><?php echo $errors['role_id']; ?></div>
+            <div class="error"><?php echo ($errors['role_id'] ?? null); ?></div>
           </td>
           <td>
             <label class="inline checkbox">
@@ -372,7 +372,7 @@ foreach ($staff->dept_access as $dept_access) {
     $permissions = array();
     foreach (RolePermission::allPermissions() as $g => $perms) {
         foreach ($perms as $k=>$P) {
-            if (!$P['primary'])
+            if (!($P['primary'] ?? null))
                 continue;
             if (!isset($permissions[$g]))
                 $permissions[$g] = array();

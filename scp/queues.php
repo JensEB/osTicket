@@ -17,10 +17,10 @@
 
 require('admin.inc.php');
 
-$nav->setTabActive('settings', 'settings.php?t='.urlencode($_GET['t']));
+$nav->setTabActive('settings', 'settings.php?t='.urlencode(($_GET['t'] ?? '')));
 $errors = array();
 
-if ($_REQUEST['id'] && is_numeric($_REQUEST['id'])) {
+if (($_REQUEST['id'] ?? null) && is_numeric(($_REQUEST['id'] ?? null))) {
     $queue = CustomQueue::lookup($_REQUEST['id']);
 }
 
@@ -51,7 +51,7 @@ if ($_POST) {
             $msg = sprintf(__('Successfully added %s'),
                     Format::htmlchars($queue->getName()));
         }
-        elseif (!$errors['err']) {
+        elseif (!($errors['err'] ?? null)) {
             $errors['err']=sprintf(__('Unable to add %s. Correct error(s) below and try again.'),
                 __('this queue'));
         }

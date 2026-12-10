@@ -29,7 +29,7 @@
 <div class="clear"></div>
 
 <?php
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = DynamicList::objects()->count();
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $pageNav->setURL('lists.php');
@@ -53,7 +53,7 @@ $showing=$pageNav->showing().' '._N('custom list', 'custom lists', $count);
                 ->limit($pageNav->getLimit())
                 ->offset($pageNav->getStart()) as $list) {
             $sel = false;
-            if ($ids && in_array($form->get('id'),$ids))
+            if (($ids ?? null) && in_array($form->get('id'),($ids ?? [])))
                 $sel = true; ?>
         <tr>
             <td align="center">

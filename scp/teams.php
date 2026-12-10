@@ -16,7 +16,7 @@
 require('admin.inc.php');
 
 $team=null;
-if($_REQUEST['id'] && !($team=Team::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($team=Team::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid'), __('team'));
 
 if($_POST){
@@ -40,7 +40,7 @@ if($_POST){
                 $type = array('type' => 'created');
                 Signal::send('object.created', $team, $type);
                 $_REQUEST['a']=null;
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this team')),
                     __('Correct any errors below and try again.'));
@@ -126,7 +126,7 @@ if($_POST){
 
 $page='teams.inc.php';
 $tip_namespace = 'staff.team';
-if($team || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($team || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
     $page='team.inc.php';
 }
 

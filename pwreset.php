@@ -2,8 +2,11 @@
 
 require_once('client.inc.php');
 if(!defined('INCLUDE_DIR')) die('Fatal Error');
-define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
-define('OSTCLIENTINC',TRUE); //make includes happy
+// CLIENTINC_DIR / OSTCLIENTINC are already defined (bootstrap.php, client.inc.php)
+if (!defined('CLIENTINC_DIR'))
+    define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
+if (!defined('OSTCLIENTINC'))
+    define('OSTCLIENTINC',TRUE); //make includes happy
 
 require_once(INCLUDE_DIR.'class.client.php');
 
@@ -56,7 +59,7 @@ if($_POST) {
             break;
     }
 }
-elseif ($_GET['token']) {
+elseif (($_GET['token'] ?? null)) {
     $banner = __('Re-enter your username or email');
     $inc = 'pwreset.login.php';
     $_config = new Config('pwreset');

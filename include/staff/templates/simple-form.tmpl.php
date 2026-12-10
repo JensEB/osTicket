@@ -28,7 +28,7 @@
             </div>
             <div style="display:inline-block;max-width:73%"><?php
         }
-        $field->render($options);
+        $field->render(($options ?? null));
         foreach ($field->errors() as $e) { ?>
             <div class="error"><?php echo Format::htmlchars($e); ?></div>
         <?php }

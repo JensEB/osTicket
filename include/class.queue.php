@@ -1021,7 +1021,7 @@ class CustomQueue extends VerySimpleModel {
                 }
 
                 // Fetch a criteria Q for the query
-                if (list(,$field) = $searchable[$name]) {
+                if (list(,$field) = ($searchable[$name] ?? null)) {
                     // Add annotation if the field supports it.
                     if (is_subclass_of($field, 'AnnotatedField'))
                        $qs = $field->annotate($qs, $name);
@@ -1390,7 +1390,7 @@ class CustomQueue extends VerySimpleModel {
 
         // TODO: Move this to SavedSearch::update() and adjust
         //       AjaxSearch::_saveSearch()
-        $form = $form ?: $this->getForm($vars);
+        $form = ($form ?? null) ?: $this->getForm($vars);
         if (!$vars) {
             $errors['criteria'] = __('No criteria specified');
         }

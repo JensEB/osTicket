@@ -209,7 +209,7 @@ class Form {
 
 
     function errors($formOnly=false) {
-        return ($formOnly) ? $this->_errors['form'] : $this->_errors;
+        return ($formOnly) ? ($this->_errors['form'] ?? null) : $this->_errors;
     }
 
     function addError($message, $index=false) {
@@ -243,7 +243,7 @@ class Form {
             $this->notice = $options['notice'];
 
         $form = $this;
-        $template = $options['template'] ?: 'dynamic-form.tmpl.php';
+        $template = ($options['template'] ?? null) ?: 'dynamic-form.tmpl.php';
         if (isset($options['staff']) && $options['staff'])
             include(STAFFINC_DIR . 'templates/' . $template);
         else
@@ -410,8 +410,8 @@ class CustomForm extends SimpleForm {
         global $thisstaff, $thisclient;
 
         $options = $this->options;
-        $user = $options['user'] ?: $thisstaff ?: $thisclient;
-        $isedit = ($options['mode'] == 'edit');
+        $user = ($options['user'] ?? null) ?: $thisstaff ?: $thisclient;
+        $isedit = (($options['mode'] ?? null) == 'edit');
         $fields = array();
         foreach (parent::getFields() as $field) {
             if ($isedit && !$field->isEditable($user))
@@ -590,7 +590,7 @@ extends Cell {
     function getWidth()       { return $this->span; }
     function getHeight()      { return $this->options['rows']; }
     function getOffset()      { return $this->options['offset']; }
-    function getOption($prop) { return $this->options[$prop]; }
+    function getOption($prop) { return ($this->options[$prop] ?? null); }
 }
 
 require_once(INCLUDE_DIR . "class.json.php");
@@ -1264,7 +1264,7 @@ class FormField {
     function getSource() {
         if ($this->_form)
             return $this->_form->getSource();
-        elseif ($_SERVER['REQUEST_METHOD'] == 'POST')
+        elseif (($_SERVER['REQUEST_METHOD'] ?? null) == 'POST')
             return $_POST;
         else
             return array();
@@ -1949,7 +1949,7 @@ class ChoiceField extends FormField {
 
         }
         $config = $this->getConfiguration();
-        if (!$config['multiselect'] && is_array($value) && count($value) < 2) {
+        if (!($config['multiselect'] ?? null) && is_array($value) && count($value) < 2) {
             reset($value);
             $value = key($value);
         }
@@ -3409,7 +3409,7 @@ class DepartmentField extends ChoiceField {
         global $cfg, $thisstaff;
 
         $config = $this->getConfiguration();
-        $staff = $config['staff'] ?: $thisstaff;
+        $staff = ($config['staff'] ?? null) ?: $thisstaff;
         $selected = $this->getWidget();
         if($selected && $selected->value) {
           if(is_array($selected->value)) {
@@ -3427,7 +3427,7 @@ class DepartmentField extends ChoiceField {
         $choices = array();
 
         //get all depts unfiltered
-        $depts = $config['hideDisabled'] ? Dept::getDepartments(array('activeonly' => true)) :
+        $depts = ($config['hideDisabled'] ?? null) ? Dept::getDepartments(array('activeonly' => true)) :
             Dept::getDepartments(null, true, Dept::DISPLAY_DISABLED);
 
         if (!empty($config['showAllDepartments']))
@@ -3596,10 +3596,10 @@ class AssigneeField extends ChoiceField {
 
         $config = $this->getConfiguration();
         $criteria = $this->getCriteria();
-        $dept = $config['dept'] ?: null;
-        $staff = $config['staff'] ?: $thisstaff;
+        $dept = ($config['dept'] ?? null) ?: null;
+        $staff = ($config['staff'] ?? null) ?: $thisstaff;
         $assignees = array();
-        switch (strtolower($config['target'])) {
+        switch (strtolower(($config['target'] ?? ''))) {
         case 'agents':
             if ($dept)
                 foreach ($dept->getAssignees(array('staff' => $staff)) as $a)
@@ -4194,7 +4194,7 @@ class FileUploadField extends FormField {
             return true;
 
         // Return true if all file types are allowed (.*)
-        if (!$config['__extensions'] || in_array('.*', $config['__extensions']))
+        if (!($config['__extensions'] ?? null) || in_array('.*', ($config['__extensions'] ?? [])))
             return true;
 
         $allowed = $config['__extensions'];
@@ -4838,7 +4838,7 @@ class PhoneNumberWidget extends Widget {
         $base = parent::getValue();
         if ($base === null)
             return $base;
-        $ext = $data["{$this->name}-ext"];
+        $ext = ($data["{$this->name}-ext"] ?? null);
         // NOTE: 'X' is significant. Don't change it
         if ($ext) $ext = 'X'.$ext;
         return $base . $ext;
@@ -4903,18 +4903,18 @@ class ChoicesWidget extends Widget {
             $classes = 'class="'.$config['classes'].'"';
         ?>
         <select name="<?php echo $this->name; ?>[]"
-            <?php echo implode(' ', array_filter(array($classes))); ?>
+            <?php echo implode(' ', array_filter(array(($classes ?? null)))); ?>
             id="<?php echo $this->id; ?>"
             <?php if (isset($config['data']))
               foreach ($config['data'] as $D=>$V)
                 echo ' data-'.$D.'="'.Format::htmlchars($V).'"';
             ?>
             data-placeholder="<?php echo Format::htmlchars($prompt); ?>"
-            <?php if ($config['disabled'])
+            <?php if (($config['disabled'] ?? null))
                 echo ' disabled="disabled"'; ?>
-            <?php if ($config['multiselect'])
+            <?php if (($config['multiselect'] ?? null))
                 echo ' multiple="multiple"'; ?>>
-            <?php if ($showdefault || (!$have_def && !$config['multiselect'])) { ?>
+            <?php if ($showdefault || (!$have_def && !($config['multiselect'] ?? null))) { ?>
             <option value="<?php echo $showdefault ? '' : $def_key; ?>">&mdash; <?php
                 echo $def_val; ?> &mdash;</option>
 <?php
@@ -4922,7 +4922,7 @@ class ChoicesWidget extends Widget {
         $this->emitChoices($choices, $values, $have_def, $def_key); ?>
         </select>
         <?php
-        if ($config['multiselect']) {
+        if (($config['multiselect'] ?? null)) {
          ?>
         <script type="text/javascript">
         $(function() {
@@ -5417,12 +5417,12 @@ class ThreadEntryWidget extends Widget {
 
         $config = $this->field->getConfiguration();
         $object_id = false;
-        if ($options['client']) {
-            $namespace = $options['draft-namespace']
+        if (($options['client'] ?? null)) {
+            $namespace = ($options['draft-namespace'] ?? null)
                 ?: 'ticket.client';
              $object_id = substr(session_id(), -12);
         } else {
-            $namespace = $options['draft-namespace'] ?: 'ticket.staff';
+            $namespace = ($options['draft-namespace'] ?? null) ?: 'ticket.staff';
         }
 
         list($draft, $attrs) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
@@ -5589,7 +5589,7 @@ class FileUploadWidget extends Widget {
           data: {"__CSRFToken__": "<?php echo $ost->getCSRF()->getToken(); ?>"},
           fallback_id: 'file-<?php echo $id; ?>',
           allowedfileextensions: <?php echo JsonDataEncoder::encode(
-            $config['__extensions'] ?: array()); ?>,
+            ($config['__extensions'] ?? null) ?: array()); ?>,
           allowedfiletypes: <?php echo JsonDataEncoder::encode(
             $mimetypes); ?>,
           maxfiles: <?php echo $config['max'] ?: 20; ?>,
@@ -5770,7 +5770,7 @@ class FreeTextField extends FormField {
 class FreeTextWidget extends Widget {
     function render($options=array()) {
         $config = $this->field->getConfiguration();
-        $class = $config['classes'] ?: 'thread-body bleed';
+        $class = ($config['classes'] ?? null) ?: 'thread-body bleed';
         ?><div class="<?php echo $class; ?>"><?php
         if ($label = $this->field->getLocal('label')) { ?>
             <h3><?php

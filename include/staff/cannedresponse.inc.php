@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTSCPINC') || !$thisstaff) die('Access Denied');
 $info=$qs = array();
-if($canned && $_REQUEST['a']!='add'){
+if($canned && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Canned Response');
     $action='update';
     $submit_text=__('Save Changes');
@@ -23,8 +23,8 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['response', 'notes
 <form action="canned.php?<?php echo Http::build_query($qs); ?>" method="post" class="save" enctype="multipart/form-data">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo $title; ?>
          <?php if (isset($info['title'])) { ?><small>
     — <?php echo $info['title']; ?></small>
@@ -47,7 +47,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['response', 'notes
                     echo $info['isenabled']?'checked="checked"':''; ?>>&nbsp;<?php echo __('Active'); ?>&nbsp;</label>
                 <label><input type="radio" name="isenabled" value="0" <?php
                         echo !$info['isenabled']?'checked="checked"':''; ?>>&nbsp;<?php echo __('Disabled'); ?>&nbsp;</label>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['isenabled']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['isenabled'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -60,13 +60,13 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['response', 'notes
                         foreach($depts as $id => $name) {
                             if (!Canned::staffCanManageDept($thisstaff, $id))
                                 continue;
-                            $selected=($info['dept_id'] && $id==$info['dept_id'])?'selected="selected"':'';
+                            $selected=(($info['dept_id'] ?? null) && $id==($info['dept_id'] ?? null))?'selected="selected"':'';
                             echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['dept_id']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['dept_id'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -76,11 +76,11 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['response', 'notes
         </tr>
         <tr>
             <td colspan=2>
-                <div><b><?php echo __('Title');?></b><span class="error">*&nbsp;<?php echo $errors['title']; ?></span></div>
-                <input type="text" size="70" name="title" value="<?php echo $info['title']; ?>">
+                <div><b><?php echo __('Title');?></b><span class="error">*&nbsp;<?php echo ($errors['title'] ?? null); ?></span></div>
+                <input type="text" size="70" name="title" value="<?php echo ($info['title'] ?? null); ?>">
                 <br><br>
                 <div style="margin-bottom:0.5em"><b><?php echo __('Canned Response'); ?></b>
-                    <font class="error">*&nbsp;<?php echo $errors['response']; ?></font>
+                    <font class="error">*&nbsp;<?php echo ($errors['response'] ?? null); ?></font>
                     &nbsp;&nbsp;&nbsp;(<a class="tip" href="#ticket_variables"><?php echo __('Supported Variables'); ?></a>)
                     </div>
                 <textarea name="response" cols="21" rows="12"
@@ -92,7 +92,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['response', 'notes
                 ?></textarea>
                 <div><h3><?php echo __('Canned Attachments'); ?> <?php echo __('(optional)'); ?>
                 &nbsp;<i class="help-tip icon-question-sign" href="#canned_attachments"></i></h3>
-                <div class="error"><?php echo $errors['files']; ?></div>
+                <div class="error"><?php echo ($errors['files'] ?? null); ?></div>
                 </div>
                 <?php
                 $attachments = $canned_form->getField('attachments');

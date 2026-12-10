@@ -2,7 +2,7 @@
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 
 $info=$qs= array();
-if($rule && $_REQUEST['a']!='add'){
+if($rule && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Ban Rule');
     $action='update';
     $submit_text=__('Update');
@@ -23,8 +23,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="banlist.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
 
     <h2><?php echo $title; ?>
     <i class="help-tip icon-question-sign" href="#ban_list"></i>
@@ -53,8 +53,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Email Address');?>:
             </td>
             <td>
-                <input name="val" type="text" size="24" value="<?php echo $info['val']; ?>">
-                 &nbsp;<span class="error">*&nbsp;<?php echo $errors['val']; ?></span>
+                <input name="val" type="text" size="24" value="<?php echo ($info['val'] ?? null); ?>">
+                 &nbsp;<span class="error">*&nbsp;<?php echo ($errors['val'] ?? null); ?></span>
             </td>
         </tr>
         <tr>

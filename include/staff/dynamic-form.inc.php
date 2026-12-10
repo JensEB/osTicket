@@ -1,7 +1,7 @@
 <?php
 
 $info=array();
-if($form && $_REQUEST['a']!='add') {
+if($form && ($_REQUEST['a'] ?? null)!='add') {
     $title = __('Update form section');
     $action = 'update';
     $url = "?id=".urlencode($_REQUEST['id']);
@@ -36,7 +36,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['instructions', 'n
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
     <input type="hidden" name="a" value="<?php echo $action; ?>">
-    <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+    <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
 
     <h2><?php echo $title; ?>
     <?php if (isset($info['title'])) { ?><small>
@@ -77,10 +77,10 @@ if ($form && count($langs) > 1) { ?>
             <div class="required"><?php echo __('Title'); ?>:</div>
             <div>
             <input type="text" name="title" size="60" autofocus
-                value="<?php echo $info['title']; ?>"/>
+                value="<?php echo ($info['title'] ?? null); ?>"/>
                 <i class="help-tip icon-question-sign" href="#form_title"></i>
                 <div class="error"><?php
-                    if ($errors['title']) echo '<br/>'; echo $errors['title']; ?></div>
+                    if (($errors['title'] ?? null)) echo '<br/>'; echo ($errors['title'] ?? null); ?></div>
             </div>
             <div style="margin-top: 8px"><?php echo __('Instructions'); ?>:
                 <i class="help-tip icon-question-sign" href="#form_instructions"></i>
@@ -188,7 +188,7 @@ if ($form && count($langs) > 1) { ?>
                 data-translate-tag="<?php echo $f->getTranslateTag('label'); ?>"
                 value="<?php echo Format::htmlchars($f->get('label')); ?>"/>
                 <font class="error"><?php
-                    if ($ferrors['label']) echo '<br/>'; echo $ferrors['label']; ?>
+                    if (($ferrors['label'] ?? null)) echo '<br/>'; echo ($ferrors['label'] ?? null); ?>
                 </font>
             </td>
             <td nowrap><select style="max-width:150px" name="type-<?php echo $id; ?>" <?php
@@ -227,7 +227,7 @@ if ($form && count($langs) > 1) { ?>
                     value="<?php echo Format::htmlchars($f->get('name'));
                     ?>" <?php echo $force_name ?>/>
                 <font class="error"><?php
-                    if ($ferrors['name']) echo '<br/>'; echo $ferrors['name'];
+                    if (($ferrors['name'] ?? null)) echo '<br/>'; echo ($ferrors['name'] ?? null);
                 ?></font>
                 </td>
             <td align="center">
@@ -245,16 +245,16 @@ if ($form && count($langs) > 1) { ?>
     for ($i=0; $i<$newcount; $i++) { ?>
             <td align="center"><em>+</em>
                 <input type="hidden" name="sort-new-<?php echo $i; ?>"
-                    value="<?php echo $info["sort-new-$i"]; ?>"/></td>
+                    value="<?php echo ($info["sort-new-$i"] ?? null); ?>"/></td>
             <td><input type="text" size="32" name="label-new-<?php echo $i; ?>"
-                value="<?php echo $info["label-new-$i"]; ?>"/></td>
+                value="<?php echo ($info["label-new-$i"] ?? null); ?>"/></td>
             <td><select style="max-width:150px" name="type-new-<?php echo $i; ?>">
                 <?php foreach (FormField::allTypes() as $group=>$types) {
                     ?><optgroup label="<?php echo Format::htmlchars(__($group)); ?>"><?php
                     foreach ($types as $type=>$nfo) {
                         if (isset($nfo[2]) && !$nfo[2]) continue; ?>
                 <option value="<?php echo $type; ?>"
-                    <?php if ($info["type-new-$i"] == $type) echo 'selected="selected"'; ?>>
+                    <?php if (($info["type-new-$i"] ?? null) == $type) echo 'selected="selected"'; ?>>
                     <?php echo __($nfo[0]); ?>
                 </option>
                     <?php } ?>
@@ -265,16 +265,16 @@ if ($form && count($langs) > 1) { ?>
         <td>
             <select name="visibility-new-<?php echo $i; ?>">
 <?php
-    $rmode = $info['visibility-new-'.$i];
+    $rmode = $info['visibility-new-'.$i] ?? null;
     foreach (DynamicFormField::allRequirementModes() as $m=>$I) { ?>
     <option value="<?php echo $m; ?>" <?php if ($rmode == $m)
          echo 'selected="selected"'; ?>><?php echo $I['desc']; ?></option>
 <?php } ?>
                 <select>
                     <td><input type="text" size="20" name="name-new-<?php echo $i; ?>"
-                        value="<?php echo $info["name-new-$i"]; ?>"/>
+                        value="<?php echo ($info["name-new-$i"] ?? null); ?>"/>
                         <font class="error"><?php
-                            if ($errors["new-$i"]['name']) echo '<br/>'; echo $errors["new-$i"]['name'];
+                            if (($errors["new-$i"]['name'] ?? null)) echo '<br/>'; echo ($errors["new-$i"]['name'] ?? null);
                             ?>
                         </font>
                     </td>

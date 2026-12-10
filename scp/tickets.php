@@ -45,7 +45,7 @@ $redirect = false;
 if(isset($_REQUEST['id']) || isset($_REQUEST['number'])) {
     if($_REQUEST['id'] && !($ticket=Ticket::lookup($_REQUEST['id'])))
          $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('ticket'));
-    elseif($_REQUEST['number'] && !($ticket=Ticket::lookup(array('number' => $_REQUEST['number']))))
+    elseif(($_REQUEST['number'] ?? null) && !($ticket=Ticket::lookup(array('number' => ($_REQUEST['number'] ?? null)))))
          $errors['err']=sprintf(__('%s: Unknown or invalid number.'), __('ticket'));
      elseif(!$ticket || !$ticket->checkStaffPerm($thisstaff)) {
          $errors['err']=__('Access denied. Contact admin if you believe this is in error');
@@ -71,7 +71,7 @@ if (!$ticket) {
             ['user__emails__address', 'equal', $user->getDefaultEmailAddress()],
             ['user_id', 'equal', $user->id],
         ];
-        if ($S = $_GET['status'])
+        if ($S = ($_GET['status'] ?? null))
             // The actual state is tracked by the key
             $criteria[] = ['status__state', 'includes', [$S => $S]];
         $_SESSION['advsearch']['uid'] = $criteria;
@@ -216,7 +216,7 @@ if($_POST && !$errors):
                 }
 
                 //Make sure the email is not banned
-                if(!$errors['err'] && Banlist::isBanned($ticket->getEmail()))
+                if(!($errors['err'] ?? null) && Banlist::isBanned($ticket->getEmail()))
                     $errors['err']=__('Email is in banlist. Must be removed to reply.');
             }
 
@@ -248,7 +248,7 @@ if($_POST && !$errors):
                                 $ticket->getId(), $ticket->getNumber()))
                         );
 // Anpassung Anfang: Ticket reply mark not answered
-                if($vars['markNotAnswered'])
+                if(($vars['markNotAnswered'] ?? null))
                     $ticket->markUnAnswered();
 // Anpassung Ende: Ticket reply mark not answered
 
@@ -271,7 +271,7 @@ if($_POST && !$errors):
                 if ($ticket && $thisstaff->getReplyRedirect() == 'Ticket')
                     $redirect = 'tickets.php?id='.$ticket->getId();
 
-            } elseif (!$errors['err']) {
+            } elseif (!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     __('Unable to post the reply.'),
                     __('Correct any errors below and try again.'));
@@ -325,7 +325,7 @@ if($_POST && !$errors):
 
             } else {
 
-                if(!$errors['err'])
+                if(!($errors['err'] ?? null))
                     $errors['err'] = __('Unable to post internal note - missing or invalid data.');
 
                 $errors['postnote'] = sprintf('%s %s',
@@ -499,7 +499,7 @@ if ($redirect) {
 // Anpassung Anfang: store error message too
     // reset messages for pjax calls
     unset($_SESSION[':msgs']);
-    if ($errors['err'])
+    if (($errors['err'] ?? null))
         Messages::error($errors['err']);
 // Anpassung Ende: store error message too
     if ($msg)
@@ -512,6 +512,7 @@ if (isset($_GET['clear_filter']))
     unset($_SESSION['advsearch']);
 
 //Navigation
+$queue = $queue ?? null;
 $nav->setTabActive('tickets');
 $nav->addSubNavInfo('jb-overflowmenu', 'customQ_nav');
 
@@ -564,16 +565,16 @@ if($ticket) {
     $ost->setPageTitle(sprintf(__('Ticket #%s'),$ticket->getNumber()));
     $nav->setActiveSubMenu(-1);
     $inc = 'ticket-view.inc.php';
-    if ($_REQUEST['a']=='edit'
+    if (($_REQUEST['a'] ?? null)=='edit'
             && $ticket->checkStaffPerm($thisstaff, Ticket::PERM_EDIT)) {
         $inc = 'ticket-edit.inc.php';
-        if (!$forms) $forms=DynamicFormEntry::forTicket($ticket->getId());
+        if (!($forms ?? null)) $forms=DynamicFormEntry::forTicket($ticket->getId());
         // Auto add new fields to the entries
         foreach ($forms as $f) {
             $f->filterFields(function($f) { return !$f->isStorable(); });
             $f->addMissingFields();
         }
-    } elseif($_REQUEST['a'] == 'print') {
+    } elseif(($_REQUEST['a'] ?? null) == 'print') {
         if (!extension_loaded('mbstring'))
             $errors['err'] = sprintf('%s %s',
                 'mbstring',
@@ -581,7 +582,7 @@ if($ticket) {
         elseif (!$ticket->pdfExport($_REQUEST['psize'], $_REQUEST['notes'], $_REQUEST['events']))
             $errors['err'] = __('Unable to export the ticket to PDF for print.')
                 .' '.__('Internal error occurred');
-    } elseif ($_GET['a'] == 'zip' && !$ticket->zipExport($_REQUEST['notes'], $_REQUEST['tasks'])) {
+    } elseif (($_GET['a'] ?? null) == 'zip' && !$ticket->zipExport($_REQUEST['notes'], ($_REQUEST['tasks'] ?? null))) {
         $errors['err'] = __('Unable to export the ticket to ZIP.')
             .' '.__('Internal error occurred');
     } elseif (PluginManager::auditPlugin() && $_REQUEST['a'] == 'export' && strtolower($_REQUEST['t']) == 'audits') {

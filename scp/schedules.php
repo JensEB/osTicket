@@ -5,7 +5,7 @@ require_once INCLUDE_DIR.'class.businesshours.php';
 
 $errors = array();
 $schedule = null;
-if ($_REQUEST['id'])
+if (($_REQUEST['id'] ?? null))
     $schedule = Schedule::lookup($_REQUEST['id']);
 
 if ($_POST) {
@@ -50,7 +50,7 @@ if ($_POST) {
     }
 }
 
-if ($redirect)
+if (($redirect ?? null))
     Http::redirect($redirect);
 
 $page='schedules.inc.php';

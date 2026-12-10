@@ -1,5 +1,5 @@
 <?php
-$report = new OverviewReport($_POST['start'], $_POST['period']);
+$report = new OverviewReport(($_POST['start'] ?? null), ($_POST['period'] ?? null));
 $plots = $report->getPlotData();
 
 ?>

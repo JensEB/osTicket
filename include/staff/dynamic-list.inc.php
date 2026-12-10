@@ -23,8 +23,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="" method="post" class="save">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
-    <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
-    <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+    <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+    <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
     <h2><?php echo $title; ?>
         <?php if (isset($info['name'])) { ?><small>
         — <?php echo $info['name']; ?></small>
@@ -64,7 +64,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                             data-translate-tag="%s" autofocus
                             value="%s"/> <span
                             class="error">*<br/>%s</span>',
-                            $trans['name'], $info['name'], $errors['name']);
+                            ($trans['name'] ?? null), ($info['name'] ?? null), ($errors['name'] ?? null));
                 }
                 ?>
             </td>
@@ -79,7 +79,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                         echo sprintf('<input size="50" type="text"
                                 data-translate-tag="%s"
                                 name="name_plural" value="%s"/>',
-                                $trans['plural'], $info['name_plural']);
+                                ($trans['plural'] ?? null), ($info['name_plural'] ?? null));
                 ?>
             </td>
         </tr>
@@ -90,7 +90,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 $sortModes = $list ? $list->getSortModes() : DynamicList::sortModes();
                 foreach ($sortModes as $key=>$desc) { ?>
                 <option value="<?php echo $key; ?>" <?php
-                    if ($key == $info['sort_mode']) echo 'selected="selected"';
+                    if ($key == ($info['sort_mode'] ?? null)) echo 'selected="selected"';
                     ?>><?php echo $desc; ?></option>
                 <?php } ?>
                 </select></td>
@@ -143,7 +143,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 data-translate-tag="<?php echo $f->getTranslateTag('label'); ?>"
                 value="<?php echo Format::htmlchars($f->get('label')); ?>"/>
                 <font class="error"><?php
-                    if ($ferrors['label']) echo '<br/>'; echo $ferrors['label']; ?>
+                    if (($ferrors['label'] ?? null)) echo '<br/>'; echo ($ferrors['label'] ?? null); ?>
             </td>
             <td nowrap><select style="max-width:150px" name="type-<?php echo $id; ?>" <?php
                 if (!$fi->isChangeable() || !$f->isChangeable()) echo 'disabled="disabled"'; ?>>
@@ -177,7 +177,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     value="<?php echo Format::htmlchars($f->get('name'));
                     ?>" <?php echo $force_name ?>/>
                 <font class="error"><?php
-                    if ($ferrors['name']) echo '<br/>'; echo $ferrors['name'];
+                    if (($ferrors['name'] ?? null)) echo '<br/>'; echo ($ferrors['name'] ?? null);
                 ?></font>
                 </td>
             <td>
@@ -196,16 +196,16 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
     for ($i=0; $i<$newcount; $i++) { ?>
             <td><em>+</em>
                 <input type="hidden" name="prop-sort-new-<?php echo $i; ?>"
-                    value="<?php echo $info["prop-sort-new-$i"]; ?>"/></td>
+                    value="<?php echo ($info["prop-sort-new-$i"] ?? null); ?>"/></td>
             <td><input type="text" size="32" name="prop-label-new-<?php echo $i; ?>"
-                value="<?php echo $info["prop-label-new-$i"]; ?>"/></td>
+                value="<?php echo ($info["prop-label-new-$i"] ?? null); ?>"/></td>
             <td><select style="max-width:150px" name="type-new-<?php echo $i; ?>">
                 <?php foreach (FormField::allTypes() as $group=>$types) {
                     ?><optgroup label="<?php echo Format::htmlchars(__($group)); ?>"><?php
                     foreach ($types as $type=>$nfo) {
                         if (isset($nfo[2]) && !$nfo[2]) continue; ?>
                 <option value="<?php echo $type; ?>"
-                    <?php if ($info["type-new-$i"] == $type) echo 'selected="selected"'; ?>>
+                    <?php if (($info["type-new-$i"] ?? null) == $type) echo 'selected="selected"'; ?>>
                     <?php echo __($nfo[0]); ?>
                 </option>
                     <?php } ?>
@@ -214,9 +214,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             </select></td>
             <td></td>
             <td><input type="text" size="20" name="name-new-<?php echo $i; ?>"
-                value="<?php echo $info["name-new-$i"]; ?>"/>
+                value="<?php echo ($info["name-new-$i"] ?? null); ?>"/>
                 <font class="error"><?php
-                    if ($errors["new-$i"]['name']) echo '<br/>'; echo $errors["new-$i"]['name'];
+                    if (($errors["new-$i"]['name'] ?? null)) echo '<br/>'; echo ($errors["new-$i"]['name'] ?? null);
                 ?></font>
             <td></td>
         </tr>

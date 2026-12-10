@@ -94,7 +94,7 @@ class TicketApiController extends ApiController {
                         'name', 'type', 'data', 'encoding'
                     )));
 
-                if ($file['encoding'] && !strcasecmp($file['encoding'], 'base64')) {
+                if (($file['encoding'] ?? null) && !strcasecmp($file['encoding'], 'base64')) {
                     if(!($file['data'] = base64_decode($file['data'], true)))
                         $file['error'] = sprintf(__('%s: Poorly encoded base64 data'),
                             Format::htmlchars($file['name']));

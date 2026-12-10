@@ -22,7 +22,7 @@ $info= Format::htmlchars(($errors && $_POST) ? $_POST : array(), true);
     <form action="" method="post" class="save">
         <?php csrf_token(); ?>
         <input type="hidden" name="do" value="update">
-        <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+        <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
         <input type="hidden" name="id" value="<?php echo $plugin->getId(); ?>">
         <table class="form_table" width="940" border="0" cellspacing="0" cellpadding="2">
         <thead>
@@ -83,7 +83,7 @@ $info= Format::htmlchars(($errors && $_POST) ? $_POST : array(), true);
             <tr>
                 <td colspan="7"><textarea name="notes" class="richtext no-bar"
                     rows="6" cols="80"><?php
-                    echo $info['notes'] ?: $plugin->getNotes(); ?></textarea>
+                    echo ($info['notes'] ?? null) ?: $plugin->getNotes(); ?></textarea>
                 </td>
             </tr>
         </tbody>

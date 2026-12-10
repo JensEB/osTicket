@@ -58,7 +58,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                     }
                 } ?>
                 </select>
-                <div class="error"><?php echo Format::htmlchars($errors['client_avatar']); ?></div>
+                <div class="error"><?php echo Format::htmlchars(($errors['client_avatar'] ?? null)); ?></div>
             </td>
         </tr>
         <tr>
@@ -99,13 +99,13 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
                     $id = $P->getBkId();
                     echo sprintf('<option value="%s" %s>%s</option>',
                             $id,
-                            (($config['client_passwd_policy'] == $id) ? 'selected="selected"' : ''),
+                            ((($config['client_passwd_policy'] ?? null) == $id) ? 'selected="selected"' : ''),
                             $P->getName());
                 }
 				?>
 				</select>
 				<font class="error"><?php echo
-				$errors['client_passwd_policy']; ?></font>
+				($errors['client_passwd_policy'] ?? null); ?></font>
 				<i class="help-tip icon-question-sign" href="#client_password_policy"></i>
 			</td>
 		</tr>

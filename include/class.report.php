@@ -222,7 +222,7 @@ class OverviewReport {
         switch ($group) {
         case 'dept':
             $headers = array(__('Department'));
-            $header = function($row) { return Dept::getLocalNameById($row['dept_id'], $row['dept__name']); };
+            $header = function($row) { return Dept::getLocalNameById(($row['dept_id'] ?? null), $row['dept__name']); };
             $pk = 'dept__id';
             $stats = $stats
                 ->filter(array('dept_id__in' => $thisstaff->getDepts()))
