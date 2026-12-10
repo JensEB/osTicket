@@ -1155,7 +1155,9 @@ class Format {
         # Convert to utf-8 since it's the encoding scheme for the database.
         $charset = ($always_convert) ? 'iso-8859-1' : false;
         foreach ($parameters as $p) {
-            list($param, $value) = explode('=', $extra);
+            // Split each parameter (formerly always the whole $extra, so
+            // "charset=x;base64" was neither transcoded nor decoded right)
+            list($param, $value) = explode('=', $p, 2) + array(null, null);
             if ($param == 'charset')
                 $charset = $value;
             elseif ($param == 'base64')
