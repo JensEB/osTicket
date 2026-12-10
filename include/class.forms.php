@@ -5924,7 +5924,7 @@ class VisibilityConstraint {
             : function($a, $b) { return $a && $b; };
         $initial = !$Q->isOred();
         $expression = array_reduce($expr, $glue, $initial);
-        if ($Q->isNegated)
+        if ($Q->isNegated())
             $expression = !$expression;
         return $expression;
     }
@@ -5969,7 +5969,7 @@ class VisibilityConstraint {
         $expression = implode($glue, $expr);
         if (count($expr) > 1)
             $expression = '('.$expression.')';
-        if ($Q->isNegated)
+        if ($Q->isNegated())
             $expression = '!'.$expression;
         return $expression;
     }
