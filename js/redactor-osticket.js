@@ -498,6 +498,12 @@ $(function() {
         if (!$.clientPortal) {
             options['plugins'].push('signature');
         }
+        else {
+            // The image browser lists agent files and has no client route
+            options['plugins'] = $.grep(options['plugins'], function(p) {
+                return p != 'imagemanager';
+            });
+        }
         if (el.hasClass('draft')) {
             el.closest('form').append($('<input type="hidden" name="draft_id"/>'));
             options['plugins'].push('draft');
