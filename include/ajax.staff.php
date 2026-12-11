@@ -84,7 +84,7 @@ class StaffAjaxAPI extends AjaxController {
 
         if ($_POST && $form->isValid()) {
             $clean = $form->getClean();
-            if (($rtoken = $_SESSION['_staff']['reset-token'])) {
+            if (($rtoken = ($_SESSION['_staff']['reset-token'] ?? null))) {
                 $_config = new Config('pwreset');
                 if ($_config->get($rtoken) != $thisstaff->getId())
                     $errors['err'] =
@@ -283,15 +283,15 @@ class StaffAjaxAPI extends AjaxController {
                 case 'validate':
                 default:
                     $config = $staff->get2FAConfig($auth->getId());
-                    $vars = $_POST ?: $config['config'] ?: array('email' => $staff->getEmail());
+                    $vars = $_POST ?: ($config['config'] ?? null) ?: array('email' => $staff->getEmail());
                     $form = $auth->getSetupForm($vars);
                     if ($_POST && $form && $form->isValid()) {
-                        if ($config['config'] && $config['config']['external2fa'])
+                        if (($config['config'] ?? null) && ($config['config']['external2fa'] ?? null))
                             $external2fa = true;
 
                         // Save the setting based on setup form
                         $clean = $form->getClean();
-                        if (!$external2fa) {
+                        if (!($external2fa ?? null)) {
                             $config = ['config' => $clean, 'verified' => 0];
                             $staff->updateConfig(array(
                                         $auth->getId() => JsonDataEncoder::encode($config)));

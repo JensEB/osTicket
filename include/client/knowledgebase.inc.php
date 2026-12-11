@@ -3,7 +3,7 @@ if(!defined('OSTCLIENTINC')) die('Access Denied');
 
 ?>
 <?php
-if($_REQUEST['q'] || $_REQUEST['cid'] || $_REQUEST['topicId']) { //Search
+if(($_REQUEST['q'] ?? null) || ($_REQUEST['cid'] ?? null) || ($_REQUEST['topicId'] ?? null)) { //Search
     $faqs = FAQ::allPublic()
         ->annotate(array(
             'attachment_count'=>SqlAggregate::COUNT('attachments'),
@@ -11,10 +11,10 @@ if($_REQUEST['q'] || $_REQUEST['cid'] || $_REQUEST['topicId']) { //Search
         ))
         ->order_by('question');
 
-    if ($_REQUEST['cid'])
+    if ($_REQUEST['cid'] ?? null)
         $faqs->filter(array('category_id'=>$_REQUEST['cid']));
 
-    if ($_REQUEST['topicId'])
+    if ($_REQUEST['topicId'] ?? null)
         $faqs->filter(array('topics__topic_id'=>$_REQUEST['topicId']));
 
     if ($_REQUEST['q'])

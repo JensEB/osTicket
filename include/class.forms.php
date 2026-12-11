@@ -3969,7 +3969,7 @@ class FileUploadField extends FormField {
             }
             if (!$filetypes)
                 $filetypes = YamlDataParser::load(INCLUDE_DIR . '/config/filetype.yaml');
-            if ($key)
+            if (isset($key))
                 apcu_store($key, $filetypes, 7200);
         }
         return $filetypes;
@@ -4075,7 +4075,7 @@ class FileUploadField extends FormField {
         $file['name'] = urldecode($file['name']);
         $config = $this->getConfiguration();
 
-        if (!self::isValidFile($file, $config['strictmimecheck']))
+        if (!self::isValidFile($file, $config['strictmimecheck'] ?? null))
             Http::response(413, 'Invalid File');
 
         if (!$this->isValidFileType($file['name'], $file['type']))
@@ -4098,7 +4098,7 @@ class FileUploadField extends FormField {
 
         // This file is allowed for attachment in this session
         $_SESSION[':uploadedFiles'][$id] = $F->getName();
-        if ($config['strictmimecheck'])
+        if ($config['strictmimecheck'] ?? null)
             $_SESSION[':strictUploadedFiles'][$id] = true;
 
         return $id;
@@ -4114,7 +4114,7 @@ class FileUploadField extends FormField {
 
         $config = $this->getConfiguration();
 
-        if (!self::isValidFile($file, $config['strictmimecheck']))
+        if (!self::isValidFile($file, $config['strictmimecheck'] ?? null))
              throw new FileUploadError(__('Invalid File'));
 
         if ($file['size'] > $config['size'])
@@ -4290,7 +4290,7 @@ class FileUploadField extends FormField {
         if (strpos((string) ($config['extensions'] ?? ''), '.*') !== false)
             $config['extensions'] = '';
 
-        if (is_string($config['extensions'])) {
+        if (is_string($config['extensions'] ?? null)) {
             foreach (preg_split('/\s+/', str_replace(',',' ', $config['extensions'])) as $ext) {
                 if (!$ext) {
                     continue;
@@ -4315,7 +4315,7 @@ class FileUploadField extends FormField {
             }
             $config['__extensions'] = array_keys($extensions);
         }
-        elseif (is_array($config['extensions'])) {
+        elseif (is_array($config['extensions'] ?? null)) {
             $config['__extensions'] = $config['extensions'];
         }
 

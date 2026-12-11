@@ -959,7 +959,7 @@ implements TemplateVariable {
     function getLastFirst() {
         $name = $this->parts['last'].', '.$this->parts['first'];
         $name = trim($name, ', ');
-        if ($this->parts['suffix'])
+        if ($this->parts['suffix'] ?? null)
             $name .= ', '.$this->parts['suffix'];
         return $name;
     }
@@ -1078,7 +1078,7 @@ implements TemplateVariable {
             $results['middle'] = implode(' ', $middle);
         }
         else {
-            $results['last'] = $middle[0];
+            $results['last'] = $middle[0] ?? null;
             $results['middle'] = '';
         }
 

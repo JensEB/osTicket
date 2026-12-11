@@ -35,7 +35,7 @@ if($_POST && $_POST['id']!=$thisstaff->getId()) { //Check dummy ID used on the f
 }
 
 //Forced password Change.
-if($thisstaff->forcePasswdChange() && !$errors['err'])
+if($thisstaff->forcePasswdChange() && !($errors['err'] ?? null))
     $errors['err'] = str_replace(
         '<a>',
         sprintf('<a data-dialog="ajax.php/staff/%d/change-password" href="#">', $thisstaff->getId()),

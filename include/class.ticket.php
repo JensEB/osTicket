@@ -3521,7 +3521,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
         // Get active recipients of the response
 // Anpassung Anfang: getRecipients schlägt fehl, wenn $vars['reply-to'] nicht belegt
-        if(!$vars['reply-to']) {
+        if(!($vars['reply-to'] ?? null)) {
             $vars['reply-to'] = 'all';
         }
 // Anpassung Ende: getRecipients schlägt fehl, wenn $vars['reply-to'] nicht belegt
@@ -3535,7 +3535,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $dept = $this->getDept();
         $assignee = $this->getStaff();
         // Set status if new is selected
-        if ($vars['reply_status_id']
+        if (($vars['reply_status_id'] ?? null)
                 && ($status = TicketStatus::lookup($vars['reply_status_id']))
                 && $status->getId() != $this->getStatusId())
             $this->setStatus($status);
@@ -3560,15 +3560,15 @@ implements RestrictedAccess, Threadable, Searchable {
             return $response;
 
         //allow agent to send from different dept email
-        if (!$vars['from_email_id']
+        if (!($vars['from_email_id'] ?? null)
                 ||  !($email = Email::lookup($vars['from_email_id'])))
             $email = $dept->getEmail();
 
         $options = array('thread'=>$response);
         $signature = $from_name = '';
-        if ($thisstaff && $vars['signature']=='mine')
+        if ($thisstaff && ($vars['signature'] ?? null)=='mine')
             $signature=$thisstaff->getSignature();
-        elseif ($vars['signature']=='dept' && $dept->isPublic())
+        elseif (($vars['signature'] ?? null)=='dept' && $dept->isPublic())
             $signature=$dept->getSignature();
 
         if ($thisstaff && ($type=$thisstaff->getReplyFromNameType())) {
@@ -3749,7 +3749,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
         require_once(INCLUDE_DIR.'class.pdf.php');
         if (!is_string($psize)) {
-            if ($_SESSION['PAPER_SIZE'])
+            if ($_SESSION['PAPER_SIZE'] ?? null)
                 $psize = $_SESSION['PAPER_SIZE'];
             elseif (!$thisstaff || !($psize = $thisstaff->getDefaultPaperSize()))
 /* Anpassung Anfang: default paper size A4
@@ -4286,7 +4286,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $form = TicketForm::getNewInstance();
         $form->setSource($vars);
 // Anpassung Anfang: message not required by response
-        if($vars['message'] == 'noMessage')
+        if(($vars['message'] ?? null) == 'noMessage')
             $form->getField('message')->setValue($vars['message']);
 // Anpassung Ende: message not required by response
         if (!strcasecmp($origin, 'web')
@@ -4643,7 +4643,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $vars['title'] = ($vars['subject'] ?? null); //Use the initial subject as title of the post.
         $vars['userId'] = $ticket->getUserId();
 // Anpassung Anfang: message not required by response
-        if($vars['message'] == 'noMessage')
+        if(($vars['message'] ?? null) == 'noMessage')
             $message = $vars['response'];
         else
 // Anpassung Ende: message not required by response

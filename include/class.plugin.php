@@ -732,7 +732,7 @@ class Plugin extends VerySimpleModel {
     function isActive() { return ($this->get('isactive')); }
     function isPhar() { return $this->get('isphar'); }
     function getVersion() { return $this->get('version', $this->info['version']); }
-    function getosTicketVersion() { return $this->info['ost_version']; }
+    function getosTicketVersion() { return $this->info['ost_version'] ?? null; }
     function getAuthor() { return $this->info['author']; }
     function getInstallDate() { return $this->get('installed'); }
     function getInstallPath() { return $this->get('install_path'); }

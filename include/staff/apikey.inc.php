@@ -2,7 +2,7 @@
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 
 $info=$qs = array();
-if($api && $_REQUEST['a']!='add'){
+if($api && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update API Key');
     $action='update';
     $submit_text=__('Save Changes');
@@ -21,8 +21,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="apikeys.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a'] ?? null); ?>">
+ <input type="hidden" name="id" value="<?php echo $info['id'] ?? null; ?>">
  <h2><?php echo $title; ?>
     <?php if (isset($info['ipaddr'])) { ?><small>
     — <?php echo $info['ipaddr']; ?></small>
@@ -75,7 +75,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <span>
                 <input type="text" size="30" name="ipaddr" value="<?php echo $info['ipaddr']; ?>"i
                     autofocus>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['ipaddr']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo $errors['ipaddr'] ?? null; ?></span>
                 <i class="help-tip icon-question-sign" href="#ip_addr"></i>
                 </span>
             </td>
@@ -89,7 +89,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
         <tr>
             <td colspan=2 style="padding-left:5px">
                 <label>
-                    <input type="checkbox" name="can_create_tickets" value="1" <?php echo $info['can_create_tickets']?'checked="checked"':''; ?> >
+                    <input type="checkbox" name="can_create_tickets" value="1" <?php echo ($info['can_create_tickets'] ?? null)?'checked="checked"':''; ?> >
                     <?php echo __('Can Create Tickets <em>(XML/JSON/EMAIL)</em>');?>
                 </label>
             </td>
@@ -97,7 +97,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
         <tr>
             <td colspan=2 style="padding-left:5px">
                 <label>
-                    <input type="checkbox" name="can_exec_cron" value="1" <?php echo $info['can_exec_cron']?'checked="checked"':''; ?> >
+                    <input type="checkbox" name="can_exec_cron" value="1" <?php echo ($info['can_exec_cron'] ?? null)?'checked="checked"':''; ?> >
                     <?php echo __('Can Execute Cron');?>
                 </label>
             </td>

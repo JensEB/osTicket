@@ -7,11 +7,11 @@ if ($auth)
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <hr/>
 <?php
-if ($info['error']) {
+if ($info['error'] ?? null) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warning']) {
+} elseif ($info['warning'] ?? null) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warning']);
-} elseif ($info['notice']) {
+} elseif ($info['notice'] ?? null) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['notice']);
 } ?>
 <div id="backends" <?php if ($auth) echo 'class="hidden"'; ?>>
@@ -20,7 +20,7 @@ if ($info['error']) {
       <?php
       foreach (Staff2FABackend::allRegistered() ?: array() as $bk) {
           $configuration = $staff->get2FAConfig($bk->getId());
-          $isVerified = $configuration['verified'];
+          $isVerified = $configuration['verified'] ?? null;
           $vclass = $isVerified ? 'verified' : 'unverified'; ?>
       <tr id="<?php echo $bk->getId(); ?>" class="2fa-type <?php echo $vclass; ?>">
         <td nowrap width="10px">

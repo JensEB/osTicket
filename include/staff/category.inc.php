@@ -5,7 +5,7 @@ if (!defined('OSTSCPINC') || !$thisstaff
 
 $info=array();
 $qs = array();
-if($category && $_REQUEST['a']!='add'){
+if($category && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Category');
     $action='update';
     $submit_text=__('Save Changes');
@@ -40,7 +40,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['description', 'no
 <form action="categories.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a'] ?? null); ?>">
  <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo $title; ?>
      <?php if (isset($info['name'])) { ?><small>
@@ -117,10 +117,10 @@ if (count($langs) > 1) { ?>
             <option value="">&mdash; <?php echo __('Top-Level Category'); ?> &mdash;</option>
             <?php
             foreach (Category::getCategories() as $id=>$name) {
-                if ($info['id'] && $id == $info['id'])
+                if (($info['id'] ?? null) && $id == $info['id'])
                     continue; ?>
                 <option value="<?php echo $id; ?>" <?php
-                    if ($info['category_pid'] == $id) echo 'selected="selected"';
+                    if (($info['category_pid'] ?? null) == $id) echo 'selected="selected"';
                     ?>><?php echo $name; ?></option>
             <?php
             } ?>

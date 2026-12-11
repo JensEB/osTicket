@@ -21,7 +21,7 @@ if(($_REQUEST['cid'] ?? null) && !($category=Category::lookup(($_REQUEST['cid'] 
     $errors['err']=__('Unknown or invalid FAQ category');
 
 $inc='faq-categories.inc.php'; //KB landing page.
-if($category && $_REQUEST['a']!='search') {
+if($category && ($_REQUEST['a'] ?? null)!='search') {
     $inc='faq-category.inc.php';
 }
 $nav->setTabActive('kbase');

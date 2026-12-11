@@ -473,7 +473,7 @@ class ClientAccount extends UserAccount {
 // Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
 				$errors['err'] =
 					__('Invalid reset token. Logout and try again');
-			if ($errors['err'])
+			if ($errors['err'] ?? null)
 				unset($_SESSION['_client']['reset-token']);
 			else {
 				if (empty($vars['passwd1']))
@@ -489,7 +489,7 @@ class ClientAccount extends UserAccount {
 					}
 				}
 			}
-		} elseif ($vars['passwd1'] || $vars['passwd2'] || $vars['cpasswd']) {
+		} elseif (($vars['passwd1'] ?? null) || ($vars['passwd2'] ?? null) || ($vars['cpasswd'] ?? null)) {
 
             if (!$vars['passwd1'])
                 $errors['passwd1']=__('New password is required');

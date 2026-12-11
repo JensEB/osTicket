@@ -1151,7 +1151,7 @@ class StaffAuthStrikeBackend extends  AuthStrikeBackend {
 
         $cfg = $ost->getConfig();
 
-        $username = $credentials['username'];
+        $username = $credentials['username'] ?? null;
         $counts = self::throttle('staff', $username,
             $cfg->getStaffLoginTimeout(), true);
         if ($counts === false)
@@ -1213,8 +1213,8 @@ class UserAuthStrikeBackend extends  AuthStrikeBackend {
 
         $cfg = $ost->getConfig();
 
-        $username = $credentials['username'];
-        $password = $credentials['password'];
+        $username = $credentials['username'] ?? null;
+        $password = $credentials['password'] ?? null;
         $counts = self::throttle('user', $username,
             $cfg->getClientLoginTimeout(), true);
         if ($counts === false)

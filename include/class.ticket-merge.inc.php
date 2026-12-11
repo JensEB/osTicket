@@ -7,7 +7,7 @@ class ticket_merge_quick {
         if(get_class($ticket) != 'Ticket') {
             return __('No such ticket');
         }
-        $pTid = $vars['parentTicket']?:$vars['manParentTicket']?:0;
+        $pTid = ($vars['parentTicket'] ?? null)?:($vars['manParentTicket'] ?? null)?:0;
         $parentTicket = Ticket::lookup($pTid);
         if(!$parentTicket || get_class($parentTicket) != 'Ticket') {
             return __('No such ticket').' (ID: '.$pTid.')';
@@ -35,7 +35,7 @@ class ticket_merge_quick {
                 $ticket->getNumber()
             ],
             'participants'  => 'all',
-            'childStatusId' => $vars['clientStatusId']?:self::getFirstClosedStatusId(),
+            'childStatusId' => ($vars['clientStatusId'] ?? null)?:self::getFirstClosedStatusId(),
             'parentStatusId'=> $vars['parentStatusId']??'',
             'combine'       => 1,
             'delete-child'  => $vars['deleteTicket']??''?1:0,

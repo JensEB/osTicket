@@ -30,7 +30,7 @@ class Export {
             'json' => 'JsonResultsExporter'
         );
         $exp = new $exporters[$how]($sql, $headers, $options);
-        return $exp->dump($options['tmp'] ? true : false);
+        return $exp->dump(($options['tmp'] ?? null) ? true : false);
     }
 
     # XXX: Think about facilitated exporting. For instance, we might have a
@@ -659,7 +659,7 @@ class ResultSetExporter {
         $sql->limit(null)->offset(null);
         # TODO: If $filter, add different LIMIT clause to query
         $this->options = $options;
-        $this->output = $options['output'] ?: fopen('php://output', 'w');
+        $this->output = ($options['output'] ?? null) ?: fopen('php://output', 'w');
 
         $this->headers = array();
         $this->keys = array();
@@ -686,7 +686,7 @@ class ResultSetExporter {
 
         $record = array();
         foreach ($this->keys as $field) {
-            list($field, $func) = explode('::', $field);
+            list($field, $func) = explode('::', $field) + array(null, null);
             $path = explode('.', $field);
 
             $current = $object;

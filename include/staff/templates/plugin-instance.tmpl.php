@@ -25,7 +25,7 @@ $form = $instance ? $instance->getForm() : $plugin->getConfigForm($info);
                 <td>
                     <input size="50" type="text" autofocus
                         name="name"
-                        value="<?php echo $info['name']; ?>"/><br/>
+                        value="<?php echo $info['name'] ?? null; ?>"/><br/>
                     <span class="error"><?php echo  ($errors['name'] ?? null); ?></span>
                 </td>
             </tr>
@@ -35,7 +35,7 @@ $form = $instance ? $instance->getForm() : $plugin->getConfigForm($info);
                     <?php
                     foreach (array(1 => __('Enabled'), 0 => __('Disabled')) as $key => $desc) { ?>
                     <option value="<?php echo $key; ?>" <?php
-                        if ($key == $info['isactive']) echo 'selected="selected"';
+                        if ($key == ($info['isactive'] ?? null)) echo 'selected="selected"';
                         ?>><?php echo $desc; ?></option>
                     <?php } ?>
                     </select>
@@ -52,7 +52,7 @@ $form = $instance ? $instance->getForm() : $plugin->getConfigForm($info);
             <tr>
                 <td colspan="7"><textarea name="notes" class="richtext no-bar"
                     rows="6" cols="80"><?php
-                    echo $info['notes']; ?></textarea>
+                    echo $info['notes'] ?? null; ?></textarea>
                 </td>
             </tr>
         </tbody>

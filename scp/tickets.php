@@ -126,7 +126,7 @@ if (!$ticket) {
     if (isset($_SESSION['advsearch'])
         && strpos($queue_id, 'adhoc') === 0
     ) {
-        list(,$key) = explode(',', $queue_id, 2);
+        list(,$key) = explode(',', $queue_id, 2) + array(null, null);
         // For queue=queue, use the most recent search
         if (!$key) {
             reset($_SESSION['advsearch']);
@@ -579,13 +579,13 @@ if($ticket) {
             $errors['err'] = sprintf('%s %s',
                 'mbstring',
                 __('extension required to print ticket to PDF'));
-        elseif (!$ticket->pdfExport($_REQUEST['psize'], $_REQUEST['notes'], $_REQUEST['events']))
+        elseif (!$ticket->pdfExport($_REQUEST['psize'] ?? null, $_REQUEST['notes'] ?? null, $_REQUEST['events'] ?? null))
             $errors['err'] = __('Unable to export the ticket to PDF for print.')
                 .' '.__('Internal error occurred');
     } elseif (($_GET['a'] ?? null) == 'zip' && !$ticket->zipExport($_REQUEST['notes'], ($_REQUEST['tasks'] ?? null))) {
         $errors['err'] = __('Unable to export the ticket to ZIP.')
             .' '.__('Internal error occurred');
-    } elseif (PluginManager::auditPlugin() && $_REQUEST['a'] == 'export' && strtolower($_REQUEST['t']) == 'audits') {
+    } elseif (PluginManager::auditPlugin() && ($_REQUEST['a'] ?? null) == 'export' && strtolower((string) ($_REQUEST['t'] ?? '')) == 'audits') {
       require_once(sprintf('phar:///%s/plugins/audit.phar/class.audit.php', INCLUDE_DIR));
       $show = AuditEntry::$show_view_audits;
       $filename = sprintf('%s-audits-%s.csv',

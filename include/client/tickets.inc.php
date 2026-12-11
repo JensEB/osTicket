@@ -154,7 +154,7 @@ foreach (Topic::getHelpTopics(true) as $id=>$name) {
             continue;
 ?>
         <option value="<?php echo $id; ?>"i
-            <?php if ($settings['topic_id'] == $id) echo 'selected="selected"'; ?>
+            <?php if (($settings['topic_id'] ?? null) == $id) echo 'selected="selected"'; ?>
             ><?php echo sprintf('%s (%d)', Format::htmlchars($name),
                 $thisclient->getNumTopicTickets($id)); ?></option>
 <?php } ?>

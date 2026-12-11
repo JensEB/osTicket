@@ -680,7 +680,7 @@ implements Searchable {
             break;
 // Anpassung Anfang: Staff email reply is a response
         case 'R':
-            if(!$GLOBALS['thisstaff'])
+            if(!($GLOBALS['thisstaff'] ?? null))
                 $GLOBALS['thisstaff'] = $vars['poster'];
             $vars['reply_to'] = 'all';
             $vars['ccs'] = FALSE;
@@ -1784,7 +1784,7 @@ implements TemplateVariable {
             $entry->flags |= self::FLAG_BALANCED;
 
         // Flag system messages
-        if (!($vars['staffId'] || $vars['userId']))
+        if (!(($vars['staffId'] ?? null) || ($vars['userId'] ?? null)))
             $entry->flags |= self::FLAG_SYSTEM;
 
         if (isset($vars['pid']))
@@ -1822,7 +1822,7 @@ implements TemplateVariable {
         // class. Here they should simply be added to the attachments list
         if (!$clientAttachmentsDisabled
                 && ($atts = $vars['body']->getEmbeddedHtmlImages())) {
-            if (!is_array($vars['attachments']))
+            if (!is_array($vars['attachments'] ?? null))
                 $vars['attachments'] = array();
             foreach ($atts as $info) {
                 $vars['attachments'][] = $info;
@@ -1844,7 +1844,7 @@ implements TemplateVariable {
                 $ticket instanceof Ticket ? $ticket->getId() : 0, $draft);
             // The file-upload widget has already checked these IDs against
             // the current session before passing them to this method.
-            foreach ((array) $vars['files'] as $file) {
+            foreach ((array) ($vars['files'] ?? null) as $file) {
                 if ($file instanceof AttachmentFile)
                     $allowedFileIds[$file->getId()] = true;
                 elseif (is_array($file) && isset($file['id']))
