@@ -63,7 +63,9 @@ name="queue-export" id="queue-export">
   </table>
   </div>
   <?php
-  if ($queue->isSaved()) { ?>
+  // Same check as the export handler: only admins and owners may save
+  if ($queue->isSaved() && ($thisstaff->isAdmin()
+          || $queue->checkOwnership($thisstaff))) { ?>
   <div id="save-changes" class="hidden" style="padding-top:5px; border-top: 1px dotted #ddd;">
     <span><i class="icon-bell-alt" style="color:red;"></i>&nbsp;
      <label><input type="checkbox" name='save-changes' >&nbsp;Save export preference changes</label> </span>
