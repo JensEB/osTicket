@@ -50,7 +50,7 @@ if ($cfg->isAuthRequiredForFiles()
         ) {
 
     // Try and determine if an agent is viewing the page / file
-    if (strpos($_SERVER['HTTP_REFERER'], ROOT_PATH .  'scp/') !== false) {
+    if (strpos((string) ($_SERVER['HTTP_REFERER'] ?? ''), ROOT_PATH .  'scp/') !== false) {
         $_SESSION['_staff']['auth']['dest'] = Http::refresh_url();
         Http::redirect(ROOT_PATH.'scp/login.php');
     } else {

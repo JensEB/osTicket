@@ -323,9 +323,10 @@ class Category extends VerySimpleModel {
                 $parent = false;
                 while ($info['category_pid'] && ($info = $categories[$info['category_pid']])) {
                     $name = sprintf('%s / %s', $info['name'], $name);
-                    if (isset($loop[$info['category_pid']]))
+                    // Top level: no parent (null), as key '' like before (null as array offset is deprecated)
+                    if (isset($loop[$info['category_pid'] ?? '']))
                         break;
-                    $loop[$info['category_pid']] = true;
+                    $loop[$info['category_pid'] ?? ''] = true;
                     $parent = $info;
                 }
                 // TODO: localize category names

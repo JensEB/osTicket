@@ -159,7 +159,7 @@ class CustomQueue extends VerySimpleModel {
                 $items[] = Format::htmlchars("\"{$value}\"");
                 continue;
             }
-            if (!isset($all[$path]))
+            if ($path === null || !isset($all[$path]))
                 continue;
             list($label, $field) = $all[$path];
             $items[] = $field->describeSearch($method, $value, $label);

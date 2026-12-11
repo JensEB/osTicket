@@ -1681,7 +1681,7 @@ class TextareaField extends FormField {
         if (!($valid = $this->get('validator')) && isset($config['validator']))
             $valid = $config['validator'];
 
-        if (!isset($validators[$valid]))
+        if ($valid === null || !isset($validators[$valid]))
             return;
 
         $func = $validators[$valid];
@@ -4287,7 +4287,7 @@ class FileUploadField extends FormField {
                 }
             }
         }
-        if (strpos($config['extensions'], '.*') !== false)
+        if (strpos((string) ($config['extensions'] ?? ''), '.*') !== false)
             $config['extensions'] = '';
 
         if (is_string($config['extensions'])) {

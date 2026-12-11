@@ -47,6 +47,7 @@ class TnefException extends Exception {}
 class TnefStreamReader implements Iterator {
     const SIGNATURE = 0x223e9f78;
 
+    var $stream;
     var $pos = 0;
     var $length = 0;
     var $streams = array();
@@ -501,6 +502,8 @@ class TnefAttributeStreamReader extends TnefStreamReader {
 }
 
 class TnefStreamParser {
+    var $stream;
+
     const LVL_MESSAGE = 0x01;
     const LVL_ATTACHMENT = 0x02;
 
@@ -590,6 +593,7 @@ class TnefStreamParser {
     }
 }
 
+#[\AllowDynamicProperties]
 abstract class AbstractTnefObject {
     function _setProperties($propReader) {
         foreach ($propReader as $prop=>$info) {

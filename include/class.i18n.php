@@ -414,7 +414,7 @@ class Internationalization {
     static function getCSVDelimiter($locale='') {
 
         if (!$locale && extension_loaded('intl'))  // Prefer browser settings
-            $locale = Locale::acceptFromHttp($_SERVER['HTTP_ACCEPT_LANGUAGE']);
+            $locale = Locale::acceptFromHttp($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '');
 
         // Detect delimeter from the current locale settings. For locales
         // which use comma (,) as the decimal separator, the semicolon (;)

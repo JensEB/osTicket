@@ -648,6 +648,10 @@ class CsvExporter extends Exporter {
  */
 class ResultSetExporter {
     var $output;
+    var $headers;
+    var $options;
+    var $keys;
+    var $_res;
 
     function __construct($sql, $headers, $options=array()) {
         $this->headers = array_values($headers);
