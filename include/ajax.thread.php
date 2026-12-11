@@ -59,12 +59,22 @@ class ThreadAjaxAPI extends AjaxController {
     }
 
 
+    // Managing collaborators needs edit permission on the ticket or task.
+    // View permission is enough to see who is a collaborator.
+    static function canManageCollaborators($object) {
+        global $thisstaff;
+
+        return $thisstaff && $object
+            && $object->checkStaffPerm($thisstaff,
+                $object instanceof Ticket ? Ticket::PERM_EDIT : Task::PERM_EDIT);
+    }
+
     function addRemoteCollaborator($tid, $type, $bk, $id) {
         global $thisstaff;
 
         if (!($thread=Thread::lookup($tid))
                 || !($object=$thread->getObject())
-                || !$object->checkStaffPerm($thisstaff))
+                || !self::canManageCollaborators($object))
             Http::response(404, 'No such thread');
         elseif (!$bk || !$id)
             Http::response(422, 'Backend and user id required');
@@ -173,6 +183,9 @@ class ThreadAjaxAPI extends AjaxController {
                 || !$object->checkStaffPerm($thisstaff))
             Http::response(404, 'No such thread');
 
+        if (!self::canManageCollaborators($object))
+            return self::_collaborators($thread, array('readonly' => true));
+
         if ($thread->getCollaborators())
             return self::_collaborators($thread);
 
@@ -186,6 +199,8 @@ class ThreadAjaxAPI extends AjaxController {
                 || !($object=$thread->getObject())
                 || !$object->checkStaffPerm($thisstaff))
             Http::response(404, 'No such thread');
+
+        $manage = $manage && self::canManageCollaborators($object);
 
         ob_start();
         include STAFFINC_DIR . 'templates/collaborators-preview.tmpl.php';
