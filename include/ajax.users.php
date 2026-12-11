@@ -380,14 +380,19 @@ class UsersAjaxAPI extends AjaxController {
         include STAFFINC_DIR . 'templates/user-import.tmpl.php';
     }
 
-    function selectUser($id) {
+    function selectUser($id=0) {
         global $thisstaff;
 
         if ($id)
             $user = User::lookup($id);
 
+        // Organization and profile details (phone, notes, ...) only for
+        // agents who may view the user anyway - same check as preview()
+        // and getUser(). Everyone else gets name and email only.
         $info = array('title' => __('Select User'),
-            'selection_only' => true);
+            'selection_only' => !$thisstaff
+                || (!$thisstaff->hasPerm(User::PERM_DIRECTORY)
+                    && !$thisstaff->hasPerm(User::PERM_EDIT)));
 
         ob_start();
         include(STAFFINC_DIR . 'templates/user-lookup.tmpl.php');
