@@ -36,7 +36,13 @@ if (count($langs) > 1) { ?>
     <div class="error"><?php echo $errors['body']; ?></div>
     <textarea class="richtext no-bar" name="body"
         data-root-context="<?php echo $content->getType();
-        ?>"><?php echo Format::htmlchars(Format::viewableImages($info['body']));
+        ?>"><?php
+    // Link images through the page so the download check knows the page.
+    // Images not yet attached to it (e.g. from the default text) stay
+    // reachable as plain files.
+    $imageOptions = $content->getInlineImageOptions()
+        + array('allow_file_only' => true);
+    echo Format::htmlchars(Format::viewableImages($info['body'], $imageOptions));
         ?></textarea>
     </div>
     </div>
@@ -57,7 +63,7 @@ if (count($langs) > 1) { ?>
         data-root-context="<?php echo $content->getType(); ?>"
         placeholder="<?php echo __('Message content'); ?>"
         name="trans[<?php echo $tag; ?>][body]"><?php
-    echo Format::htmlchars(Format::viewableImages($trans['body']));
+    echo Format::htmlchars(Format::viewableImages($trans['body'] ?? '', $imageOptions));
 ?></textarea>
     </div>
     </div>
