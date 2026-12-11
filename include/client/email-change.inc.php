@@ -7,7 +7,7 @@ if(!defined('OSTCLIENTINC')) die('Access Denied');
 <?php } elseif ($requested) { ?>
 <p><?php echo __('Check the new address for a confirmation link. Your current address remains active until you confirm it.'); ?></p>
 <?php } elseif ($confirming) { ?>
-<p><?php echo Format::htmlchars($errors['err']); ?></p>
+<p><?php echo Format::htmlchars($errors['err'] ?? ''); ?></p>
 <form action="email-change.php" method="post">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="confirm" />
@@ -29,12 +29,12 @@ if(!defined('OSTCLIENTINC')) die('Access Denied');
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="request" />
     <p><?php echo __('New Email Address'); ?>:
-        <input type="email" name="email" value="<?php echo Format::htmlchars($_POST['email'], true); ?>" />
-        <?php echo Format::htmlchars($errors['email']); ?></p>
+        <input type="email" name="email" value="<?php echo Format::htmlchars($_POST['email'] ?? '', true); ?>" />
+        <?php echo Format::htmlchars($errors['email'] ?? ''); ?></p>
     <p><?php echo __('Current Password'); ?>:
         <input type="password" name="password" />
-        <?php echo Format::htmlchars($errors['password']); ?></p>
-    <p><?php echo Format::htmlchars($errors['err']); ?></p>
+        <?php echo Format::htmlchars($errors['password'] ?? ''); ?></p>
+    <p><?php echo Format::htmlchars($errors['err'] ?? ''); ?></p>
     <input type="submit" value="<?php echo __('Send Confirmation'); ?>" />
 </form>
 <?php } else { ?>

@@ -90,7 +90,7 @@ default:
 case 'search':
     $queue_sort_options = array('closed', 'updated', 'created', 'number', 'hot');
     // Consider basic search
-    if ($_REQUEST['query']) {
+    if (($_REQUEST['query'] ?? null)) {
         $results_type=__('Search Results');
         $tasks = $tasks->filter(Q::any(array(
             'number__startswith' => $_REQUEST['query'],
@@ -238,10 +238,10 @@ if (in_array($sort_cols, array('created', 'due', 'updated')))
     $queue_columns['date']['sort_dir'] = $sort_dir;
 
 // Apply requested pagination
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $count = $tasks->count();
 $pageNav=new Pagenate($count, $page, PAGE_LIMIT);
-$pageNav->setURL('tasks.php', $args);
+$pageNav->setURL('tasks.php', ($args ?? null));
 $tasks = $pageNav->paginate($tasks);
 
 // Save the query to the session for exporting
@@ -295,7 +295,7 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
         <input type="hidden" name="search-type" value=""/>
         <div class="attached input">
             <input type="text" class="basic-search" data-url="ajax.php/tasks/lookup" name="query"
-                   autofocus size="30" value="<?php echo Format::htmlchars($_REQUEST['query'], true); ?>"
+                   autofocus size="30" value="<?php echo Format::htmlchars(($_REQUEST['query'] ?? null), true); ?>"
                    autocomplete="off" autocorrect="off" autocapitalize="off">
             <button type="submit" class="attached button"><i class="icon-search"></i>
             </button>
@@ -311,7 +311,7 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
         <div class="pull-left flush-left">
             <h2><a href="<?php echo $refresh_url; ?>"
                 title="<?php echo __('Refresh'); ?>"><i class="icon-refresh"></i> <?php echo
-                $results_type.$showing; ?></a></h2>
+                $results_type.($showing ?? null); ?></a></h2>
         </div>
         <div class="pull-right flush-right">
            <?php
@@ -327,7 +327,7 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
  <input type="hidden" name="a" value="mass_process" >
  <input type="hidden" name="do" id="action" value="" >
  <input type="hidden" name="status" value="<?php echo
- Format::htmlchars($_REQUEST['status'], true); ?>" >
+ Format::htmlchars(($_REQUEST['status'] ?? null), true); ?>" >
  <table class="list" border="0" cellspacing="1" cellpadding="2" width="940">
     <thead>
         <tr>
@@ -341,15 +341,16 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
                 unset($queue_columns['trafficlights']);
 // Anpassung Ende: Fälligkeitsampel
             // Query string
-            unset($args['sort'], $args['dir'], $args['_pjax']);
-            $qstr = Http::build_query($args);
+            if (isset($args))
+                unset($args['sort'], $args['dir'], $args['_pjax']);
+            $qstr = Http::build_query(($args ?? null));
             // Show headers
             foreach ($queue_columns as $k => $column) {
                 echo sprintf( '<th width="%s"><a href="?sort=%s&dir=%s&%s"
                         class="%s">%s</a></th>',
                         $column['width'],
-                        $column['sort'] ?: $k,
-                        $column['sort_dir'] ? 0 : 1,
+                        ($column['sort'] ?? null) ?: $k,
+                        ($column['sort_dir'] ?? null) ? 0 : 1,
                         $qstr,
                         isset($column['sort_dir'])
                         ? ($column['sort_dir'] ? 'asc': 'desc') : '',
@@ -369,9 +370,9 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
             $total += 1;
             $tag=$T['staff_id']?'assigned':'openticket';
             $flag=null;
-            if($T['lock__staff_id'] && $T['lock__staff_id'] != $thisstaff->getId())
+            if(($T['lock__staff_id'] ?? null) && ($T['lock__staff_id'] ?? null) != $thisstaff->getId())
                 $flag='locked';
-            elseif($T['isoverdue'])
+            elseif(($T['isoverdue'] ?? null))
                 $flag='overdue';
 
             $assignee = '';
@@ -480,8 +481,8 @@ Signal::send('tasklist.field', $T);
         echo '<div>&nbsp;'.__('Page').':'.$pageNav->getPageLinks().'&nbsp;';
         echo sprintf('<a class="export-csv no-pjax" href="?%s">%s</a>',
                 Http::build_query(array(
-                        'a' => 'export', 'h' => $hash,
-                        'status' => $_REQUEST['status'])),
+                        'a' => 'export', 'h' => ($hash ?? null),
+                        'status' => ($_REQUEST['status'] ?? null))),
                 __('Export'));
         echo '&nbsp;<i class="help-tip icon-question-sign" href="#export"></i></div>';
     } ?>

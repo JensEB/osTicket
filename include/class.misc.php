@@ -168,7 +168,7 @@ class Misc {
                 $end = $start->modify('next sunday');
                 break;
             case 'tm':
-            case 'this-month';
+            case 'this-month':
                 $start = $dt->modify('first day of this month');
                 $end = $dt->modify('last day of this month');
                 break;
@@ -191,7 +191,7 @@ class Misc {
                 $end = $start->modify('next sunday');
                 break;
             case 'lm':
-            case 'last-month';
+            case 'last-month':
                 $start = $dt->modify('- 1 month')->modify('first day of this month');
                 $end = $start->modify('last day of this month');
                 break;

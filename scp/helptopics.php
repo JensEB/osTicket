@@ -19,7 +19,7 @@ include_once(INCLUDE_DIR.'class.faq.php');
 require_once(INCLUDE_DIR.'class.dynamic_forms.php');
 
 $topic=null;
-if($_REQUEST['id'] && !($topic=Topic::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($topic=Topic::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('help topic'));
 
 if($_POST){
@@ -44,7 +44,7 @@ if($_POST){
                 $type = array('type' => 'created');
                 Signal::send('object.created', $topic, $type);
                 $_REQUEST['a']=null;
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this help topic')),
                     __('Correct any errors below and try again.'));
@@ -224,14 +224,14 @@ if($_POST){
             $errors['err']=__('Unknown action');
             break;
     }
-    if ($id or $topic) {
-        if (!$id) $id=$topic->getId();
+    if (($id ?? null) or $topic) {
+        if (!($id ?? null)) $id=$topic->getId();
     }
 }
 
 $page='helptopics.inc.php';
 $tip_namespace = 'manage.helptopic';
-if($topic || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add')))
+if($topic || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add')))
 {
     if ($topic && ($dept=$topic->getDept()) && !$dept->isActive())
       $warn = sprintf(__('%s is assigned a %s that is not active.'), __('Help Topic'), __('Department'));

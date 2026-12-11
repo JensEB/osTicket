@@ -22,8 +22,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="" method="post" class="save">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
-    <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
-    <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+    <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+    <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
     <h2><?php echo $title; ?>
     <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -50,9 +50,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     <td width="180" class="required"><?php echo __('Name'); ?>:</td>
                     <td>
                         <input size="50" type="text" name="name" value="<?php echo
-                        $info['name']; ?>" data-translate-tag="<?php echo $trans['name']; ?>"
+                        ($info['name'] ?? null); ?>" data-translate-tag="<?php echo ($trans['name'] ?? null); ?>"
                         autofocus/>
-                        <span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                        <span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
                     </td>
                 </tr>
             </tbody>
@@ -78,7 +78,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             $buckets = array();
             foreach (RolePermission::allPermissions() as $g => $perms) {
                 foreach ($perms as $k => $v) {
-                if ($v['primary'])
+                if (($v['primary'] ?? null))
                     continue;
                     $buckets[$g][$k] = $v;
             }

@@ -47,6 +47,7 @@ class TnefException extends Exception {}
 class TnefStreamReader implements Iterator {
     const SIGNATURE = 0x223e9f78;
 
+    var $stream;
     var $pos = 0;
     var $length = 0;
     var $streams = array();
@@ -133,6 +134,7 @@ class TnefStreamReader implements Iterator {
                 $sum, $block['checksum']));
     }
 
+    #[\ReturnTypeWillChange]
     function next() {
         if ($this->length - $this->pos < 11) {
             $this->current = false;
@@ -151,18 +153,22 @@ class TnefStreamReader implements Iterator {
             $this->check($this->current);
     }
 
+    #[\ReturnTypeWillChange]
     function current() {
         return $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function key() {
         return $this->current['type'];
     }
 
+    #[\ReturnTypeWillChange]
     function valid() {
         return (bool) $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function rewind() {
         // Skip signature and attach-key
         $this->pos = 6;
@@ -297,10 +303,12 @@ class TnefAttributeStreamReader extends TnefStreamReader {
             throw new TnefException('Invalid TNEF attribute count');
     }
 
+    #[\ReturnTypeWillChange]
     function valid() {
         return $this->count && $this->current;
     }
 
+    #[\ReturnTypeWillChange]
     function rewind() {
         $this->pos = 4;
     }
@@ -417,6 +425,7 @@ class TnefAttributeStreamReader extends TnefStreamReader {
         }
     }
 
+    #[\ReturnTypeWillChange]
     function next() {
         if ($this->count <= 0) {
             return $this->current = false;
@@ -486,12 +495,15 @@ class TnefAttributeStreamReader extends TnefStreamReader {
         );
     }
 
+    #[\ReturnTypeWillChange]
     function key() {
         return $this->current['name'];
     }
 }
 
 class TnefStreamParser {
+    var $stream;
+
     const LVL_MESSAGE = 0x01;
     const LVL_ATTACHMENT = 0x02;
 
@@ -581,6 +593,7 @@ class TnefStreamParser {
     }
 }
 
+#[\AllowDynamicProperties]
 abstract class AbstractTnefObject {
     function _setProperties($propReader) {
         foreach ($propReader as $prop=>$info) {

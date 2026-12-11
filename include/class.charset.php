@@ -83,6 +83,7 @@ class transcode_filter extends php_user_filter {
   var $from;
   var $to;
 
+  #[\ReturnTypeWillChange]
   function filter($in, $out, &$consumed, $closing) {
       while ($bucket = stream_bucket_make_writeable($in)) {
         $bucket->data = Charset::transcode($bucket->data, $this->from,
@@ -93,6 +94,7 @@ class transcode_filter extends php_user_filter {
       return PSFS_PASS_ON;
   }
 
+  #[\ReturnTypeWillChange]
   function onCreate() {
       switch ($this->filtername) {
       case 'transcode.utf8-ascii':

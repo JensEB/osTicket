@@ -84,9 +84,10 @@ class OrganizationModel extends VerySimpleModel {
 
     function getAccountManager() {
         if (!isset($this->_manager)) {
-            if ($this->manager[0] == 't')
+            $type = substr((string) $this->manager, 0, 1);
+            if ($type == 't')
                 $this->_manager = Team::lookup(substr($this->manager, 1));
-            elseif ($this->manager[0] == 's')
+            elseif ($type == 's')
                 $this->_manager = Staff::lookup(substr($this->manager, 1));
             else
                 $this->_manager = ''; // None.

@@ -246,7 +246,7 @@ $entries = $ticket->getThreadEntries($types);
 if ($this->includeevents) {
     $events = $thread->getEvents();
     $sort = 'id';
-    if ($options['sort'] && !strcasecmp($options['sort'], 'DESC'))
+    if (($options['sort'] ?? null) && !strcasecmp(($options['sort'] ?? ''), 'DESC'))
         $sort = '-id';
     $cmp = function ($a, $b) use ($sort) {
         return ($sort == 'id')
@@ -307,7 +307,7 @@ if ($entries->exists(true)) {
         }
 }
 // Emit all other events
-while ($event) {
+while (($event ?? null)) {
     $event->render(ThreadEvent::MODE_STAFF);
     $events->next();
     $event = $events->current();

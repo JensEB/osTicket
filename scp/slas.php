@@ -17,7 +17,7 @@ require('admin.inc.php');
 include_once(INCLUDE_DIR.'class.sla.php');
 
 $sla=null;
-if($_REQUEST['id'] && !($sla=SLA::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($sla=SLA::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'),
         __('SLA Plan'));
 
@@ -44,7 +44,7 @@ if($_POST){
                 $type = array('type' => 'created');
                 Signal::send('object.created', $_sla, $type);
                 $_REQUEST['a']=null;
-            } elseif (!$errors['err']) {
+            } elseif (!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this SLA plan')),
                     __('Correct any errors below and try again.'));
@@ -128,7 +128,7 @@ if($_POST){
 }
 
 $page='slaplans.inc.php';
-if($sla || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($sla || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
     $page='slaplan.inc.php';
     $ost->addExtraHeader('<meta name="tip-namespace" content="manage.sla" />',
             "$('#content').data('tipNamespace', 'manage.sla');");

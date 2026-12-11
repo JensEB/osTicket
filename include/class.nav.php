@@ -15,6 +15,7 @@
 **********************************************************************/
 require_once(INCLUDE_DIR.'class.app.php');
 
+#[\AllowDynamicProperties]
 class StaffNav {
 
     var $activetab;
@@ -62,7 +63,7 @@ class StaffNav {
 
     function setTabActive($tab, $menu=''){
 
-        if($this->tabs[$tab]){
+        if(($this->tabs[$tab] ?? null)){
             $this->tabs[$tab]['active']=true;
             if($this->activetab && $this->activetab!=$tab && $this->tabs[$this->activetab])
                  $this->tabs[$this->activetab]['active']=false;
@@ -211,7 +212,7 @@ class StaffNav {
 
     function getSubMenu($tab=null){
         $tab=$tab?$tab:$this->activetab;
-        return $this->submenus[$this->getPanel().'.'.$tab];
+        return ($this->submenus[$this->getPanel().'.'.$tab] ?? null);
     }
 
     function getSubNav($tab=null){

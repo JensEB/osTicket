@@ -234,7 +234,7 @@ implements RestrictedAccess, Threadable, Searchable {
     function getAnswer($field, $form=null) {
         // TODO: Prefer CDATA ORM relationship if already loaded
         $this->loadDynamicData();
-        return $this->_answers[$field];
+        return ($this->_answers[$field] ?? null);
     }
 
     function getId() {
@@ -1517,7 +1517,7 @@ implements RestrictedAccess, Threadable, Searchable {
             return false;
 
         // Double check permissions (when changing status)
-        if ($role && $this->getStatusId()) {
+        if (($role ?? null) && $this->getStatusId()) {
             switch ($status->getState()) {
             case 'closed':
                 if (!($role->hasPerm(Ticket::PERM_CLOSE)))
@@ -1881,7 +1881,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $attachments = $cfg->emailAttachments()?$entry->getAttachments():array();
         $options = array('thread' => $entry);
 
-        if ($vars['from_name'])
+        if (($vars['from_name'] ?? null))
             $options += array('from_name' => $vars['from_name']);
 
         $skip = array();
@@ -2747,10 +2747,10 @@ implements RestrictedAccess, Threadable, Searchable {
                 $child->setMergeType($options['combine']);
                 $child->setStatus(intval($options['childStatusId']), false, $errors, true, true); //force close status for children
 
-                if ($options['parentStatusId'])
+                if (($options['parentStatusId'] ?? null))
                     $parent->setStatus(intval($options['parentStatusId']));
 
-                if ($options['delete-child'] || $options['move-tasks']) {
+                if (($options['delete-child'] ?? null) || ($options['move-tasks'] ?? null)) {
                     if ($tasks = Task::objects()
                         ->filter(array('object_id' => $child->getId()))
                         ->values_flat('id')) {
@@ -2765,7 +2765,7 @@ implements RestrictedAccess, Threadable, Searchable {
             Signal::send('objects.merged', $parent, $child);
 // Anpassung Ende: TimeRecordingPlugin - send objects.merged signal
 
-                if ($options['delete-child'])
+                if (($options['delete-child'] ?? null))
                      $child->delete();
             }
             return $parent;
@@ -3082,7 +3082,7 @@ implements RestrictedAccess, Threadable, Searchable {
         return true;
     }
 
-    function release(?array $info=array(), &$errors) {
+    function release(?array $info=array(), &$errors=array()) {
         if (isset($info['sid']) && isset($info['tid']))
             return $this->unassign();
         elseif (isset($info['sid']) && $this->setStaffId(0))
@@ -3241,14 +3241,14 @@ implements RestrictedAccess, Threadable, Searchable {
         }
         if (isset($vars['ip']))
             $vars['ip_address'] = $vars['ip'];
-        elseif (!$vars['ip_address'] && $_SERVER['REMOTE_ADDR'])
+        elseif (!($vars['ip_address'] ?? null) && $_SERVER['REMOTE_ADDR'])
             $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
 
         //see if message should go to a parent ticket
         if ($this->isChild() && $this->getMergeType() != 'visual')
             $parent = self::lookup($this->getPid());
 
-        $ticket = $parent ?: $this;
+        $ticket = ($parent ?? null) ?: $this;
         $errors = array();
         if ($vars['userId'] != $ticket->user_id) {
             if ($vars['userId']) {
@@ -3273,8 +3273,8 @@ implements RestrictedAccess, Threadable, Searchable {
 
       // Get active recipients of the response
       // Initial Message from Tickets created by Agent
-      if ($vars['reply-to'])
-          $recipients = $ticket->getRecipients($vars['reply-to'], $vars['ccs']);
+      if (($vars['reply-to'] ?? null))
+          $recipients = $ticket->getRecipients($vars['reply-to'], ($vars['ccs'] ?? null));
       // Messages from Web Portal
       elseif (strcasecmp($origin, 'email')) {
           $recipients = $ticket->getRecipients('all');
@@ -3288,7 +3288,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 unset($recipients[$key]);
           }
       }
-      if ($recipients && $recipients instanceof MailingList)
+      if (($recipients ?? null) && ($recipients ?? null) instanceof MailingList)
           $vars['thread_entry_recipients'] = $recipients->getEmailAddresses();
 
         if (!($message = $ticket->getThread()->addMessage($vars, $errors)))
@@ -3297,7 +3297,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $ticket->setLastMessage($message);
 
         // Add email recipients as collaborators...
-        if ($vars['recipients']
+        if (($vars['recipients'] ?? null)
             && (strtolower($origin) != 'email' || ($cfg && $cfg->addCollabsViaEmail()))
             //Only add if we have a matched local address
             && $vars['to-email-id']
@@ -3340,7 +3340,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
         // Do not auto-respond to bounces and other auto-replies
         $autorespond = isset($vars['mailflags'])
-                ? !$vars['mailflags']['bounce'] && !$vars['mailflags']['auto-reply']
+                ? !$vars['mailflags']['bounce'] && !($vars['mailflags']['auto-reply'] ?? null)
                 : true;
         $reopen = $autorespond; // Do not reopen bounces
         if ($autorespond && $message->isBounceOrAutoReply())
@@ -3507,13 +3507,13 @@ implements RestrictedAccess, Threadable, Searchable {
     function postReply($vars, &$errors, $alert=true, $claim=true) {
         global $thisstaff, $cfg;
 
-        if (!$vars['poster'] && $thisstaff)
+        if (!($vars['poster'] ?? null) && $thisstaff)
             $vars['poster'] = $thisstaff;
 
-        if (!$vars['staffId'] && $thisstaff)
+        if (!($vars['staffId'] ?? null) && $thisstaff)
             $vars['staffId'] = $thisstaff->getId();
 
-        if (!$vars['ip_address'] && $_SERVER['REMOTE_ADDR'])
+        if (!($vars['ip_address'] ?? null) && $_SERVER['REMOTE_ADDR'])
             $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
 
         // clear db cache
@@ -3525,7 +3525,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $vars['reply-to'] = 'all';
         }
 // Anpassung Ende: getRecipients schlägt fehl, wenn $vars['reply-to'] nicht belegt
-        $recipients = $this->getRecipients($vars['reply-to'], $vars['ccs']);
+        $recipients = $this->getRecipients($vars['reply-to'], ($vars['ccs'] ?? null));
         if ($recipients instanceof MailingList)
             $vars['thread_entry_recipients'] = $recipients->getEmailAddresses();
 
@@ -3677,11 +3677,11 @@ implements RestrictedAccess, Threadable, Searchable {
         global $cfg, $thisstaff;
 
         //Who is posting the note - staff or system? or user?
-        if ($vars['staffId'] && !$poster)
+        if (($vars['staffId'] ?? null) && !$poster)
             $poster = Staff::lookup($vars['staffId']);
 
-        $vars['staffId'] = $vars['staffId'] ?: 0;
-        if ($poster && is_object($poster) && !$vars['userId']) {
+        $vars['staffId'] = ($vars['staffId'] ?? null) ?: 0;
+        if ($poster && is_object($poster) && !($vars['userId'] ?? null)) {
             $vars['staffId'] = $poster->getId();
             $vars['poster'] = $poster->getName();
         }
@@ -3691,7 +3691,7 @@ implements RestrictedAccess, Threadable, Searchable {
         elseif (!isset($vars['poster'])) {
             $vars['poster'] = 'SYSTEM';
         }
-        if (!$vars['ip_address'] && $_SERVER['REMOTE_ADDR'])
+        if (!($vars['ip_address'] ?? null) && $_SERVER['REMOTE_ADDR'])
             $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
 
         if (!($note=$this->getThread()->addNote($vars, $errors)))
@@ -3707,13 +3707,13 @@ implements RestrictedAccess, Threadable, Searchable {
         // Get assigned staff just in case the ticket is closed.
         $assignee = $this->getStaff();
 
-        if ($vars['note_status_id']
+        if (($vars['note_status_id'] ?? null)
             && ($status=TicketStatus::lookup($vars['note_status_id']))
         ) {
             $this->setStatus($status);
         }
 
-        $activity = $vars['activity'] ?: _S('New Internal Note');
+        $activity = ($vars['activity'] ?? null) ?: _S('New Internal Note');
         $this->onActivity(array(
             'activity' => $activity,
             'threadentry' => $note,
@@ -4302,7 +4302,7 @@ implements RestrictedAccess, Threadable, Searchable {
             }
         }
 
-        if ($vars['uid'])
+        if (($vars['uid'] ?? null))
             $user = User::lookup($vars['uid']);
 
         $id=0;
@@ -4326,7 +4326,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $errors['err']=$errors['origin'] = __('Invalid ticket origin given');
         }
 
-        if(!Validator::process($fields, $vars, $errors) && !$errors['err'])
+        if(!Validator::process($fields, $vars, $errors) && !($errors['err'] ?? null))
             $errors['err'] = sprintf('%s — %s',
                 __('Missing or invalid data'),
                 __('Correct any errors below and try again'));
@@ -4337,7 +4337,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $errors['topicId'] = __('Select a public Help Topic');
 
         // Make sure the due date is valid
-        if ($vars['duedate']) {
+        if (($vars['duedate'] ?? null)) {
             if (strtotime($vars['duedate']) === false)
                 $errors['duedate']=__('Invalid due date');
             elseif (Misc::user2gmtime($vars['duedate']) <= Misc::user2gmtime())
@@ -4349,7 +4349,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
             // Handle the forms associate with the help topics. Instanciate the
             // entries, disable and track the requested disabled fields.
-            if ($vars['topicId']) {
+            if (($vars['topicId'] ?? null)) {
                 if ($__topic=Topic::lookup($vars['topicId'])) {
                     foreach ($__topic->getForms() as $idx=>$__F) {
                         $disabled = array();
@@ -4382,7 +4382,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
             try {
                 $vars = self::filterTicketData($origin, $vars,
-                    array_merge(array($form), $topic_forms), $user, false);
+                    array_merge(array($form), $topic_forms), ($user ?? null), false);
             }
             catch (RejectedException $ex) {
                 return $reject_ticket(
@@ -4409,7 +4409,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
             // Allow vars to be changed in ticket filter and applied to the user
             // account created or detected
-            if (!$user && $vars['email'])
+            if (!($user ?? null) && $vars['email'])
                 $user = User::lookupByEmail($vars['email']);
 
             if (!$user) {
@@ -4442,7 +4442,7 @@ implements RestrictedAccess, Threadable, Searchable {
         if (!$form->isValid($field_filter('ticket')))
             $errors += $form->errors();
 
-        if ($vars['topicId']) {
+        if (($vars['topicId'] ?? null)) {
             if (is_numeric($vars['topicId'])
                     && ($topic=Topic::lookup((int) $vars['topicId']))
                     && $topic->isActive()) {
@@ -4470,7 +4470,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $autorespond = $vars['autorespond'];
 
         # Apply filter-specific priority
-        if ($vars['priorityId'])
+        if (($vars['priorityId'] ?? null))
             $form->setAnswer('priority', null, $vars['priorityId']);
 
         // If the filter specifies a help topic which has a form associated,
@@ -4481,14 +4481,14 @@ implements RestrictedAccess, Threadable, Searchable {
         // members can always add more forms now
 
         // OK...just do it.
-        $statusId = $vars['statusId'];
-        $deptId = $vars['deptId']; //pre-selected Dept if any.
-        $source = ucfirst($vars['source']);
+        $statusId = ($vars['statusId'] ?? null);
+        $deptId = ($vars['deptId'] ?? null); //pre-selected Dept if any.
+        $source = ucfirst(($vars['source'] ?? ''));
 
         // Apply email settings for emailed tickets. Email settings should
         // trump help topic settins if the email has an associated help
         // topic
-        if ($vars['emailId'] && ($email=Email::lookup($vars['emailId']))) {
+        if (($vars['emailId'] ?? null) && ($email=Email::lookup(($vars['emailId'] ?? null)))) {
             $deptId = $deptId ?: $email->getDeptId();
             $dept = Dept::lookup($deptId);
             if ($dept && !$dept->isActive())
@@ -4529,7 +4529,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $vars['teamId'] = $topic->getTeamId();
 
             // Unset slaId if 0 to use the Help Topic SLA or Default SLA
-            if ($vars['slaId'] == 0)
+            if (($vars['slaId'] ?? null) == 0)
                 unset($vars['slaId']);
 
             //set default sla.
@@ -4556,7 +4556,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $deptId = $deptId ?: $cfg->getDefaultDeptId();
         $statusId = $statusId ?: $cfg->getDefaultTicketStatusId();
         $topicId = isset($topic) ? $topic->getId() : 0;
-        $ipaddress = $vars['ip'] ?: $_SERVER['REMOTE_ADDR'];
+        $ipaddress = ($vars['ip'] ?? null) ?: $_SERVER['REMOTE_ADDR'];
         $source = $source ?: 'Web';
 
         //We are ready son...hold on to the rails.
@@ -4576,7 +4576,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $ticket->email_id = $vars['emailId'];
 
         //Make sure the origin is staff - avoid firebug hack!
-        if ($vars['duedate'] && in_array(strtolower($origin), ['staff', 'api']))
+        if (($vars['duedate'] ?? null) && in_array(strtolower($origin), ['staff', 'api']))
             $ticket->duedate = date('Y-m-d G:i',
                 Misc::dbtime($vars['duedate']));
 
@@ -4640,7 +4640,7 @@ implements RestrictedAccess, Threadable, Searchable {
         }
 
         //post the message.
-        $vars['title'] = $vars['subject']; //Use the initial subject as title of the post.
+        $vars['title'] = ($vars['subject'] ?? null); //Use the initial subject as title of the post.
         $vars['userId'] = $ticket->getUserId();
 // Anpassung Anfang: message not required by response
         if($vars['message'] == 'noMessage')
@@ -4664,11 +4664,11 @@ implements RestrictedAccess, Threadable, Searchable {
         //check to see if ticket was created from a thread
         $oldTicket = $oldTask = null;
         if ($thisstaff && !strcasecmp($origin, 'staff')) {
-          if ($_SESSION[':form-data']['ticketId']
+          if (($_SESSION[':form-data']['ticketId'] ?? null)
                   && ($source = Ticket::lookup($_SESSION[':form-data']['ticketId']))
                   && $source->checkStaffPerm($thisstaff))
               $oldTicket = $source;
-          elseif ($_SESSION[':form-data']['taskId']
+          elseif (($_SESSION[':form-data']['taskId'] ?? null)
                   && ($source = Task::lookup($_SESSION[':form-data']['taskId']))
                   && $source->checkStaffPerm($thisstaff))
               $oldTask = $source;
@@ -4721,7 +4721,7 @@ implements RestrictedAccess, Threadable, Searchable {
         }
 
         // Configure service-level-agreement for this ticket
-        $ticket->selectSLAId($vars['slaId']);
+        $ticket->selectSLAId(($vars['slaId'] ?? null));
 
         // Set status
         $status = TicketStatus::lookup($statusId);
@@ -4734,7 +4734,7 @@ implements RestrictedAccess, Threadable, Searchable {
         // Only do assignment if the ticket is in an open state
         if ($ticket->isOpen()) {
             // Assign ticket to staff or team (new ticket by staff)
-            if ($vars['assignId']) {
+            if (($vars['assignId'] ?? null)) {
                 $asnform = $ticket->getAssignmentForm(array(
                             'assignee' => $vars['assignId'],
                             'comments' => $vars['note'])
@@ -4746,9 +4746,9 @@ implements RestrictedAccess, Threadable, Searchable {
                 // Auto assign staff or team - auto assignment based on filter
                 // rules. Both team and staff can be assigned
                 $username = __('Ticket Filter');
-                if ($vars['staffId'])
+                if (($vars['staffId'] ?? null))
                      $ticket->assignToStaff($vars['staffId'], false, true, $username);
-                if ($vars['teamId'])
+                if (($vars['teamId'] ?? null))
                     // No team alert if also assigned to an individual agent
                     $ticket->assignToTeam($vars['teamId'], false, !$vars['staffId'], $username);
             }
@@ -4770,14 +4770,14 @@ implements RestrictedAccess, Threadable, Searchable {
             $autorespond = false;
 
         // Post canned auto-response IF any (disables new ticket auto-response).
-        if ($vars['cannedResponseId']
+        if (($vars['cannedResponseId'] ?? null)
             && $ticket->postCannedReply($vars['cannedResponseId'], $message, $autorespond)) {
                 $ticket->markUnAnswered(); //Leave the ticket as unanswred.
                 $autorespond = false;
         }
 
 
-        if ($vars['system_emails'])
+        if (($vars['system_emails'] ?? null))
             $ticket->systemReferral($vars['system_emails']);
 
         // Check department's auto response settings
@@ -4863,7 +4863,7 @@ implements RestrictedAccess, Threadable, Searchable {
                          && in_array(substr($vars['assignId'], 1), $thisstaff->getTeams())
                         )
                     )?true:false;
-        if(!$role
+        if(!($role ?? null)
            && (   ($topic=Topic::lookup($vars['topicId']) )
                || ($topic=$cfg->getDefaultTopic() )
               )
@@ -4905,7 +4905,7 @@ implements RestrictedAccess, Threadable, Searchable {
 */
 // check permissions on new ticket, if response without message is sent
         // ticket filter can change dept and change permissions for reply -> ignore here to prevent empty threads
-        if ($vars['response'] && $role->hasPerm(Ticket::PERM_REPLY) || $_SESSION['noMessageRequired']) {
+        if ($vars['response'] && $role->hasPerm(Ticket::PERM_REPLY) || ($_SESSION['noMessageRequired'] ?? null)) {
             $vars['response'] = $ticket->replaceVars($vars['response']);
 // Anpassung Ende: message not required by response
             // $vars['cannedatachments'] contains the attachments placed on
@@ -4944,7 +4944,7 @@ implements RestrictedAccess, Threadable, Searchable {
         ) {
            $attachments = array();
 // Anpassung Anfang: message not required by response
-           if($vars['message'] == 'noMessage' && $response)
+           if(($vars['message'] ?? null) == 'noMessage' && $response)
                $message = FALSE;
             else
 // Anpassung Ende: message not required by response

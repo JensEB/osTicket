@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 $info = $qs = array();
-if($sla && $_REQUEST['a']!='add'){
+if($sla && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update SLA Plan' /* SLA is abbreviation for Service Level Agreement */);
     $action='update';
     $submit_text=__('Save Changes');
@@ -24,8 +24,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="slas.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars(($_REQUEST['a'] ?? null)); ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo $title; ?>
     <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -45,9 +45,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
               <?php echo __('Name');?>:
             </td>
             <td>
-                <input type="text" size="30" name="name" value="<?php echo $info['name']; ?>"
-                    autofocus data-translate-tag="<?php echo $trans['name']; ?>"/>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#name"></i>
+                <input type="text" size="30" name="name" value="<?php echo ($info['name'] ?? null); ?>"
+                    autofocus data-translate-tag="<?php echo ($trans['name'] ?? null); ?>"/>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#name"></i>
             </td>
         </tr>
         <tr>
@@ -57,7 +57,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             <td>
                 <input type="radio" name="isactive" value="1" <?php echo $info['isactive']?'checked="checked"':''; ?>><strong><?php echo __('Active');?></strong>
                 <input type="radio" name="isactive" value="0" <?php echo !$info['isactive']?'checked="checked"':''; ?>><?php echo __('Disabled');?>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['isactive']; ?></span>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['isactive'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -65,9 +65,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
               <?php echo __('Grace Period');?>:
             </td>
             <td>
-                <input type="text" size="10" name="grace_period" value="<?php echo $info['grace_period']; ?>">
+                <input type="text" size="10" name="grace_period" value="<?php echo ($info['grace_period'] ?? null); ?>">
                 <em>( <?php echo __('in hours');?> )</em>
-                &nbsp;<span class="error">*&nbsp;<?php echo $errors['grace_period']; ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#grace_period"></i>
+                &nbsp;<span class="error">*&nbsp;<?php echo ($errors['grace_period'] ?? null); ?></span>&nbsp;<i class="help-tip icon-question-sign" href="#grace_period"></i>
             </td>
         </tr>
         <tr>
@@ -82,12 +82,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     if ($schedules=BusinessHoursSchedule::getSchedules()) {
                         foreach ($schedules as $s) {
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $s->getId(), ($info['schedule_id']==$s->getId()) ? 'selected="selected"' : '', $s->getName());
+                                    $s->getId(), (($info['schedule_id'] ?? null)==$s->getId()) ? 'selected="selected"' : '', $s->getName());
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['schedule_id']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['schedule_id'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign"
                 href="#schedule"></i>
             </td>
@@ -97,7 +97,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Transient'); ?>:
             </td>
             <td>
-                <input type="checkbox" name="transient" value="1" <?php echo $info['transient']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="transient" value="1" <?php echo ($info['transient'] ?? null)?'checked="checked"':''; ?> >
                 <?php echo __('SLA can be overridden on ticket transfer or help topic change'); ?>
                 &nbsp;<i class="help-tip icon-question-sign" href="#transient"></i>
             </td>
@@ -107,7 +107,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Ticket Overdue Alerts');?>:
             </td>
             <td>
-                <input type="checkbox" name="disable_overdue_alerts" value="1" <?php echo $info['disable_overdue_alerts']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="disable_overdue_alerts" value="1" <?php echo ($info['disable_overdue_alerts'] ?? null)?'checked="checked"':''; ?> >
                     <?php echo __('<strong>Disable</strong> overdue alerts notices.'); ?>
                     <em><?php echo __('(Override global setting)'); ?></em>
             </td>

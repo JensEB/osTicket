@@ -429,7 +429,7 @@ implements Searchable {
         if ($type && is_array($type)) {
           $visibility = Q::all(array('type__in' => $type));
 
-          if ($type['user_id']) {
+          if (($type['user_id'] ?? null)) {
             $visibility->add(array('user_id' => $type['user_id']));
             $visibility->ored = true;
           }
@@ -437,7 +437,7 @@ implements Searchable {
           $entries->filter($visibility);
         }
 
-        if ($options['sort'] && !strcasecmp($options['sort'], 'DESC'))
+        if (($options['sort'] ?? null) && !strcasecmp(($options['sort'] ?? ''), 'DESC'))
             $entries->order_by('-id');
 
         // Precache all the attachments on this thread
@@ -488,7 +488,7 @@ implements Searchable {
             return false;
         }
         elseif ($object instanceof Ticket && (
-               !$mailinfo['staffId']
+               !($mailinfo['staffId'] ?? null)
             && $object->isClosed()
             && !$object->isReopenable()
         )) {
@@ -735,7 +735,7 @@ implements Searchable {
 
         $this->object_type = 'C';
         $number = Ticket::objects()->filter(array('ticket_id'=>$this->getObjectId()))->values_flat('number')->first();
-        $this->extra = json_encode(array('ticket_id' => $mergedThread->getObjectId(), 'number' => $extra['number'] ?: $number[0]));
+        $this->extra = json_encode(array('ticket_id' => $mergedThread->getObjectId(), 'number' => ($extra['number'] ?? null) ?: ($number[0] ?? null)));
         $this->save();
     }
 
@@ -1392,7 +1392,7 @@ implements TemplateVariable {
     function saveEmailInfo($vars) {
 
         // Don't save empty message ID
-        if (!$vars || !$vars['mid'])
+        if (!$vars || !($vars['mid'] ?? null))
             return 0;
 
         $this->ht['email_mid'] = $vars['mid'];
@@ -1412,7 +1412,7 @@ implements TemplateVariable {
 
         $this->email_info = new ThreadEntryEmailInfo(array(
             'thread_entry_id' => $id,
-            'email_id' => Email::getIdByEmail($headerInfo['Delivered-To']),
+            'email_id' => Email::getIdByEmail(($headerInfo['Delivered-To'] ?? null)),
             'mid' => $mid,
         ));
 
@@ -1675,7 +1675,7 @@ implements TemplateVariable {
         $childEntries = array();
         foreach ($entries as $i=>$E) {
             if ($ticket) {
-                $extra = json_decode($E->getMergeData(), true);
+                $extra = json_decode((string) $E->getMergeData(), true);
                 //separated entries
                 if ($ticket->getMergeType() == 'separate') {
                     if ($extra['thread']) {
@@ -1752,17 +1752,17 @@ implements TemplateVariable {
             'updated' => SqlFunction::NOW(),
             'type' => $vars['type'],
             'thread_id' => $vars['threadId'],
-            'title' => Format::strip_emoticons(Format::sanitize($vars['title'], true)),
+            'title' => Format::strip_emoticons(Format::sanitize(($vars['title'] ?? null), true)),
             'format' => $vars['body']->getType(),
             'staff_id' => $vars['staffId'],
-            'user_id' => $vars['userId'],
+            'user_id' => ($vars['userId'] ?? null),
             'poster' => Format::sanitize($poster),
-            'source' => $vars['source'],
-            'flags' => $vars['flags'] ?: 0,
+            'source' => ($vars['source'] ?? null),
+            'flags' => ($vars['flags'] ?? null) ?: 0,
         ));
 
         //add recipients to thread entry
-        if ($vars['thread_entry_recipients']) {
+        if (($vars['thread_entry_recipients'] ?? null)) {
             $count = 0;
             foreach ($vars['thread_entry_recipients'] as $key => $value)
                 $count = $count + count($value);
@@ -1776,7 +1776,7 @@ implements TemplateVariable {
         }
 
 
-        if (Collaborator::getIdByUserId($vars['userId'], $vars['threadId']))
+        if (Collaborator::getIdByUserId(($vars['userId'] ?? null), $vars['threadId']))
           $entry->flags |= ThreadEntry::FLAG_COLLABORATOR;
 
         if ($entry->format == 'html')
@@ -1796,7 +1796,7 @@ implements TemplateVariable {
                 && $vars['reply_to'] instanceof ThreadEntry)
             $entry->pid = $vars['reply_to']->getId();
 
-        if ($vars['ip_address'])
+        if (($vars['ip_address'] ?? null))
             $entry->ip_address = $vars['ip_address'];
 
         /************* ATTACHMENTS *****************/
@@ -1806,7 +1806,7 @@ implements TemplateVariable {
             $vars['files'] = $vars['attachments'] = array();
 
         // Drop stripped email inline images
-        if ($vars['attachments']) {
+        if (($vars['attachments'] ?? null)) {
             foreach ($vars['body']->getStrippedImages() as $cid) {
                 foreach ($vars['attachments'] as $i=>$a) {
                     if (@$a['cid'] && $a['cid'] == $cid) {
@@ -1858,9 +1858,9 @@ implements TemplateVariable {
         $inlineKeys = array();
         foreach (array(
             // Web uploads and canned attachments
-            $vars['files'],
+            ($vars['files'] ?? null),
             // Emailed or API attachments
-            $vars['attachments'],
+            ($vars['attachments'] ?? null),
             // Inline images (attached to the draft)
             Draft::getAttachmentIds($body, $allowedFileIds),
         ) as $files
@@ -2646,7 +2646,7 @@ class CollaboratorEvent extends ThreadEvent {
                     }
                     $c = sprintf("%s %s",
                         Format::htmlchars($U ? $U->getName() : (@$c['name'] ?: $c)),
-                        $c['src'] ? sprintf(__('via %s'
+                        ($c['src'] ?? null) ? sprintf(__('via %s'
                             /* e.g. "Added collab "Me <me@company.me>" via Email (to)" */
                             ), $c['src']) : ''
                     );
@@ -3016,6 +3016,8 @@ class HtmlThreadEntryBody extends ThreadEntryBody {
     function extractEmbeddedHtmlImages($body, $config=false) {
         global $cfg;
 
+        if ($body === null)
+            return '';
         if (stripos((string) $body, 'data:') === false)
             return $body;
 
@@ -3130,7 +3132,7 @@ class MessageThreadEntry extends ThreadEntry {
         $vars['type'] = self::ENTRY_TYPE;
         $vars['body'] = $vars['message'];
 
-        if (!$vars['poster']
+        if (!($vars['poster'] ?? null)
                 && $vars['userId']
                 && ($user = User::lookup($vars['userId'])))
             $vars['poster'] = (string) $user->getName();
@@ -3271,7 +3273,7 @@ implements TemplateVariable {
 
     function getNumNotes() {
         $this->getCounts();
-        return $this->counts[NoteThreadEntry::ENTRY_TYPE];
+        return ($this->counts[NoteThreadEntry::ENTRY_TYPE] ?? null);
     }
 
 

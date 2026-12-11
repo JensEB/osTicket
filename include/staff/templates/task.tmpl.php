@@ -18,17 +18,17 @@ if ($ticket)
 <hr/>
 <?php
 
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warning']) {
+} elseif (($info['warning'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warning']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <div id="new-task-form" style="display:block;">
 <form method="post" class="org" action="<?php echo $info['action'] ?: '#tasks/add'; ?>">
     <?php
-        $form = $form ?: TaskForm::getInstance();
+        $form = ($form ?? null) ?: TaskForm::getInstance();
         echo $form->getForm($vars)->asTable(' ',
                 array('draft-namespace' => $namespace)
                 );

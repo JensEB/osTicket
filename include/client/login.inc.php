@@ -1,8 +1,8 @@
 <?php
 if(!defined('OSTCLIENTINC')) die('Access Denied');
 
-$email=Format::input($_POST['luser']?:$_GET['e']);
-$passwd=Format::input($_POST['lpasswd']?:$_GET['t']);
+$email=Format::input(($_POST['luser'] ?? null)?:($_GET['e'] ?? null));
+$passwd=Format::input(($_POST['lpasswd'] ?? null)?:($_GET['t'] ?? null));
 
 $content = Page::lookupByType('banner-client');
 $imageOptions = $content ? $content->getInlineImageOptions() : [];
@@ -22,7 +22,7 @@ if ($content) {
     <?php csrf_token(); ?>
 <div style="display:table-row">
     <div class="login-box">
-    <strong><?php echo Format::htmlchars($errors['login']); ?></strong>
+    <strong><?php echo Format::htmlchars(($errors['login'] ?? null)); ?></strong>
     <div>
         <input id="username" placeholder="<?php echo __('Email or Username'); ?>" type="text" name="luser" size="30" value="<?php echo $email; ?>" class="nowarn">
     </div>

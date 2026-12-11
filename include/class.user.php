@@ -1469,12 +1469,12 @@ class UserAccount extends VerySimpleModel {
         if ($vars['username'] && strcasecmp($vars['username'], $user->getEmail()))
             $account->set('username', Format::sanitize($vars['username']));
 
-        if ($vars['passwd1'] && !$vars['sendemail']) {
+        if ($vars['passwd1'] && !($vars['sendemail'] ?? null)) {
             $account->set('passwd', Passwd::hash($vars['passwd1']));
             $account->setStatus(UserAccountStatus::CONFIRMED);
-            if ($vars['pwreset-flag'])
+            if (($vars['pwreset-flag'] ?? null))
                 $account->setStatus(UserAccountStatus::REQUIRE_PASSWD_RESET);
-            if ($vars['forbid-pwreset-flag'])
+            if (($vars['forbid-pwreset-flag'] ?? null))
                 $account->setStatus(UserAccountStatus::FORBID_PASSWD_RESET);
         }
         elseif ($vars['backend'] && $vars['backend'] != 'client') {

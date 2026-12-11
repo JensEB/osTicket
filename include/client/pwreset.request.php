@@ -1,7 +1,7 @@
 <?php
 if(!defined('OSTCLIENTINC')) die('Access Denied');
 
-$userid=Format::input($_POST['userid']);
+$userid=Format::input(($_POST['userid'] ?? null));
 ?>
 <h1><?php echo __('Forgot My Password'); ?></h1>
 <p><?php echo __(

@@ -42,7 +42,9 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, array( 'Expect:', 'X-API-Key: '.$config['ke
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, FALSE);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, TRUE);
 $result=curl_exec($ch);
-curl_close($ch);
+// curl_close() has no effect since PHP 8.0 (deprecated in 8.5)
+if (PHP_VERSION_ID < 80000)
+    curl_close($ch);
 
 if(preg_match('/HTTP\/.* ([0-9]+) .*/', $result, $status) && $status[1] == 200)
     exit(0);

@@ -2,7 +2,7 @@
 $title=($cfg && is_object($cfg) && $cfg->getTitle())
     ? $cfg->getTitle() : 'osTicket :: '.__('Support Ticket System');
 $signin_url = ROOT_PATH . "login.php"
-    . ($thisclient ? "?e=".urlencode($thisclient->getEmail()) : "");
+    . (($thisclient ?? null) ? "?e=".urlencode(($thisclient->getEmail() ?? '')) : "");
 $signout_url = ROOT_PATH . "logout.php?auth=".$ost->getLinkToken();
 
 header("Content-Type: text/html; charset=UTF-8");
@@ -132,7 +132,7 @@ if (osTicket::is_ie())
             <div class="pull-right flush-right">
             <p>
              <?php
-                if ($thisclient && is_object($thisclient) && $thisclient->isValid()
+                if (($thisclient ?? null) && is_object(($thisclient ?? null)) && ($thisclient->isValid() ?? null)
                     && !$thisclient->isGuest()) {
                  echo Format::htmlchars($thisclient->getName()).'&nbsp;|';
                  ?>
@@ -144,7 +144,7 @@ if (osTicket::is_ie())
                 if ($cfg->getClientRegistrationMode() == 'public') { ?>
                     <?php echo __('Guest User'); ?> | <?php
                 }
-                if ($thisclient && $thisclient->isValid() && $thisclient->isGuest()) { ?>
+                if (($thisclient ?? null) && ($thisclient->isValid() ?? null) && ($thisclient->isGuest() ?? null)) { ?>
                     <a href="<?php echo $signout_url; ?>"><?php echo __('Sign Out'); ?></a><?php
                 }
                 elseif ($cfg->getClientRegistrationMode() != 'disabled') { ?>
@@ -185,7 +185,7 @@ if (($all_langs = Internationalization::getConfiguredSystemLanguages())
             <?php
             if($nav && ($navs=$nav->getNavLinks()) && is_array($navs)){
                 foreach($navs as $name =>$nav) {
-                    echo sprintf('<li><a class="%s %s" href="%s">%s</a></li>%s',$nav['active']?'active':'',$name,(ROOT_PATH.$nav['href']),$nav['desc'],"\n");
+                    echo sprintf('<li><a class="%s %s" href="%s">%s</a></li>%s',($nav['active'] ?? null)?'active':'',$name,(ROOT_PATH.$nav['href']),$nav['desc'],"\n");
                 }
             } ?>
         </ul>
@@ -196,10 +196,10 @@ if (($all_langs = Internationalization::getConfiguredSystemLanguages())
         } ?>
         <div id="content">
 
-         <?php if($errors['err']) { ?>
+         <?php if(($errors['err'] ?? null)) { ?>
             <div id="msg_error"><?php echo $errors['err']; ?></div>
          <?php }elseif($msg) { ?>
             <div id="msg_notice"><?php echo $msg; ?></div>
-         <?php }elseif($warn) { ?>
+         <?php }elseif(($warn ?? null)) { ?>
             <div id="msg_warning"><?php echo $warn; ?></div>
          <?php } ?>

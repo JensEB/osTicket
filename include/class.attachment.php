@@ -288,7 +288,7 @@ extends InstrumentedList {
             $_inline = isset($file['inline']) ? $file['inline'] : $inline;
 
             // Check if Attachment exists
-            if ($F && $this->key)
+            if (($F ?? null) && $this->key)
                 $existing = Attachment::objects()->filter(array(
                     'file__key' => $F->key,
                     'object_id' => $this->key['object_id'],
@@ -319,7 +319,7 @@ extends InstrumentedList {
             }
             if ($filename) {
                 // This should be a noop since the ORM caches on PK
-                $file = $F ?: AttachmentFile::lookup($fileId);
+                $file = ($F ?? null) ?: AttachmentFile::lookup($fileId);
                 // XXX: This is not Unicode safe
                 if ($file && 0 !== strcasecmp($file->name, $filename))
                     $att->name = $filename;

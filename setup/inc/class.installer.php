@@ -87,7 +87,7 @@ class Installer extends SetupWizard {
         else
             $this->helpdesk_url = rtrim($url, '/') . '/';
 
-        if(!Validator::process($f,$vars,$this->errors) && !$this->errors['err'])
+        if(!Validator::process($f,$vars,$this->errors) && empty($this->errors['err']))
             $this->errors['err'] = sprintf('%s — %s',
                 __('Missing or invalid data'),
                 __('Correct any errors below and try again'));
@@ -105,11 +105,11 @@ class Installer extends SetupWizard {
             $this->errors['prefix']=__('Bad prefix. Must have underscore (_) at the end. e.g \'ost_\'');
 
         //Make sure admin username is not very predictable. XXX: feels dirty but necessary
-        if(!$this->errors['username'] && in_array(strtolower($vars['username']),array('admin','admins','username','osticket')))
+        if(!($this->errors['username'] ?? null) && in_array(strtolower(($vars['username'] ?? '')),array('admin','admins','username','osticket')))
             $this->errors['username']=__('Bad username');
 
         // Support port number specified in the hostname with a colon (:)
-        list($host, $port) = explode(':', $vars['dbhost']);
+        list($host, $port) = explode(':', (string) $vars['dbhost']) + array(null, null);
         if ($port && is_numeric($port) && ($port < 1 || $port > 65535))
             $this->errors['db'] = __('Invalid database port number');
 

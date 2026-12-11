@@ -7,7 +7,7 @@ if (isset($sort) && isset($sort['queuesort'])) {
     $sort_id = $queuesort->id;
     $sort_dir = $sort['dir'];
 }
-elseif (strpos($_GET['sort'], 'qs-') === 0) {
+elseif (strpos(($_GET['sort'] ?? ''), 'qs-') === 0) {
     $sort_id = substr($_GET['sort'], 3);
     $queuesort = QueueSort::lookup($sort_id);
     $sort_dir = $_GET['dir'];
@@ -21,7 +21,7 @@ elseif (strpos($_GET['sort'], 'qs-') === 0) {
   data-toggle="tooltip" title="<?php
     if (is_object($queuesort)) echo Format::htmlchars($queuesort->getName()); ?>">
   <i class="icon-caret-down pull-right"></i>
-  <span><i class="icon-sort-by-attributes-alt <?php if ($sort_dir) echo 'icon-flip-vertical'; ?>"></i> <?php echo __('Sort');?></span>
+  <span><i class="icon-sort-by-attributes-alt <?php if (($sort_dir ?? null)) echo 'icon-flip-vertical'; ?>"></i> <?php echo __('Sort');?></span>
 </span>
 <div id="sort-dropdown" class="action-dropdown anchor-right"
 onclick="javascript:

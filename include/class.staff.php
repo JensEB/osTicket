@@ -179,7 +179,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
     }
 
     function getAuthBackend() {
-        list($bk, ) = explode(':', $this->getAuthKey());
+        list($bk, ) = explode(':', (string) $this->getAuthKey());
 
         // If administering a user other than yourself, fallback to the
         // agent's declared backend, if any
@@ -200,7 +200,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
     // gets configured backends
     function get2FAConfig($id) {
         $config =  $this->getConfig();
-        return isset($config[$id]) ?
+        return (isset($id) && isset($config[$id])) ?
             JsonDataParser::decode($config[$id]) : array();
     }
 
@@ -803,7 +803,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
 
     function getTasksStats() {
 
-        if (!$this->stats['tasks'])
+        if (!($this->stats['tasks'] ?? null))
             $this->stats['tasks'] = Task::getStaffStats($this);
 
         return  $this->stats['tasks'];
@@ -893,7 +893,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
             $errors['default_signature_type'] = __("You don't have a signature");
 
         // Update the user's password if requested
-        if ($vars['passwd1']) {
+        if (($vars['passwd1'] ?? null)) {
             try {
                 $this->setPassword($vars['passwd1'], $vars['cpasswd']);
             }
@@ -919,7 +919,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
         $this->auto_refresh_rate = $vars['auto_refresh_rate'];
         $this->default_signature_type = $vars['default_signature_type'];
         $this->default_paper_size = $vars['default_paper_size'];
-        $this->lang = $vars['lang'];
+        $this->lang = ($vars['lang'] ?? null);
         $this->onvacation = $vars['onvacation'];
 
         if (isset($vars['avatar_code']))
@@ -1051,7 +1051,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
         }
 
         // Restrict agents based on visibility of the assigner
-        if (($staff=$criteria['staff']))
+        if (($staff=($criteria['staff'] ?? null)))
             $members = $staff->applyDeptVisibility($members);
 
         $members = self::nsort($members);
@@ -1108,7 +1108,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
             $fields = array("{$path}lastname", "{$path}firstname");
             break;
         default:
-            $fields = array("${path}firstname", "${path}lastname");
+            $fields = array("{$path}firstname", "{$path}lastname");
         }
 
         return $fields;
@@ -1301,10 +1301,10 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
                 && (!isset($this->staff_id) || $uid!=$this->getId()))
             $errors['email']=__('Email already in use by another agent');
 
-        if($vars['phone'] && !Validator::is_phone($vars['phone']))
+        if(($vars['phone'] ?? null) && !Validator::is_phone(($vars['phone'] ?? null)))
             $errors['phone']=__('Valid phone number is required');
 
-        if($vars['mobile'] && !Validator::is_phone($vars['mobile']))
+        if(($vars['mobile'] ?? null) && !Validator::is_phone(($vars['mobile'] ?? null)))
             $errors['mobile']=__('Valid phone number is required');
 
         if(!$vars['dept_id'])
@@ -1317,12 +1317,12 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
           $errors['dept_id'] = sprintf(__('%s selected must be active'), __('Department'));
 
         // Ensure we will still have an administrator with access
-        if ($vars['isadmin'] !== '1' || $vars['islocked'] === '1') {
+        if (($vars['isadmin'] ?? null) !== '1' || $vars['islocked'] === '1') {
             $sql = 'select count(*), max(staff_id) from '.STAFF_TABLE
                 .' WHERE isadmin=1 and isactive=1';
             if (($res = db_query($sql))
                     && (list($count, $sid) = db_fetch_row($res))) {
-                if ($count == 1 && $sid == $uid) {
+                if ($count == 1 && $sid == ($uid ?? null)) {
                     $errors['isadmin'] = __(
                         'Cowardly refusing to remove or lock out the only active administrator'
                     );
@@ -1350,17 +1350,17 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
         $this->firstname = $vars['firstname'];
         $this->lastname = $vars['lastname'];
         $this->email = $vars['email'];
-        $this->backend = $vars['backend'];
-        $this->phone = Format::phone($vars['phone']);
-        $this->phone_ext = $vars['phone_ext'];
-        $this->mobile = Format::phone($vars['mobile']);
-        $this->notes = Format::sanitize($vars['notes']);
+        $this->backend = ($vars['backend'] ?? null);
+        $this->phone = Format::phone(($vars['phone'] ?? null));
+        $this->phone_ext = ($vars['phone_ext'] ?? null);
+        $this->mobile = Format::phone(($vars['mobile'] ?? null));
+        $this->notes = Format::sanitize(($vars['notes'] ?? null));
 // Anpassung Anfang: default paper size A4
         $this->default_paper_size = isset($vars['default_paper_size'])?$vars['default_paper_size']:'A4';
 // Anpassung Ende: default paper size A4
 
         // Set staff password if exists
-        if (!$vars['welcome_email'] && $vars['passwd1']) {
+        if (!($vars['welcome_email'] ?? null) && ($vars['passwd1'] ?? null)) {
             $this->setPassword($vars['passwd1'], null);
             $this->change_passwd = $vars['change_passwd'] ? 1 : 0;
         }
@@ -1393,7 +1393,7 @@ implements AuthenticatedUser, EmailContact, TemplateVariable, Searchable {
             }
             $this->updateTeams($teams, $errors);
 
-            if ($vars['welcome_email'])
+            if (($vars['welcome_email'] ?? null))
                 $this->sendResetEmail('registration-staff', false);
             return true;
         }

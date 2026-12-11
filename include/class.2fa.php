@@ -15,6 +15,9 @@ abstract class TwoFactorAuthenticationBackend extends ServiceRegistry {
     // It's hardcoded to 6 minutes here but downstream backends can make it
     // configurable
     protected $timeout = 6;
+    // Forms built on demand (getSetupForm / getInputForm)
+    var $_setupForm;
+    var $_inputForm;
 
     // Maximum number of validation attempts before the user is logged out
     // It's hardcoded to 3 attempts here but downstream backends can make it

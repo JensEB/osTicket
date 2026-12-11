@@ -35,7 +35,7 @@ if(!$thisstaff
 //TODO: Support attachments!
 
 $canned=null;
-if($_REQUEST['id'] && !($canned=Canned::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($canned=Canned::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('Canned Response'));
 if ($canned && !$canned->staffCanAccess($thisstaff)) {
     header('Location: canned.php');
@@ -119,7 +119,7 @@ if ($_POST) {
 
                 // Delete this user's drafts for new canned-responses
                 Draft::deleteForNamespace('canned', $thisstaff->getId());
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this canned response')),
                     __('Correct any errors below and try again.'));
@@ -207,7 +207,7 @@ if ($_POST) {
 
 $page='cannedresponses.inc.php';
 $tip_namespace = 'knowledgebase.canned_response';
-if($canned || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($canned || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
     $page='cannedresponse.inc.php';
 }
 

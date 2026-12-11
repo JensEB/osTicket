@@ -18,7 +18,7 @@ if (!$thisstaff->hasPerm(User::PERM_DIRECTORY))
     Http::redirect('index.php');
 
 // Anpassung Anfang: TAPI-Funktion
-if($_REQUEST['tapi']){
+if(($_REQUEST['tapi'] ?? null)){
     $TAPI = array();
     $TAPI['caller'] = $_REQUEST['callerTel'];
     $TAPI['callerName'] = $_REQUEST['callerName'];
@@ -72,7 +72,7 @@ if($_REQUEST['tapi']){
 require_once INCLUDE_DIR.'class.note.php';
 
 $user = null;
-if ($_REQUEST['id'] && !($user=User::lookup($_REQUEST['id'])))
+if (($_REQUEST['id'] ?? null) && !($user=User::lookup(($_REQUEST['id'] ?? null))))
     $errors['err'] = sprintf(__('%s: Unknown or invalid'), _N('end user', 'end users', 1));
 
 if ($_POST) {
@@ -258,7 +258,7 @@ if ($_POST) {
             $errors['err'] = __('Unknown action');
             break;
     }
-} elseif(!$user && $_REQUEST['a'] == 'export') {
+} elseif(!$user && ($_REQUEST['a'] ?? null) == 'export') {
     require_once(INCLUDE_DIR.'class.export.php');
     $ts = date('Ymd');
     if (!($query=$_SESSION[':Q:users']))
@@ -271,7 +271,7 @@ if ($_POST) {
 $page = 'users.inc.php';
 if ($user ) {
     $page = 'user-view.inc.php';
-    switch (strtolower($_REQUEST['t'])) {
+    switch (strtolower(($_REQUEST['t'] ?? ''))) {
     case 'tickets':
         if (isset($_SERVER['HTTP_X_PJAX'])) {
             $page='templates/tickets.tmpl.php';

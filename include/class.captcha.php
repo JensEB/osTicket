@@ -18,6 +18,7 @@ class Captcha {
     var $bgimages=array('cottoncandy.png','grass.png','ripple.png','silk.png','whirlpool.png',
                         'bubbles.png','crackle.png','lines.png','sand.png','snakeskin.png');
     var $font = 10;
+    var $bgimg;
     function __construct($len=6,$font=7,$bg=''){
 
         $this->hash = strtoupper(substr(md5(rand(0, 9999)),rand(0, 24),$len));
@@ -42,11 +43,13 @@ class Captcha {
         $y = round(($h/2)-(imagefontheight($this->font)/2));
 
         $img= imagecreatefrompng($this->bgimg);
-        imagestring($img,$this->font, $x, $y,$this->hash,imagecolorallocate($img,0, 0, 0));
+        imagestring($img,$this->font, (int) $x, (int) $y,$this->hash,imagecolorallocate($img,0, 0, 0));
 
         header("Content-Type: image/png");
         imagepng($img);
-        imagedestroy($img);
+        // imagedestroy() has no effect since PHP 8.0 (deprecated in 8.5)
+        if (PHP_VERSION_ID < 80000)
+            imagedestroy($img);
         $_SESSION['captcha'] = md5($this->hash);
     }
 }

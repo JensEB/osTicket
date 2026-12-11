@@ -21,7 +21,7 @@ if($nav && ($tabs=$nav->getTabs()) && is_array($tabs)){
 
                 echo sprintf(
                     '<li><a class="%s" href="%s" title="%s" id="%s">%s</a></li>',
-                    $item['iconclass'],
+                    ($item['iconclass'] ?? null),
                     $item['href'], $item['title'] ?? null,
                     $id ?? null, $item['desc']);
             }

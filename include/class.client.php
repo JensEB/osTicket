@@ -301,10 +301,11 @@ class EndUser extends BaseAuthenticatedUser {
         if (!isset($this->topic_stats)) {
             $this->topic_stats = array();
             foreach ($stats[$section] as $row) {
-                $this->topic_stats[$row['topic_id']] += $row['count'];
+                $this->topic_stats[$row['topic_id']] =
+                    ($this->topic_stats[$row['topic_id']] ?? 0) + $row['count'];
             }
         }
-        return $this->topic_stats[$topic_id];
+        return ($this->topic_stats[$topic_id] ?? null);
     }
 
     function getNumTopicTicketsInState($topic_id, $state=false, $forMyOrg=false) {
@@ -391,7 +392,7 @@ class EndUser extends BaseAuthenticatedUser {
             )));
         }
 
-        return array('mine' => $mine, 'myorg' => $myorg);
+        return array('mine' => $mine, 'myorg' => ($myorg ?? null));
     }
 
     function onLogin($bk) {
@@ -451,7 +452,7 @@ class ClientAccount extends UserAccount {
         if ($thisstaff)
             return parent::update($vars, $errors);
 
-        $rtoken = $_SESSION['_client']['reset-token'];
+        $rtoken = ($_SESSION['_client']['reset-token'] ?? null);
 
         if (!$this->isPasswdResetEnabled()
                 && (!empty($vars['passwd1']) || !empty($vars['passwd2'])
@@ -518,11 +519,11 @@ class ClientAccount extends UserAccount {
 
         $this->set('timezone', $vars['timezone']);
         // Change language
-        $this->set('lang', $vars['lang'] ?: null);
+        $this->set('lang', ($vars['lang'] ?? null) ?: null);
         Internationalization::setCurrentLanguage(null);
         TextDomain::configureForUser($this);
 
-        if ($vars['backend']) {
+        if (($vars['backend'] ?? null)) {
             $this->set('backend', $vars['backend']);
             if ($vars['username'])
                 $this->set('username', Format::sanitize($vars['username']));

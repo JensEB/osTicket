@@ -6,26 +6,26 @@ $categories = Category::objects()
     ->annotate(array('faq_count'=>SqlAggregate::COUNT('faqs')));
 $sortOptions=array('name'=>'name','type'=>'ispublic','faqs'=>'faq_count','updated'=>'updated');
 $orderWays=array('DESC'=>'-','ASC'=>'');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'name';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'name';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $order_column =$sortOptions[$sort];
 }
 $order_column=$order_column ?: 'name';
 
-if($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])]) {
+if(($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null)) {
     $order=$orderWays[strtoupper($_REQUEST['order'])];
 }
-$order=$order ?: '';
+$order=($order ?? null) ?: '';
 
 $x=$sort.'_sort';
 $$x=' class="'.strtolower($order).'" ';
 $order_by="$order_column $order ";
 
 $total=$categories->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('categories.php', $qs);
 $qstr = '&amp;order='.($order=='DESC'?'ASC':'DESC');
 $pageNav->paginate($categories);
@@ -71,10 +71,10 @@ $pageNav->paginate($categories);
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="56%"><a <?php echo $name_sort; ?> href="categories.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
-            <th width="10%"><a  <?php echo $type_sort; ?> href="categories.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type');?></a></th>
-            <th width="10%"><a  <?php echo $faqs_sort; ?> href="categories.php?<?php echo $qstr; ?>&sort=faqs"><?php echo __('FAQs');?></a></th>
-            <th width="20%" nowrap><a  <?php echo $updated_sort; ?>href="categories.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
+            <th width="56%"><a <?php echo ($name_sort ?? null); ?> href="categories.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name');?></a></th>
+            <th width="10%"><a  <?php echo ($type_sort ?? null); ?> href="categories.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type');?></a></th>
+            <th width="10%"><a  <?php echo ($faqs_sort ?? null); ?> href="categories.php?<?php echo $qstr; ?>&sort=faqs"><?php echo __('FAQs');?></a></th>
+            <th width="20%" nowrap><a  <?php echo ($updated_sort ?? null); ?>href="categories.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
         </tr>
     </thead>
     <tbody>

@@ -98,7 +98,7 @@ if ($task->isOverdue())
        <div class="content">
         <div class="pull-left flush-left">
             <?php
-            if ($ticket) { ?>
+            if (($ticket ?? null)) { ?>
                 <strong>
                 <a id="all-ticket-tasks" href="#">
                 <?php
@@ -136,7 +136,7 @@ if ($task->isOverdue())
         </div>
         <div class="flush-right">
             <?php
-            if ($ticket) { ?>
+            if (($ticket ?? null)) { ?>
             <a  id="task-view"
                 target="_blank"
                 class="action-button"
@@ -278,12 +278,12 @@ if ($task->isOverdue())
                 } ?>
                 <?php
                 foreach ($actions as $action) {?>
-                <span class="action-button <?php echo $action['class'] ?: ''; ?>">
-                    <a class="<?php echo ($action['class'] == 'no-pjax') ? '' : 'task-action'; ?>"
+                <span class="action-button <?php echo ($action['class'] ?? null) ?: ''; ?>">
+                    <a class="<?php echo (($action['class'] ?? null) == 'no-pjax') ? '' : 'task-action'; ?>"
                         <?php
-                        if ($action['dialog'])
+                        if (($action['dialog'] ?? null))
                             echo sprintf("data-dialog-config='%s'", $action['dialog']);
-                        if ($action['redirect'])
+                        if (($action['redirect'] ?? null))
                             echo sprintf("data-redirect='%s'", $action['redirect']);
                         ?>
                         id="<?php echo $id ?>"
@@ -312,7 +312,7 @@ if ($task->isOverdue())
     </h3>
 </div>
 <?php
-if (!$ticket) { ?>
+if (!($ticket ?? null)) { ?>
     <table class="ticket_info" cellspacing="0" cellpadding="0" width="940" border="0">
         <tr>
             <td width="50%">
@@ -549,7 +549,7 @@ if (!$ticket) { ?>
    </div>
 </div>
 <div class="clear"></div>
-<?php if($errors['err']) { ?>
+<?php if(($errors['err'] ?? null)) { ?>
     <div id="msg_error"><?php echo $errors['err']; ?></div>
 <?php }elseif($msg) { ?>
     <div id="msg_notice"><?php echo $msg; ?></div>
@@ -557,13 +557,13 @@ if (!$ticket) { ?>
     <div id="msg_warning"><?php echo $warn; ?></div>
 <?php }
 
-if ($ticket)
+if (($ticket ?? null))
     $action = sprintf('#tickets/%d/tasks/%d',
             $ticket->getId(), $task->getId());
 else
     $action = 'tasks.php?id='.$task->getId();
 ?>
-<div id="task_response_options" class="<?php echo $ticket ? 'ticket_task_actions' : ''; ?> sticky bar stop actions">
+<div id="task_response_options" class="<?php echo ($ticket ?? null) ? 'ticket_task_actions' : ''; ?> sticky bar stop actions">
     <ul class="tabs">
         <?php
         if ($role->hasPerm(TaskModel::PERM_REPLY)) { ?>
@@ -580,14 +580,14 @@ else
         <?php csrf_token(); ?>
         <input type="hidden" name="id" value="<?php echo $task->getId(); ?>">
         <input type="hidden" name="a" value="postreply">
-        <input type="hidden" name="lockCode" value="<?php echo ($mylock) ? $mylock->getCode() : ''; ?>">
+        <input type="hidden" name="lockCode" value="<?php echo (($mylock ?? null)) ? ($mylock->getCode() ?? null) : ''; ?>">
         <span class="error"></span>
         <table style="width:100%" border="0" cellspacing="0" cellpadding="3">
             <tbody id="collab_sec" style="display:table-row-group">
              <tr>
                 <td>
                     <input type='checkbox' value='1' name="emailcollab" id="emailcollab"
-                        <?php echo ((!$info['emailcollab'] && !$errors) || isset($info['emailcollab']))?'checked="checked"':''; ?>
+                        <?php echo ((!($info['emailcollab'] ?? null) && !$errors) || isset($info['emailcollab']))?'checked="checked"':''; ?>
                         style="display:<?php echo $thread->getNumCollaborators() ? 'inline-block': 'none'; ?>;"
                         >
                     <?php
@@ -601,7 +601,7 @@ else
                             $thread->getId(),
                             __('Collaborators'),
                             $thread->getId(),
-                            $recipients);
+                            ($recipients ?? null));
                    ?>
                 </td>
              </tr>
@@ -609,18 +609,18 @@ else
             <tbody id="update_sec">
             <tr>
                 <td>
-                    <div class="error"><?php echo $errors['response']; ?></div>
+                    <div class="error"><?php echo ($errors['response'] ?? null); ?></div>
                     <input type="hidden" name="draft_id" value=""/>
                     <textarea name="response" id="task-response" cols="50"
                         data-signature-field="signature" data-dept-id="<?php echo $dept->getId(); ?>"
                         data-signature="<?php
-                            echo Format::htmlchars(Format::viewableImages($signature)); ?>"
+                            echo Format::htmlchars(Format::viewableImages(($signature ?? null))); ?>"
                         placeholder="<?php echo __( 'Start writing your update here.'); ?>"
                         rows="9" wrap="soft"
                         class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                             ?> draft draft-delete fullscreen" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('task.response', $task->getId(), $info['task.response']);
-    echo $attrs; ?>><?php echo $draft ?: $info['task.response'];
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('task.response', $task->getId(), ($info['task.response'] ?? null));
+    echo $attrs; ?>><?php echo $draft ?: ($info['task.response'] ?? null);
                     ?></textarea>
                 <div id="task_response_form_attachments" class="attachments">
                 <?php
@@ -650,7 +650,7 @@ else
                             } ?>
                         </select>
                         &nbsp;<span class='error'><?php echo
-                        $errors['task:status']; ?></span>
+                        ($errors['task:status'] ?? null); ?></span>
                     </div>
                 </td>
             </tr>
@@ -674,13 +674,13 @@ else
         <table width="100%" border="0" cellspacing="0" cellpadding="3">
             <tr>
                 <td>
-                    <div><span class='error'><?php echo $errors['note']; ?></span></div>
+                    <div><span class='error'><?php echo ($errors['note'] ?? null); ?></span></div>
                     <textarea name="note" id="task-note" cols="80"
                         placeholder="<?php echo __('Internal Note details'); ?>"
                         rows="9" wrap="soft" data-draft-namespace="task.note"
                         data-draft-object-id="<?php echo $task->getId(); ?>"
                         class="richtext ifhtml draft draft-delete fullscreen"><?php
-                        echo $info['note'];
+                        echo ($info['note'] ?? null);
                         ?></textarea>
                     <div class="attachments">
                     <?php
@@ -710,7 +710,7 @@ else
                             } ?>
                         </select>
                         &nbsp;<span class='error'><?php echo
-                        $errors['task:status']; ?></span>
+                        ($errors['task:status'] ?? null); ?></span>
                     </div>
                 </td>
             </tr>
@@ -777,7 +777,7 @@ $(function() {
      });
 
     <?php
-    if ($ticket) { ?>
+    if (($ticket ?? null)) { ?>
     $('#ticket-tasks-count').html(<?php echo $ticket->getNumTasks(); ?>);
    <?php
     } ?>

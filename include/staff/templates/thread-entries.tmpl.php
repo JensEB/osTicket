@@ -13,7 +13,7 @@ $eventCount = count($events);
 $events = new IteratorIterator($events->getIterator());
 $events->rewind();
 $event = $events->current();
-$htmlId = $options['html-id'] ?: ('thread-'.$this->getId());
+$htmlId = ($options['html-id'] ?? null) ?: ('thread-'.$this->getId());
 
 $thread_attachments = array();
 foreach (Attachment::objects()->filter(array(
@@ -30,7 +30,7 @@ if ($this->getObjectType() == 'T')
     <div id="thread-items" data-thread-id="<?php echo $this->getId(); ?>">
     <?php
     if ($entries->exists(true)) {
-        $buckets = ThreadEntry::sortEntries($entries, $ticket);
+        $buckets = ThreadEntry::sortEntries($entries, ($ticket ?? null));
         // TODO: Consider adding a date boundary to indicate significant
         //       changes in dates between thread items.
         foreach ($buckets as $entry) {

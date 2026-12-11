@@ -154,7 +154,7 @@ class AttachmentFile extends VerySimpleModel
         catch (IOException $ex) {
             Http::response(404, 'File not found');
         }
-        $data = &ob_get_contents();
+        $data = ob_get_contents();
         ob_end_clean();
         return $data;
     }
@@ -223,8 +223,11 @@ class AttachmentFile extends VerySimpleModel
                     $heightp, $width, $height);
                 header('Content-Type: image/png');
                 imagepng($thumb);
-                imagedestroy($thumb);
-                imagedestroy($image);
+                // imagedestroy() has no effect since PHP 8.0 (deprecated in 8.5)
+                if (PHP_VERSION_ID < 80000) {
+                    imagedestroy($thumb);
+                    imagedestroy($image);
+                }
                 return;
             }
         }
@@ -566,7 +569,7 @@ class AttachmentFile extends VerySimpleModel
         if (isset($file['data'])) {
             list($key, $file['signature'])
                 = self::_getKeyAndHash($file['data']);
-            if (!$file['key'])
+            if (!($file['key'] ?? null))
                 $file['key'] = $key;
         }
 
@@ -891,6 +894,7 @@ class AttachmentFile extends VerySimpleModel
     }
 }
 
+#[\AllowDynamicProperties]
 class FileStorageBackend {
     var $meta;
     static $desc = false;
@@ -1263,6 +1267,7 @@ class FileObject extends SplFileObject
         $this->_filename = $filename;
     }
 
+    #[\ReturnTypeWillChange]
     function getFilename() {
         return $this->_filename ?: parent::getFilename();
     }
@@ -1307,7 +1312,9 @@ class FileObject extends SplFileObject
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             $type = finfo_file($finfo, $filepath);
-            finfo_close($finfo);
+            // finfo_close() has no effect since PHP 8.1 (deprecated in 8.5)
+            if (PHP_VERSION_ID < 80100)
+                finfo_close($finfo);
         }
         return $type ?: mime_content_type($filepath);
     }

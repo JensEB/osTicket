@@ -28,7 +28,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
     <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
-    <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+    <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
     <h2><?php echo $title; ?>
         <?php if (isset($info['name'])) { ?><small>
         — <?php echo $info['name']; ?></small>
@@ -48,9 +48,9 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                   <?php echo __('Filter Name');?>:
                 </td>
                 <td>
-                    <input type="text" size="30" name="name" value="<?php echo $info['name']; ?>"
+                    <input type="text" size="30" name="name" value="<?php echo ($info['name'] ?? null); ?>"
                         autofocus>
-                    &nbsp;<span class="error">*&nbsp;<?php echo $errors['name']; ?></span>
+                    &nbsp;<span class="error">*&nbsp;<?php echo ($errors['name'] ?? null); ?></span>
                 </td>
             </tr>
             <tr>
@@ -58,12 +58,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                   <?php echo __('Execution Order');?>:
                 </td>
                 <td>
-                    <input type="text" size="6" name="execorder" value="<?php echo $info['execorder']; ?>">
+                    <input type="text" size="6" name="execorder" value="<?php echo ($info['execorder'] ?? null); ?>">
                     <em>(1...99)</em>
-                    &nbsp;<span class="error">*&nbsp;<?php echo $errors['execorder']; ?></span>
+                    &nbsp;<span class="error">*&nbsp;<?php echo ($errors['execorder'] ?? null); ?></span>
                     &nbsp;&nbsp;&nbsp;
                     <label class="inline checkbox">
-                    <input type="checkbox" name="stop_onmatch" value="1" <?php echo $info['stop_onmatch']?'checked="checked"':''; ?> >
+                    <input type="checkbox" name="stop_onmatch" value="1" <?php echo ($info['stop_onmatch'] ?? null)?'checked="checked"':''; ?> >
                     <?php echo __('<strong>Stop</strong> processing further on match!');?>
                     </label>
                     &nbsp;<i class="help-tip icon-question-sign" href="#execution_order"></i>
@@ -91,13 +91,13 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                        <?php
                        foreach(Filter::getTargets() as $k => $v) {
                            echo sprintf('<option value="%s" %s>%s</option>',
-                                   $k, (($k==$info['target'])?'selected="selected"':''), $v);
+                                   $k, (($k==($info['target'] ?? null))?'selected="selected"':''), $v);
                         }
                         $sql='SELECT email_id,email,name FROM '.EMAIL_TABLE.' email ORDER by name';
                         if(($res=db_query($sql)) && db_num_rows($res)) {
                             echo sprintf('<OPTGROUP label="%s">', __('System Emails'));
                             while(list($id,$email,$name)=db_fetch_row($res)) {
-                                $selected=($info['email_id'] && $id==$info['email_id'])?'selected="selected"':'';
+                                $selected=(($info['email_id'] ?? null) && $id==($info['email_id'] ?? null))?'selected="selected"':'';
                                 if($name)
                                     $email=Format::htmlchars("$name <$email>");
                                 echo sprintf('<option value="%d" %s>%s</option>',$id,$selected,$email);
@@ -107,7 +107,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                         ?>
                     </select>
                     &nbsp;
-                    <span class="error">*&nbsp;<?php echo $errors['target']; ?></span>&nbsp;
+                    <span class="error">*&nbsp;<?php echo ($errors['target'] ?? null); ?></span>&nbsp;
                     <i class="help-tip icon-question-sign" href="#target_channel"></i>
                 </td>
             </tr>
@@ -126,7 +126,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                     <th colspan="2" style="text-align:left;">
                         <em><strong><?php echo __('Filter Rules');?></strong>: <?php
                         echo __('Rules are applied based on the criteria.');?>&nbsp;<span class="error">*&nbsp;<?php echo
-                        $errors['rules']; ?></span></em>
+                        ($errors['rules'] ?? null); ?></span></em>
                     </th>
                 </tr>
             </thead>
@@ -136,12 +136,12 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                        <em><?php echo __('Rules Matching Criteria');?>:</em>
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <label>
-                        <input type="radio" name="match_all_rules" value="1" <?php echo $info['match_all_rules']?'checked="checked"':''; ?>>
+                        <input type="radio" name="match_all_rules" value="1" <?php echo ($info['match_all_rules'] ?? null)?'checked="checked"':''; ?>>
                             <?php echo __('Match All');?>
                         </label>
                         <span style="display:inline-block;width:10px"> </span>
                         <label>
-                        <input type="radio" name="match_all_rules" value="0" <?php echo !$info['match_all_rules']?'checked="checked"':''; ?>>
+                        <input type="radio" name="match_all_rules" value="0" <?php echo !($info['match_all_rules'] ?? null)?'checked="checked"':''; ?>>
                             <?php echo __('Match Any');?>
                         </label>
                         <span class="error">*</span>
@@ -179,10 +179,10 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                             <input type="text" size="60" name="rules[<?php echo $i; ?>][v]" value="<?php echo $rule["v"]; ?>">
                         <div class="pull-right" style="padding-right:20px;"><a href="#" class="clearrule"
                             onclick="javascript: $(this).closest('tr').remove();">(<?php echo __('clear');?>)</a></div>
-                        <div class="error"><?php echo $errors["rule_$i"]; ?></div>
+                        <div class="error"><?php echo ($errors["rule_$i"] ?? null); ?></div>
                     </td>
                 </tr>
-<?php           $maxi = max($maxi ?: 0, $i+1);
+<?php           $maxi = max(($maxi ?? null) ?: 0, $i+1);
                 } ?>
             </tbody>
             <tbody class="hidden" id="new-rule-template">
@@ -362,7 +362,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
    };
    $(function() {
      $('#dynamic-actions').sortable({helper: fixHelper, opacity: 0.5});
-     var next = <?php echo $maxi ?: 0; ?>;
+     var next = <?php echo ($maxi ?? null) ?: 0; ?>;
      $('#add-rule').click(function() {
        var clone = $('#new-rule-template tr').clone();
        clone.find('[data-name=rulew]').attr('name', 'rules['+next+'][w]');

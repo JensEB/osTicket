@@ -57,7 +57,7 @@ elseif (isset($_SESSION['sort'][$queue->getId()])) {
 elseif ($queue_sort = $queue->getDefaultSort()) {
     $sort = $_SESSION['sort'][$queue->getId()] = array(
         'queuesort' => $queue_sort,
-        'dir' => (int) $_GET['dir'] ?? 0,
+        'dir' => (int) ($_GET['dir'] ?? 0),
     );
 }
 
@@ -135,14 +135,14 @@ if ($Q->constraints) {
     }
 }
 
-if (($Q->extra && isset($Q->extra['tables'])) || !$Q->constraints || $empty) {
+if (($Q->extra && isset($Q->extra['tables'])) || !$Q->constraints || ($empty ?? null)) {
     $skipCount = true;
     $count = '-';
 }
 
 $count = $count ?? $queue->getCount($thisstaff);
 $pageNav->setTotal($count, true);
-$pageNav->setURL('tickets.php', $args);
+$pageNav->setURL('tickets.php', ($args ?? null));
 //Anpassung Anfang: Fälligkeitsampel
 $tickets->values('sla','duedate','est_duedate','status__state','isoverdue');
 //Anpassung Ende: Fälligkeitsampel
@@ -295,8 +295,8 @@ foreach ($columns as $C) {
     $heading = Format::htmlchars($C->getLocalHeading());
     if ($C->isSortable()) {
         $args = $_GET;
-        $dir = $sort['col'] != $C->id ?: ($sort['dir'] ? 'desc' : 'asc');
-        $args['dir'] = $sort['col'] != $C->id ?: (int) !$sort['dir'];
+        $dir = ($sort['col'] ?? null) != $C->id ?: (($sort['dir'] ?? null) ? 'desc' : 'asc');
+        $args['dir'] = ($sort['col'] ?? null) != $C->id ?: (int) !($sort['dir'] ?? null);
         $args['sort'] = $C->id;
         $heading = sprintf('<a href="?%s" class="%s">%s</a>',
             Http::build_query($args), $dir, $heading);
@@ -307,13 +307,13 @@ foreach ($columns as $C) {
     if($C->id == 1) {
         $sortID = 9;
         $args = $_GET;
-        $dir = $sort['col'] != $sortID ?: ($sort['dir'] ? 'desc' : 'asc');
-        $args['dir'] = $sort['col'] != $sortID ?: (int) !$sort['dir'];
+        $dir = ($sort['col'] ?? null) != $sortID ?: (($sort['dir'] ?? null) ? 'desc' : 'asc');
+        $args['dir'] = ($sort['col'] ?? null) != $sortID ?: (int) !($sort['dir'] ?? null);
         $args['sort'] = $sortID;
         $heading = '<img src="./images/dot_grey15x15.png" alt="" title="'.__('Due date').'">';
-        if($sort['col'] == $sortID && $dir == 'desc')
+        if(($sort['col'] ?? null) == $sortID && $dir == 'desc')
             $heading = '<img src="./images/dot_green15x15.png" alt="" title="'.__('Due date').'">';
-        elseif($sort['col'] == $sortID && $dir == 'asc')
+        elseif(($sort['col'] ?? null) == $sortID && $dir == 'asc')
             $heading = '<img src="./images/dot_red15x15.png" alt="" title="'.__('Due date').'">';
         $heading = sprintf('<a href="?%s" class="%s">%s</a>',
             Http::build_query($args), $dir, $heading);
@@ -343,7 +343,7 @@ foreach ($tickets as $T) {
             echo "<td>$contents</td>";
         }
 // Anpassung Anfang: Fälligkeitsampel
-        if($C->id == 1 && $status != 'closed') {
+        if($C->id == 1 && ($status ?? null) != 'closed') {
             require_once(INCLUDE_DIR.'class.addfunctions.php');
             // gibt es ein Fälligkeitsdatum?
             $dueDate = $T['duedate'] ? $T['duedate'] : NULL;
@@ -372,7 +372,7 @@ foreach ($tickets as $T) {
         <a id="selectToggle" href="#ckb"><?php echo __('Toggle');?></a>&nbsp;&nbsp;
         <?php }else{
             echo '<i>';
-            echo $ferror?Format::htmlchars($ferror):__('Query returned 0 results.');
+            echo ($ferror ?? null)?Format::htmlchars(($ferror ?? null)):__('Query returned 0 results.');
             echo '</i>';
         } ?>
       </td>
@@ -384,7 +384,7 @@ foreach ($tickets as $T) {
 <!-- Anpassung Ende: variable osTicket-Breite -->
 
 <?php
-    if ($count > 0 || $skipCount) { //if we actually had any tickets returned.
+    if ($count > 0 || ($skipCount ?? null)) { //if we actually had any tickets returned.
 ?>  <div>
       <span class="faded pull-right"><?php echo $pageNav->showing(); ?></span>
 <?php

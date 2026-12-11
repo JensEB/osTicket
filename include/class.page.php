@@ -365,7 +365,7 @@ class Page extends VerySimpleModel {
         'access-link' => array('ticket', 'recipient'),
         );
 
-        return $context[$type];
+        return ($context[$type] ?? null);
     }
 }
 ?>

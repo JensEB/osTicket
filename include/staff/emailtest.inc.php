@@ -7,7 +7,7 @@ $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
 ?>
 <form action="emailtest.php" method="post" class="save">
  <?php csrf_token(); ?>
- <input type="hidden" name="do" value="<?php echo $action; ?>">
+ <input type="hidden" name="do" value="<?php echo ($action ?? null); ?>">
  <h2><?php echo __('Test Outgoing Email');?></h2>
  <table class="form_table" width="940" border="0" cellspacing="0" cellpadding="2">
     <thead>
@@ -33,7 +33,7 @@ $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
                     ->order_by('name');
                     foreach ($emails as $row) {
                         list($id,$email,$name,$smtp) = $row;
-                        $selected = ($info['email_id'] && $id == $info['email_id']) ? 'selected="selected"' : '';
+                        $selected = (($info['email_id'] ?? null) && $id == ($info['email_id'] ?? null)) ? 'selected="selected"' : '';
                         if ($name)
                             $email = Format::htmlchars("$name <$email>");
                         if ($smtp)
@@ -43,7 +43,7 @@ $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
                     }
                     ?>
                 </select>
-                &nbsp;<span class="error"><?php echo $errors['email_id']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['email_id'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -51,9 +51,9 @@ $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
                 <?php echo __('To');?>:
             </td>
             <td>
-                <input type="text" size="60" name="email" value="<?php echo $info['email']; ?>"
+                <input type="text" size="60" name="email" value="<?php echo ($info['email'] ?? null); ?>"
                     autofocus>
-                &nbsp;<span class="error"><?php echo $errors['email']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['email'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
@@ -62,17 +62,17 @@ $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
             </td>
             <td>
                 <input type="text" size="60" name="subj" value="<?php echo $info['subj']; ?>">
-                &nbsp;<span class="error"><?php echo $errors['subj']; ?></span>
+                &nbsp;<span class="error"><?php echo ($errors['subj'] ?? null); ?></span>
             </td>
         </tr>
         <tr>
             <td colspan=2>
                 <div style="padding-top:0.5em;padding-bottom:0.5em">
-                <em><strong><?php echo __('Message');?></strong>: <?php echo __('email message to send.');?></em>&nbsp;<span class="error"><?php echo $errors['message']; ?></span></div>
+                <em><strong><?php echo __('Message');?></strong>: <?php echo __('email message to send.');?></em>&nbsp;<span class="error"><?php echo ($errors['message'] ?? null); ?></span></div>
                 <textarea class="richtext draft draft-delete" name="body" cols="21"
                     rows="10" style="width: 90%;" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('email.diag', false, $info['body']);
-    echo $attrs; ?>><?php echo $draft ?: $info['body'];
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('email.diag', false, ($info['body'] ?? null));
+    echo $attrs; ?>><?php echo $draft ?: ($info['body'] ?? null);
                  ?></textarea>
             </td>
         </tr>

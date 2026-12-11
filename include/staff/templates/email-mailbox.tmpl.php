@@ -12,7 +12,7 @@ if (isset($errors['mailbox_auth'])) {
             <th colspan="2">
                 <em><strong><?php echo __('Mailbox Setting'); ?></strong>
                 &nbsp;<i class="help-tip icon-question-sign" href="#mail_account"></i>
-                &nbsp;<font class="error"><?php echo $errors['mailbox_err']; ?></font></em>
+                &nbsp;<font class="error"><?php echo ($errors['mailbox_err'] ?? null); ?></font></em>
             </th>
         </tr>
     </tbody>
@@ -20,28 +20,28 @@ if (isset($errors['mailbox_auth'])) {
         <tr><td><?php echo __('Hostname'); ?></td>
             <td>
 		<span>
-			<input type="text" name="mailbox_host" size=35 value="<?php echo $info['mailbox_host']; ?>">
+			<input type="text" name="mailbox_host" size=35 value="<?php echo ($info['mailbox_host'] ?? null); ?>">
 			<i class="help-tip icon-question-sign" href="#host_and_port"></i>
-			&nbsp;<font class="error"><?php echo $errors['mailbox_host']; ?></font>
+			&nbsp;<font class="error"><?php echo ($errors['mailbox_host'] ?? null); ?></font>
 		</span>
             </td>
         </tr>
         <tr><td><?php echo __('Port Number'); ?></td>
             <td><input type="text" name="mailbox_port" size=6 value="<?php
-            echo $info['mailbox_port'] ?: ''; ?>">
+            echo ($info['mailbox_port'] ?? null) ?: ''; ?>">
 		<span>
             <i class="help-tip icon-question-sign" href="#host_and_port"></i>
-			&nbsp;<font class="error"><?php echo $errors['mailbox_port']; ?></font>
+			&nbsp;<font class="error"><?php echo ($errors['mailbox_port'] ?? null); ?></font>
 		</span>
             </td>
         </tr>
         <tr><td><?php echo __('Mail Folder'); ?></td>
             <td>
                 <span>
-                        <input type="text" name="mailbox_folder" size=20 value="<?php echo $info['mailbox_folder']; ?>"
+                        <input type="text" name="mailbox_folder" size=20 value="<?php echo ($info['mailbox_folder'] ?? null); ?>"
                             placeholder="INBOX">
                         <i class="help-tip icon-question-sign" href="#mailbox_folder"></i>
-                        &nbsp;<font class="error"><?php echo $errors['mailbox_folder']; ?></font>
+                        &nbsp;<font class="error"><?php echo ($errors['mailbox_folder'] ?? null); ?></font>
                 </span>
             </td>
         </tr>
@@ -54,12 +54,12 @@ if (isset($errors['mailbox_auth'])) {
     foreach (Email::mailboxProtocols() as $proto => $desc) {
 ?>
                 <option value="<?php echo $proto; ?>" <?php
-                    if ($info['mailbox_protocol'] == $proto) echo 'selected="selected"';
+                    if (($info['mailbox_protocol'] ?? null) == $proto) echo 'selected="selected"';
                     ?>><?php echo $desc; ?></option>
 <?php } ?>
 			</select>
 			<i class="help-tip icon-question-sign" href="#protocol"></i>
-			<font class="error"><?php echo $errors['mailbox_protocol']; ?></font>
+			<font class="error"><?php echo ($errors['mailbox_protocol'] ?? null); ?></font>
 		</span>
             </td>
         </tr>
@@ -73,21 +73,21 @@ if (isset($errors['mailbox_auth'])) {
 <?php
     foreach (Email::getSupportedAuthTypes() as $auth => $desc) { ?>
                 <option value="<?php echo $auth; ?>" <?php
-                    if ($info['mailbox_auth_bk'] == $auth) echo 'selected="selected"';
+                    if (($info['mailbox_auth_bk'] ?? null) == $auth) echo 'selected="selected"';
                     ?>><?php echo $desc; ?></option>
 <?php } ?>
 			</select>
                 <i class="help-tip icon-question-sign" href="#authentication"></i>
                 <a class="action-button auth_config" id="mailbox_auth_bk_config"
                 data-type="mailbox"
-                data-orig="<?php echo $info['mailbox_auth_bk'];?>"
+                data-orig="<?php echo ($info['mailbox_auth_bk'] ?? null);?>"
                 style="overflow:inherit; display:<?php echo
-                $info['mailbox_auth_bk'] ? 'block-inline': 'none' ?>;"
-                href="#<?php echo $info['mailbox_auth_bk']; ?>">
+                ($info['mailbox_auth_bk'] ?? null) ? 'block-inline': 'none' ?>;"
+                href="#<?php echo ($info['mailbox_auth_bk'] ?? null); ?>">
                     <i class="icon-edit"></i> <?php echo __('Config'); ?>
                 </a>
                 &nbsp;<font class="error"><?php echo
-                $errors['mailbox_auth_bk']; ?></font>
+                ($errors['mailbox_auth_bk'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -108,16 +108,16 @@ if (isset($errors['mailbox_auth'])) {
                     echo !$info['mailbox_active'] ? 'checked="checked"' : '';
                     ?>/>&nbsp;<?php
                     echo __('Disable'); ?></label>
-                &nbsp;<font class="error"><?php echo $errors['mailbox_active']; ?></font>
+                &nbsp;<font class="error"><?php echo ($errors['mailbox_active'] ?? null); ?></font>
             </td>
         </tr>
         <tr><td><?php echo __('Fetch Frequency'); ?></td>
             <td>
 		<span>
             <input type="text" name="mailbox_fetchfreq" size=4 value="<?php
-                echo $info['mailbox_fetchfreq'] ?: ''; ?>"> <?php echo __('minutes'); ?>
+                echo ($info['mailbox_fetchfreq'] ?? null) ?: ''; ?>"> <?php echo __('minutes'); ?>
 			<i class="help-tip icon-question-sign" href="#fetch_frequency"></i>
-			&nbsp;<font class="error"><?php echo $errors['mailbox_fetchfreq']; ?></font>
+			&nbsp;<font class="error"><?php echo ($errors['mailbox_fetchfreq'] ?? null); ?></font>
 		</span>
             </td>
         </tr>
@@ -125,9 +125,9 @@ if (isset($errors['mailbox_auth'])) {
             <td>
 		<span>
 			<input type="text" name="mailbox_fetchmax" size=4 value="<?php echo
-            $info['mailbox_fetchmax']?$info['mailbox_fetchmax']:''; ?>">
+            ($info['mailbox_fetchmax'] ?? null)?($info['mailbox_fetchmax'] ?? null):''; ?>">
 			<i class="help-tip icon-question-sign" href="#emails_per_fetch"></i>
-			&nbsp;<font class="error"><?php echo $errors['mailbox_fetchmax']; ?></font>
+			&nbsp;<font class="error"><?php echo ($errors['mailbox_fetchmax'] ?? null); ?></font>
 		</span>
             </td>
         </tr>
@@ -144,18 +144,18 @@ if (isset($errors['mailbox_auth'])) {
                                  __('Do Nothing'), __('not recommended'))];
                     foreach ($actions as $action => $desc) {?>
                     <option value="<?php echo $action;?>" <?php echo
-                        ($info['mailbox_postfetch'] == $action) ?  'selected="selected"': ''; ?>>
+                        (($info['mailbox_postfetch'] ?? null) == $action) ?  'selected="selected"': ''; ?>>
                         <?php echo $desc;?></option>
                     <?php
                     } ?>
                 </select>
                 <i class="help-tip icon-question-sign" href="#fetched_emails"></i>
                 <span id="archive_folder" style="margin-left:5px; overflow:inherit; display:<?php
-                echo $info['mailbox_postfetch'] == 'archive' ? 'block-inline': 'none'; ?>;">
-                   <input type="text" name="mailbox_archivefolder" size="20" value="<?php echo $info['mailbox_archivefolder']; ?>"/></label>
-                    &nbsp;<font class="error"><?php echo $errors['mailbox_archivefolder']; ?></font>
+                echo ($info['mailbox_postfetch'] ?? null) == 'archive' ? 'block-inline': 'none'; ?>;">
+                   <input type="text" name="mailbox_archivefolder" size="20" value="<?php echo ($info['mailbox_archivefolder'] ?? null); ?>"/></label>
+                    &nbsp;<font class="error"><?php echo ($errors['mailbox_archivefolder'] ?? null); ?></font>
                 </span><br>
-                <font class="error"><?php echo $errors['mailbox_postfetch']; ?></font>
+                <font class="error"><?php echo ($errors['mailbox_postfetch'] ?? null); ?></font>
             </td>
         </tr>
     </tbody>

@@ -723,7 +723,7 @@ abstract class StaffAuthenticationBackend  extends AuthenticationBackend {
     static function getUser() {
 
         if (!isset($_SESSION['_auth']['staff'])
-                || !$_SESSION['_auth']['staff']['key'])
+                || empty($_SESSION['_auth']['staff']['key']))
             return null;
 
         list($id, $auth) = explode(':', $_SESSION['_auth']['staff']['key']);
@@ -962,7 +962,7 @@ abstract class UserAuthenticationBackend  extends AuthenticationBackend {
     static function getUser() {
 
         if (!isset($_SESSION['_auth']['user'])
-                || !$_SESSION['_auth']['user']['key'])
+                || empty($_SESSION['_auth']['user']['key']))
             return null;
 
         list($id, $auth) = explode(':', $_SESSION['_auth']['user']['key']);
@@ -1042,6 +1042,8 @@ abstract class ExternalUserAuthenticationBackend
  * This will be an exception in later versions of PHP
  */
 class AccessDenied extends Exception {
+    var $reason;
+
     function __construct($reason) {
         $this->reason = $reason;
         parent::__construct($reason);
@@ -1353,7 +1355,7 @@ class AuthTokenAuthentication extends UserAuthenticationBackend {
             return null;
 
         $user = null;
-        if ($_GET['auth']) {
+        if (($_GET['auth'] ?? null)) {
             if (($u = TicketUser::lookupByToken($_GET['auth'])))
                 $user = new ClientSession($u);
         }
@@ -1375,7 +1377,10 @@ class AuthTokenAuthentication extends UserAuthenticationBackend {
                     ($user->isOwner() ? 'o':'c'),
                     $user->getId(),
                     $user->getTicketId(),
-                    md5($user->getId().$this->id));
+                    // Formerly md5($user->getId().$this->id) - $this->id was
+                    // never set (only the static $id exists), i.e. an empty
+                    // string. Keep the value so existing sessions stay valid.
+                    md5($user->getId()));
 
         return $authkey;
     }
@@ -1705,7 +1710,7 @@ extends PasswordPolicy {
                 sprintf('%s - %s', __('Password is too long'), __('maximum of 128 characters allowed')));
         }
         // XXX: Changing case is technicall changing the password
-        if (0 === strcasecmp($passwd, $current)) {
+        if (0 === strcasecmp((string) $passwd, (string) $current)) {
             throw new BadPassword(
                 __('New password MUST be different from the current password!'));
         }

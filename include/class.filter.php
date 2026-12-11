@@ -307,7 +307,8 @@ extends VerySimpleModel {
 
         foreach ($this->getRules() as $rule) {
             if (!isset($how[$rule['h']])) continue;
-            list($func, $pos, $neg) = $how[$rule['h']];
+            // Entries have two or three elements
+            list($func, $pos, $neg) = $how[$rule['h']] + array(null, null, null);
 
             $result = call_user_func($func, $what[$rule['w']], $rule['v']);
             if (($pos === null && $result !== $neg) or ($result === $pos)) {
@@ -581,7 +582,7 @@ extends VerySimpleModel {
 
     static function validate_actions($vars, &$errors) {
         //allow the save if it is to set a filter flag
-        if ($vars['pass'])
+        if (($vars['pass'] ?? null))
             return true;
 
         if (!is_array(@$vars['actions']))
@@ -780,6 +781,7 @@ extends VerySimpleModel {
  * the incoming tickets against the defined rules, and, if the email matches,
  * the ticket will be modified as described in the filter actions.
  */
+#[\AllowDynamicProperties]
 class TicketFilter {
 
     var $target;
@@ -878,7 +880,7 @@ class TicketFilter {
         ]);
 
         #Take into account email ID.
-        if ($this->vars['emailId'])
+        if (($this->vars['emailId'] ?? null))
             $filters = $filters->filter([
                 'email_id__in' => array(0, $this->vars['emailId'])
             ]);

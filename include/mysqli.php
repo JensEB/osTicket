@@ -197,7 +197,7 @@ function db_create_database($database, $charset='utf8',
 function db_query($query, $logError=true, $buffered=true) {
     global $ost, $__db;
 
-    if ($__db->unbuffered_result) {
+    if (!empty($__db->unbuffered_result)) {
         $__db->unbuffered_result->free();
         $__db->unbuffered_result = false;
     }
@@ -320,7 +320,7 @@ function db_real_escape($val, $quote=false) {
     global $__db;
 
     //Magic quotes crap is taken care of in main.inc.php
-    $val=$__db->real_escape_string($val);
+    $val=$__db->real_escape_string((string) $val);
 
     return ($quote)?"'$val'":$val;
 }

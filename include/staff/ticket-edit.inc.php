@@ -83,7 +83,7 @@ if ($_POST)
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo $errors['source']; ?></font>
+                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo ($errors['source'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -114,7 +114,7 @@ if ($_POST)
                     data-content="<?php echo __('Data is required in this field in order to close the related ticket'); ?>"
                 ></i><?php
                 } ?>
-                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo $errors['topicId']; ?></font>
+                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo ($errors['topicId'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -133,7 +133,7 @@ if ($_POST)
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['slaId']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['slaId'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -145,7 +145,7 @@ if ($_POST)
                 $duedateField = Ticket::duedateField('duedate', $info['duedate']);
                 $duedateField->render();
                 ?>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['duedate']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['duedate'] ?? null); ?></font>
                 <em><?php echo __('Time is based on your time zone');?>
                     (<?php echo $cfg->getTimezone($thisstaff); ?>)</em>
             </td>
@@ -162,7 +162,7 @@ if ($_POST)
     <tbody>
         <tr>
             <th colspan="2">
-                <em><strong><?php echo __('Internal Note');?></strong>: <?php echo __('Reason for editing the ticket (optional)');?> <font class="error">&nbsp;<?php echo $errors['note'];?></font></em>
+                <em><strong><?php echo __('Internal Note');?></strong>: <?php echo __('Reason for editing the ticket (optional)');?> <font class="error">&nbsp;<?php echo ($errors['note'] ?? null);?></font></em>
             </th>
         </tr>
         <tr>

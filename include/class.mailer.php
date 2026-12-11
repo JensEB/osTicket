@@ -94,7 +94,7 @@ class Mailer {
 
     function getFromAddress($options=array()) {
         if (!isset($this->from))
-            $this->setFromAddress(null, $options['from_name'] ?: null);
+            $this->setFromAddress(null, ($options['from_name'] ?? null) ?: null);
 
         return $this->from;
     }
@@ -274,7 +274,7 @@ class Mailer {
             $utype = 'M';
             break;
         default:
-            $utype = ($options['utype'] ?: is_array($recipient)) ? 'M' : '?';
+            $utype = (($options['utype'] ?? null) ?: is_array($recipient)) ? 'M' : '?';
         }
 
 
@@ -630,7 +630,7 @@ class Mailer {
         if (!(isset($options['text']) && $options['text'])) {
             // Embed the data-mid in such a way that it should be included
             // in a response
-            if ($options['reply-tag'] || $mid_token) {
+            if (($options['reply-tag'] ?? null) || $mid_token) {
                 $body = sprintf('<div style="display:none"
                         class="mid-%s">%s</div>%s',
                         $mid_token,

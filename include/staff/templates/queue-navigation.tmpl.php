@@ -7,7 +7,7 @@
 global $cfg;
 $childs = $children;
 $this_queue = $q;
-$selected = (!isset($_REQUEST['a'])  && $_REQUEST['queue'] == $this_queue->getId());
+$selected = (!isset($_REQUEST['a'])  && ($_REQUEST['queue'] ?? null) == $this_queue->getId());
 ?>
 <li class="top-queue item <?php if ($child_selected) echo 'child active';
     elseif ($selected) echo 'active'; ?>">

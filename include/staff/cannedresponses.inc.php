@@ -22,7 +22,7 @@ $sql.= sprintf(' WHERE canned.dept_id = 0 OR dept.id IN (%s)', $departments);
 
 $sortOptions=array('title'=>'canned.title','status'=>'canned.isenabled','dept'=>'department','updated'=>'canned.updated');
 $orderWays=array('DESC'=>'DESC','ASC'=>'ASC');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'title';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'title';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $order_column =$sortOptions[$sort];
@@ -30,11 +30,11 @@ if($sort && $sortOptions[$sort]) {
 
 $order_column=$order_column?$order_column:'canned.title';
 
-if($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])]) {
+if(($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null)) {
     $order=$orderWays[strtoupper($_REQUEST['order'])];
 }
 
-$order=$order?$order:'ASC';
+$order=($order ?? null)?($order ?? null):'ASC';
 
 if($order_column && strpos($order_column,',')){
     $order_column=str_replace(','," $order,",$order_column);
@@ -45,10 +45,10 @@ $$x=' class="'.strtolower($order).'" ';
 $order_by="$order_column $order ";
 
 $total=db_count('SELECT count(*) FROM '.CANNED_TABLE.' canned ');
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('canned.php', $qs);
 //Ok..lets roll...create the actual query
 $qstr .= '&order='.($order=='DESC'?'ASC':'DESC');
@@ -108,10 +108,10 @@ else
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="46%"><a <?php echo $title_sort; ?> href="canned.php?<?php echo $qstr; ?>&sort=title"><?php echo __('Title');?></a></th>
-            <th width="10%"><a  <?php echo $status_sort; ?> href="canned.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
-            <th width="20%"><a  <?php echo $dept_sort; ?> href="canned.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
-            <th width="20%" nowrap><a  <?php echo $updated_sort; ?>href="canned.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
+            <th width="46%"><a <?php echo ($title_sort ?? null); ?> href="canned.php?<?php echo $qstr; ?>&sort=title"><?php echo __('Title');?></a></th>
+            <th width="10%"><a  <?php echo ($status_sort ?? null); ?> href="canned.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status');?></a></th>
+            <th width="20%"><a  <?php echo ($dept_sort ?? null); ?> href="canned.php?<?php echo $qstr; ?>&sort=dept"><?php echo __('Department');?></a></th>
+            <th width="20%" nowrap><a  <?php echo ($updated_sort ?? null); ?>href="canned.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated');?></a></th>
         </tr>
     </thead>
     <tbody>

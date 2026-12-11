@@ -17,7 +17,7 @@ require('admin.inc.php');
 require_once(INCLUDE_DIR.'class.page.php');
 
 $page = null;
-if($_REQUEST['id'] && !($page=Page::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($page=Page::lookup(($_REQUEST['id'] ?? null))))
    $errors['err']=sprintf(__('%s: Unknown or invalid'), __('site page'));
 
 if($_POST) {
@@ -31,7 +31,7 @@ if($_POST) {
                 $type = array('type' => 'created');
                 Signal::send('object.created', $page, $type);
                 Draft::deleteForNamespace('page');
-            } elseif(!$errors['err'])
+            } elseif(!($errors['err'] ?? null))
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this site page')),
                     __('Correct any errors below and try again.'));
@@ -123,7 +123,7 @@ if($_POST) {
 
 $inc='pages.inc.php';
 $tip_namespace = 'manage.pages';
-if($page || $_REQUEST['a']=='add') {
+if($page || ($_REQUEST['a'] ?? null)=='add') {
     $inc='page.inc.php';
 }
 

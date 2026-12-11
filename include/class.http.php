@@ -168,7 +168,7 @@ class Http {
         $https =  osTicket::is_https();
         $url  = sprintf('http%s://%s',
                 $https ? 's' : '',
-                $_SERVER['HTTP_HOST']);
+                ($_SERVER['HTTP_HOST'] ?? null));
         //  Add Port if not 80 and not https
         $port = osTicket::get_client_port();
         if ($port && $port != 80 && !$https && !str_contains($url, $port))
@@ -178,7 +178,7 @@ class Http {
             $url  .= $_SERVER['REQUEST_URI'];
         else
             $url  .= sprintf('%s?$s',
-                    $_SERVER['PHP_SELF'], $_SERVER['QUERY_STRING']);
+                    $_SERVER['PHP_SELF'], ($_SERVER['QUERY_STRING'] ?? null));
 
         return $url;
     }

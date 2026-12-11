@@ -28,7 +28,7 @@ Http::flush(201, $data, 'image/gif');
 ob_start();
 //TODO: Make cron DB based to allow for better time limits. Direct calls for now sucks big time.
 //We DON'T want to spawn cron on every page load...we record the lastcroncall on the session per user
-$sec=time()-$_SESSION['lastcroncall'];
+$sec=time()-($_SESSION['lastcroncall'] ?? null);
 $caller = $thisstaff->getUserName();
 
 // Agent can call cron once every 3 minutes.

@@ -25,7 +25,7 @@ elseif(!$filter->isActive())
     $warn = __('SYSTEM BAN LIST filter is <b>DISABLED</b>').' - <a href="filters.php">'.__('enable here').'</a>.';
 
 $rule=null; //ban rule obj.
-if($filter && $_REQUEST['id'] && !($rule=$filter->getRule($_REQUEST['id'])))
+if($filter && ($_REQUEST['id'] ?? null) && !($rule=$filter->getRule(($_REQUEST['id'] ?? null))))
     $errors['err'] = sprintf(__('%s: Unknown or invalid ID.'), __('ban list'));
 
 if($_POST && !$errors && $filter){
@@ -135,7 +135,7 @@ if($_POST && !$errors && $filter){
 
 $page='banlist.inc.php';
 $tip_namespace = 'emails.banlist';
-if(!$filter || ($rule || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add')))) {
+if(!$filter || ($rule || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add')))) {
     $page='banrule.inc.php';
 }
 

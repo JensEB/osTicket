@@ -2,11 +2,11 @@
 if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access Denied');
 
 $qs = array();
-if($_REQUEST['type']) {
+if(($_REQUEST['type'] ?? null)) {
     $qs += array('type' => $_REQUEST['type']);
 }
 $type=null;
-switch(strtolower($_REQUEST['type'])){
+switch(strtolower(($_REQUEST['type'] ?? ''))){
     case 'error':
         $title=__('Errors');
         $type=$_REQUEST['type'];
@@ -80,17 +80,17 @@ if( ($startTime && $startTime>time()) or ($startTime>$endTime && $endTime>0)){
 $sortOptions=array('id'=>'log.log_id', 'title'=>'log.title','type'=>'log_type','ip'=>'log.ip_address'
                     ,'date'=>'log.created','created'=>'log.created','updated'=>'log.updated');
 $orderWays=array('DESC'=>'DESC','ASC'=>'ASC');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'id';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'id';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $order_column =$sortOptions[$sort];
 }
 $order_column=$order_column?$order_column:'log.created';
 
-if($_REQUEST['order'] && $orderWays[strtoupper($_REQUEST['order'])]) {
+if(($_REQUEST['order'] ?? null) && ($orderWays[strtoupper($_REQUEST['order'])] ?? null)) {
     $order=$orderWays[strtoupper($_REQUEST['order'])];
 }
-$order=$order?$order:'DESC';
+$order=($order ?? null)?($order ?? null):'DESC';
 
 if($order_column && strpos($order_column,',')){
     $order_column=str_replace(','," $order,",$order_column);
@@ -102,7 +102,7 @@ $order_by="$order_column $order ";
 $qselect = 'SELECT log.* ';
 $qfrom=' FROM '.SYSLOG_TABLE.' log ';
 $total=db_count("SELECT count(*) $qfrom $qwhere");
-$page = ($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 //pagenate
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $pageNav->setURL('logs.php',$qs);
@@ -123,9 +123,9 @@ else
                 <div style="padding-left:2px;">
                     <i class="help-tip icon-question-sign" href="#date_span"></i>
                     <?php echo __('Between'); ?>:
-                    <input class="dp" id="sd" size=15 name="startDate" value="<?php echo Format::htmlchars($_REQUEST['startDate']); ?>" autocomplete="off">
+                    <input class="dp" id="sd" size=15 name="startDate" value="<?php echo Format::htmlchars(($_REQUEST['startDate'] ?? null)); ?>" autocomplete="off">
                     &nbsp;&nbsp;
-                    <input class="dp" id="ed" size=15 name="endDate" value="<?php echo Format::htmlchars($_REQUEST['endDate']); ?>" autocomplete="off">
+                    <input class="dp" id="ed" size=15 name="endDate" value="<?php echo Format::htmlchars(($_REQUEST['endDate'] ?? null)); ?>" autocomplete="off">
                     &nbsp;<?php echo __('Log Level'); ?>:&nbsp;<i class="help-tip icon-question-sign" href="#type"></i>
                     <select name='type'>
                         <option value="" selected><?php echo __('All');?></option>
@@ -165,10 +165,10 @@ else
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="40%"><a <?php echo $title_sort; ?> href="logs.php?<?php echo $qstr; ?>&sort=title"><?php echo __('Log Title');?></a></th>
-            <th width="11%"><a  <?php echo $type_sort; ?> href="logs.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Log Type');?></a></th>
-            <th width="30%" nowrap><a  <?php echo $date_sort; ?>href="logs.php?<?php echo $qstr; ?>&sort=date"><?php echo __('Log Date');?></a></th>
-            <th width="15%"><a  <?php echo $ip_sort; ?> href="logs.php?<?php echo $qstr; ?>&sort=ip"><?php echo __('IP Address');?></a></th>
+            <th width="40%"><a <?php echo ($title_sort ?? null); ?> href="logs.php?<?php echo $qstr; ?>&sort=title"><?php echo __('Log Title');?></a></th>
+            <th width="11%"><a  <?php echo ($type_sort ?? null); ?> href="logs.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Log Type');?></a></th>
+            <th width="30%" nowrap><a  <?php echo ($date_sort ?? null); ?>href="logs.php?<?php echo $qstr; ?>&sort=date"><?php echo __('Log Date');?></a></th>
+            <th width="15%"><a  <?php echo ($ip_sort ?? null); ?> href="logs.php?<?php echo $qstr; ?>&sort=ip"><?php echo __('IP Address');?></a></th>
         </tr>
     </thead>
     <tbody>

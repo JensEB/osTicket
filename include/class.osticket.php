@@ -27,6 +27,7 @@ use Symfony\Component\ClassLoader\UniversalClassLoader_osTicket;
 
 define('LOG_WARN',LOG_WARNING);
 
+#[\AllowDynamicProperties]
 class osTicket {
     var $loglevel=array(1=>'Error','Warning','Debug');
 
@@ -114,7 +115,7 @@ class osTicket {
 
     function checkCSRFToken($name=false, $rotate=false) {
         $name = $name ?: $this->getCSRF()->getTokenName();
-        $token = $_POST[$name] ?: $_SERVER['HTTP_X_CSRFTOKEN'];
+        $token = ($_POST[$name] ?? null) ?: ($_SERVER['HTTP_X_CSRFTOKEN'] ?? null);
         if ($token && $this->validateCSRFToken($token)) {
             if ($rotate) $this->getCSRF()->rotate();
             return true;
@@ -195,7 +196,7 @@ class osTicket {
     }
 
     function getWarning() {
-        return $this->system['warning'];
+        return ($this->system['warning'] ?? null);
     }
 
     function setWarning($warning) {
@@ -562,7 +563,7 @@ class osTicket {
      *
      */
     static function get_client_port($header='HTTP_X_FORWARDED_PORT') {
-        $port = $_SERVER['SERVER_PORT'];
+        $port = ($_SERVER['SERVER_PORT'] ?? null);
         // We're just making sure we have Trusted Proxies
         // FIXME: Validate
         $proxies = self::getTrustedProxies();

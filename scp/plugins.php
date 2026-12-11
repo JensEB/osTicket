@@ -2,7 +2,7 @@
 require('admin.inc.php');
 require_once(INCLUDE_DIR."/class.plugin.php");
 $plugin = $instance = null;
-if ($_REQUEST['id'] ) {
+if (($_REQUEST['id'] ?? null) ) {
     if (!($plugin=PluginManager::lookup((int) $_REQUEST['id'])))
         $errors['err'] = sprintf(__('%s: Unknown or invalid ID.'),
                 __('plugin'));
@@ -10,7 +10,7 @@ if ($_REQUEST['id'] ) {
         $errors['err'] = sprintf('%s: %s',
                 $plugin->getName(), __('Defunct - missing'));
         $plugin = null;
-    } elseif ($_REQUEST['xid']) {
+    } elseif (($_REQUEST['xid'] ?? null)) {
         if (!($instance = $plugin->getInstance( (int) $_REQUEST['xid'])))
             $errors['err'] = sprintf(__('%s: Unknown or invalid ID.'),
                     __('Plugin Instance'));
@@ -46,7 +46,7 @@ if ($_POST) {
              Http::redirect($redirect);
          }
 // Anpassung Ende: reload config to prevent displaying old settings
-         elseif (!$errors['err'])
+         elseif (!($errors['err'] ?? null))
              $errors['err'] = sprintf(__('Unable to update %s.'),
                      __('Plugin Instance'));
         break;
@@ -155,9 +155,9 @@ if ($plugin) {
                 __('Plugin Requires'),
                  'osTicket', $plugin->getosTicketVersion());
     $page = 'plugin.inc.php';
-    if ($instance || $_REQUEST['a'] == 'add-instance')
+    if ($instance || ($_REQUEST['a'] ?? null) == 'add-instance')
         $page = 'plugin-instance.inc.php';
-} elseif ($_REQUEST['a']=='add')
+} elseif (($_REQUEST['a'] ?? null)=='add')
     $page = 'plugin-add.inc.php';
 
 $nav->setTabActive('manage');

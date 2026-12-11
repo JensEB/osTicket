@@ -29,7 +29,7 @@
                 ( <?php echo Format::htmlchars($A); ?> )
             <?php
             } ?>
-<?php           if ($errors["value-$id"])
+<?php           if (($errors["value-$id"] ?? null))
                 echo sprintf('<div class="error">%s</div>',
                         $errors["value-$id"]);
             ?>

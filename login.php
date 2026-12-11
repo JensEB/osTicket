@@ -18,8 +18,11 @@
 **********************************************************************/
 require_once('client.inc.php');
 if(!defined('INCLUDE_DIR')) die('Fatal Error');
-define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
-define('OSTCLIENTINC',TRUE); //make includes happy
+// CLIENTINC_DIR / OSTCLIENTINC are already defined (bootstrap.php, client.inc.php)
+if (!defined('CLIENTINC_DIR'))
+    define('CLIENTINC_DIR',INCLUDE_DIR.'client/');
+if (!defined('OSTCLIENTINC'))
+    define('OSTCLIENTINC',TRUE); //make includes happy
 
 require_once(INCLUDE_DIR.'class.client.php');
 require_once(INCLUDE_DIR.'class.ticket.php');
@@ -67,7 +70,7 @@ if ($_POST && isset($_POST['luser'])) {
             }
         }
         else {
-            Http::redirect($_SESSION['_client']['auth']['dest']
+            Http::redirect(($_SESSION['_client']['auth']['dest'] ?? null)
                 ?: 'tickets.php');
         }
     } elseif(!$errors['err']) {

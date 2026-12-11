@@ -101,11 +101,11 @@ if($_POST && $_POST['s']) {
             break;
     }
 
-}elseif($_GET['s'] && $_GET['s']=='ns' && $_SESSION['ost_installer']['s']=='subscribe') {
+}elseif(($_GET['s'] ?? null) && ($_GET['s'] ?? null)=='ns' && ($_SESSION['ost_installer']['s'] ?? null)=='subscribe') {
     $_SESSION['ost_installer']['s']='done';
 }
 
-switch(strtolower($_SESSION['ost_installer']['s'])) {
+switch(strtolower(($_SESSION['ost_installer']['s'] ?? ''))) {
     case 'config':
     case 'install':
         if(!$installer->config_exists()) {

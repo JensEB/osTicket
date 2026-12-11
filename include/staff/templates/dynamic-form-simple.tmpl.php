@@ -1,6 +1,6 @@
 <div class="form-simple">
     <?php
-    echo $form->getMedia($options);
+    echo $form->getMedia(($options ?? null));
     foreach ($form->getFields() as $name=>$f) { ?>
         <div class="flush-left custom-field" id="field<?php echo $f->getWidget()->id;
             ?>" <?php if (!$f->isVisible()) echo 'style="display:none;"'; ?>>
@@ -23,7 +23,7 @@
         } ?>
         </div><div>
         <?php
-        $f->render($options);
+        $f->render(($options ?? null));
         ?>
         </div>
         <?php
@@ -40,6 +40,6 @@
         </div>
     <?php
     }
-    $form->emitJavascript($options);
+    $form->emitJavascript(($options ?? null));
     ?>
 </div>

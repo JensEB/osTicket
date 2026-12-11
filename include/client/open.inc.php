@@ -11,7 +11,7 @@ $info=($_POST && $errors)?Format::htmlchars($_POST):$info;
 
 $form = null;
 $public_topics = Topic::getPublicHelpTopics();
-if (!$info['topicId']) {
+if (!($info['topicId'] ?? null)) {
     if (array_key_exists('topicId', $_GET)
             && preg_match('/^\d+$/', $_GET['topicId'])
             && isset($public_topics[(int) $_GET['topicId']]))
@@ -116,10 +116,10 @@ if ($info['topicId'] && ($topic=Topic::lookup($info['topicId']))) {
                 } ?>
             </select>
 <!-- Anpassung Anfang: Design Korrektur
-            <font class="error">*&nbsp;<?php echo $errors['topicId']; ?></font>
+            <font class="error">*&nbsp;<?php echo ($errors['topicId'] ?? null); ?></font>
 -->
         </div>
-            <font class="error">*&nbsp;<?php echo $errors['topicId']; ?></font>
+            <font class="error">*&nbsp;<?php echo ($errors['topicId'] ?? null); ?></font>
     </div>
 <!-- Anpassung Ende: Design Korrektur -->
         </td>
@@ -146,7 +146,7 @@ if ($info['topicId'] && ($topic=Topic::lookup($info['topicId']))) {
             &nbsp;&nbsp;
             <input id="captcha" type="text" name="captcha" size="6" autocomplete="off">
             <em><?php echo __('Enter the text shown on the image.');?></em>
-            <font class="error">*&nbsp;<?php echo $errors['captcha']; ?></font>
+            <font class="error">*&nbsp;<?php echo ($errors['captcha'] ?? null); ?></font>
         </td>
 -->
         <td colspan="2" class="required" style="padding-top: 10px;">
@@ -159,7 +159,7 @@ if ($info['topicId'] && ($topic=Topic::lookup($info['topicId']))) {
                 <input id="captcha" type="text" name="captcha" size="6" autocomplete="off" style="float: left; margin-top: 5px;">
                 <div class="clear"></div>
                 <em><?php echo __('Enter the text shown on the image.');?></em>
-                <font class="error"><?php echo $errors['captcha']?'<br>'.$errors['captcha']:''; ?></font>
+                <font class="error"><?php echo ($errors['captcha'] ?? null)?'<br>'.($errors['captcha'] ?? null):''; ?></font>
             </div>
         </td>
 <!-- Anpassung Ende: Design Korrektur - Captcha-Feld -->

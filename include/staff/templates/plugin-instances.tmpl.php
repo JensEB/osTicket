@@ -1,5 +1,5 @@
 <?php
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $instances = $plugin->getNumInstances();
 $pageNav = new Pagenate($instances, $page, PAGE_LIMIT);
 $pageNav->setURL('plugins.php?id='.$plugin->getId().'&a=instances');
@@ -89,7 +89,7 @@ if ($instances) { ?>
     foreach ($plugin->getInstances()->order_by('name') as $i) {
         $id = $i->getId(); ?>
     <tr id="plugin-instance-<?php echo $id; ?>" class="<?php if (!$i->isEnabled()) echo 'disabled'; ?>">
-        <td nowrap><?php echo $icon; ?>
+        <td nowrap><?php echo ($icon ?? null); ?>
             <input type="checkbox" value="<?php echo $id ?>" class="mass nowarn"/>
         </td>
         <td>

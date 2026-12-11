@@ -17,13 +17,13 @@ require('admin.inc.php');
 include_once(INCLUDE_DIR.'class.template.php');
 
 $template=null;
-if($_REQUEST['tpl_id'] &&
+if(($_REQUEST['tpl_id'] ?? null) &&
         !($template=EmailTemplateGroup::lookup($_REQUEST['tpl_id'])))
     $errors['err']=sprintf(__('%s: Unknown or invalid'), __('template set'));
-elseif($_REQUEST['id'] &&
+elseif(($_REQUEST['id'] ?? null) &&
         !($template=EmailTemplate::lookup($_REQUEST['id'])))
     $errors['err']=sprintf(__('%s: Unknown or invalid %s'), __('template'));
-elseif($_REQUEST['default_for']) {
+elseif(($_REQUEST['default_for'] ?? null)) {
     $sql = 'SELECT id FROM '.EMAIL_TEMPLATE_TABLE
         .' WHERE tpl_id='.db_input($cfg->getDefaultTemplateId())
         .' AND code_name='.db_input($_REQUEST['default_for']);
@@ -84,7 +84,7 @@ if($_POST){
                 $_REQUEST['a']=null;
                 $type = array('type' => 'created');
                 Signal::send('object.created', $new, $type);
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this message template')),
                     __('Correct any errors below and try again.'));
@@ -173,11 +173,11 @@ if($_POST){
 
 $page='templates.inc.php';
 $tip_namespace = 'emails.template';
-if($template && !strcasecmp($_REQUEST['a'],'manage')){
+if($template && !strcasecmp(($_REQUEST['a'] ?? ''),'manage')){
     $page='tpl.inc.php';
-}elseif($template && !strcasecmp($_REQUEST['a'],'implement')){
+}elseif($template && !strcasecmp(($_REQUEST['a'] ?? ''),'implement')){
     $page='tpl.inc.php';
-}elseif($template || !strcasecmp($_REQUEST['a'],'add')){
+}elseif($template || !strcasecmp(($_REQUEST['a'] ?? ''),'add')){
     $page='template.inc.php';
 }
 

@@ -251,7 +251,7 @@ class Schedule extends VerySimpleModel {
 
         if (!isset($this->_holidays)) {
             $config = $this->getConfiguration();
-            $this->_holidays = $config['holidays'] ?: array();
+            $this->_holidays = ($config['holidays'] ?? null) ?: array();
         }
 
         return $this->_holidays;
@@ -263,7 +263,7 @@ class Schedule extends VerySimpleModel {
 
     function getConfiguration() {
         $config = $this->getConfig();
-        return JsonDataParser::decode($config['configuration']);
+        return JsonDataParser::decode(($config['configuration'] ?? null));
     }
 
     function saveConfiguration($vars) {
@@ -294,7 +294,7 @@ class Schedule extends VerySimpleModel {
 
         // Update the config information
         $this->saveConfiguration(array(
-                    'holidays' =>  $vars['holidays']));
+                    'holidays' =>  ($vars['holidays'] ?? null)));
         // Update sorting
         foreach ($this->getEntries() as $e) {
             $id = $e->getId();
@@ -884,7 +884,7 @@ class ScheduleEntry extends VerySimpleModel {
         $ends = $this->getEndsDatetime();
 
         $when = '';
-        $desc = $frequencies[$info['repeats']];
+        $desc = ($frequencies[$info['repeats']] ?? null);
         switch ($info['repeats']) {
             case 'weekly':
                 $when = $days[$info['day']];

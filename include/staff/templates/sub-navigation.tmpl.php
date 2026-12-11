@@ -8,7 +8,7 @@ if ($activeMenu>0 && !isset($subnav[$activeMenu-1]))
 
 $info = $nav->getSubNavInfo();
 ?>
-<nav class="<?php echo @$info['class']; ?>" id="<?php echo $info['id']; ?>">
+<nav class="<?php echo @($info['class'] ?? null); ?>" id="<?php echo ($info['id'] ?? null); ?>">
   <ul id="sub_nav">
 <?php
     foreach($subnav as $k=> $item) {
@@ -18,16 +18,16 @@ $info = $nav->getSubNavInfo();
             continue;
         }
         if(isset($item['droponly'])) continue;
-        $class=$item['iconclass'];
+        $class=($item['iconclass'] ?? null);
         if ($activeMenu && $k+1==$activeMenu
                 or (!$activeMenu
                     && (strpos(strtoupper($item['href']),strtoupper(basename($_SERVER['SCRIPT_NAME']))) !== false
-                        or ($item['urls']
+                        or (($item['urls'] ?? null)
                             && in_array(basename($_SERVER['SCRIPT_NAME']),$item['urls'])
                             )
                         )))
             $class="$class active";
-        if (!($id=$item['id']))
+        if (!($id=($item['id'] ?? null)))
             $id="subnav$k";
 
         //Extra attributes
@@ -37,7 +37,7 @@ $info = $nav->getSubNavInfo();
                 $attr.=  sprintf("%s='%s' ", $name, $value);
 
         echo sprintf('<li><a class="%s" href="%s" title="%s" id="%s" %s>%s</a></li>',
-                $class, $item['href'], $item['title'], $id, $attr, $item['desc']);
+                $class, $item['href'], ($item['title'] ?? null), $id, $attr, $item['desc']);
     }
 ?>
   </ul>

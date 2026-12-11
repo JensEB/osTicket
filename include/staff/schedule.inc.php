@@ -62,7 +62,7 @@
     <tbody>
       <tr><td colspan="2">
      <?php
-        $form =$form ?: $schedule->getForm();
+        $form =($form ?? null) ?: $schedule->getForm();
          include STAFFINC_DIR.'templates/dynamic-form-simple.tmpl.php';
      ?>
       </td></tr>

@@ -25,7 +25,7 @@ class ConfigAjaxAPI extends AjaxController {
 
         $lang = Internationalization::getCurrentLanguage();
         $info = Internationalization::getLanguageInfo($lang);
-        list($sl, $locale) = explode('_', $lang);
+        list($sl, $locale) = explode('_', $lang, 2) + [null, null];
 
         $rtl = false;
         foreach (Internationalization::getConfiguredSystemLanguages() as $info) {
@@ -35,7 +35,7 @@ class ConfigAjaxAPI extends AjaxController {
 
         $primary = $cfg->getPrimaryLanguage();
         $primary_info = Internationalization::getLanguageInfo($primary);
-        list($primary_sl, $primary_locale) = explode('_', $primary);
+        list($primary_sl, $primary_locale) = explode('_', $primary, 2) + [null, null];
 
         $config=array(
               'lock_time'       => $cfg->getTicketLockMode() == Lock::MODE_DISABLED ? 0 : ($cfg->getLockTime()*60),
@@ -59,7 +59,7 @@ class ConfigAjaxAPI extends AjaxController {
         global $cfg;
 
         $lang = Internationalization::getCurrentLanguage();
-        list($sl, $locale) = explode('_', $lang);
+        list($sl, $locale) = explode('_', $lang, 2) + [null, null];
 
         $rtl = false;
         foreach (Internationalization::availableLanguages() as $info) {

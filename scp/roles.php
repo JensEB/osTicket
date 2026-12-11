@@ -25,7 +25,7 @@ include_once INCLUDE_DIR . 'class.thread.php';
 
 $errors = array();
 $role=null;
-if ($_REQUEST['id'] && !($role = Role::lookup($_REQUEST['id'])))
+if (($_REQUEST['id'] ?? null) && !($role = Role::lookup(($_REQUEST['id'] ?? null))))
     $errors['err'] = sprintf(__('%s: Unknown or invalid ID.'),
         __('Role'));
 
@@ -137,7 +137,7 @@ if ($_POST) {
 }
 
 $page='roles.inc.php';
-if($role || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'], 'add'))) {
+if($role || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''), 'add'))) {
     $page='role.inc.php';
     $ost->addExtraHeader('<meta name="tip-namespace" content="agents.role" />',
         "$('#content').data('tipNamespace', 'agents.role');");

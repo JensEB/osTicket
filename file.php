@@ -18,7 +18,7 @@ require('client.inc.php');
 require_once(INCLUDE_DIR.'class.file.php');
 
 //Basic checks
-if (isset($_GET['id']) || !$_GET['key']
+if (isset($_GET['id']) || !($_GET['key'] ?? null)
     || !$_GET['signature']
     || !$_GET['expires']
     || !($file = AttachmentFile::lookupByHash($_GET['key']))
@@ -43,14 +43,14 @@ $access = $file->getDownloadAccess($staff, $thisclient, $attachment);
 // Enforce security settings if enabled.
 if ($cfg->isAuthRequiredForFiles()
         // Check user login
-        && !$thisuser
+        && !($thisuser ?? null)
         // Check staff login
         && !$staff
         && $access !== AttachmentFile::DOWNLOAD_PRIVATE
         ) {
 
     // Try and determine if an agent is viewing the page / file
-    if (strpos($_SERVER['HTTP_REFERER'], ROOT_PATH .  'scp/') !== false) {
+    if (strpos((string) ($_SERVER['HTTP_REFERER'] ?? ''), ROOT_PATH .  'scp/') !== false) {
         $_SESSION['_staff']['auth']['dest'] = Http::refresh_url();
         Http::redirect(ROOT_PATH.'scp/login.php');
     } else {

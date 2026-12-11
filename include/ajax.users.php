@@ -328,7 +328,7 @@ class UsersAjaxAPI extends AjaxController {
             $info['error'] = sprintf('%s - %s', __('Error adding user'), __('Please try again!'));
         }
 
-        return self::_lookupform($form, $info);
+        return self::_lookupform(($form ?? null), $info);
     }
 
     function addRemoteUser($bk, $id) {
@@ -400,7 +400,7 @@ class UsersAjaxAPI extends AjaxController {
     static function _lookupform($form=null, $info=array()) {
         global $thisstaff;
 
-        if (!$info or !$info['title']) {
+        if (!$info or !($info['title'] ?? null)) {
             if ($thisstaff->hasPerm(User::PERM_CREATE))
                 $info += array('title' => __('Lookup or create a user'));
             else

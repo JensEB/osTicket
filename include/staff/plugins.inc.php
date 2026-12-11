@@ -40,7 +40,7 @@
 <div class="clear"></div>
 
 <?php
-$page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+$page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
 $count = count($ost->plugins->allInstalled());
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
 $pageNav->setURL('forms.php');
@@ -71,7 +71,7 @@ foreach ($ost->plugins->allInstalled() as $p) {
         continue; ?>
     <tr>
         <td align="center"><input type="checkbox" class="ckb" name="ids[]" value="<?php echo $p->getId(); ?>"
-                <?php echo $sel?'checked="checked"':''; ?>></td>
+                <?php echo ($sel ?? null)?'checked="checked"':''; ?>></td>
         <td><a href="plugins.php?id=<?php echo $p->getId(); ?>">
         <?php echo sprintf('%s (%d)',
                 $p->getName(),

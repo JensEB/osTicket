@@ -16,7 +16,7 @@
 require('admin.inc.php');
 
 $dept=null;
-if($_REQUEST['id'] && !($dept=Dept::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($dept=Dept::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('department'));
 
     if($_POST){
@@ -40,7 +40,7 @@ if($_REQUEST['id'] && !($dept=Dept::lookup($_REQUEST['id'])))
                     $_REQUEST['a']=null;
                     $type = array('type' => 'created');
                     Signal::send('object.created', $_dept, $type);
-                }elseif(!$errors['err']){
+                }elseif(!($errors['err'] ?? null)){
                     $errors['err']=sprintf('%s %s',
                         sprintf(__('Unable to add %s.'), __('this department')),
                         __('Correct any errors below and try again.'));
@@ -221,10 +221,10 @@ if($_REQUEST['id'] && !($dept=Dept::lookup($_REQUEST['id'])))
 
 $page='departments.inc.php';
 $tip_namespace = 'staff.department';
-if ($_REQUEST['a'] && $_REQUEST['a'] == 'export') {
+if (($_REQUEST['a'] ?? null) && ($_REQUEST['a'] ?? null) == 'export') {
   if (!Dept::export($dept))
       $errors['err'] = sprintf(__('Unable to export %s.'), __('Department'));
-} elseif ($dept || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+} elseif ($dept || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
   if ($dept && ($pid=$dept->getParent()) && !$pid->isActive())
     $warn = sprintf(__('%s is assigned a %s that is not active.'), __('Department'), __('Parent Department'));
 

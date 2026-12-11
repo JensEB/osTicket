@@ -1,6 +1,6 @@
 <?php
     if ($list) {
-        $page = ($_GET['p'] && is_numeric($_GET['p'])) ? $_GET['p'] : 1;
+        $page = (($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null))) ? ($_GET['p'] ?? null) : 1;
         $count = $list->getNumItems();
         $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
         if ($list->getSortMode() == 'SortCol')
@@ -14,7 +14,7 @@
         <input type="text" placeholder="<?php echo __('Search items'); ?>"
             data-url="ajax.php/list/<?php echo $list->getId(); ?>/items/search"
             size="25" id="items-search" value="<?php
-            echo Format::htmlchars($_POST['search']); ?>"/>
+            echo Format::htmlchars(($_POST['search'] ?? null)); ?>"/>
     </div>
     <div class="pull-right">
 <?php

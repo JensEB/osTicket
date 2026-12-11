@@ -60,7 +60,7 @@ if ($user && $cfg->isAvatarsEnabled())
         if ($entry->flags & ThreadEntry::FLAG_REPLY_USER) { ?>
             <span class="label label-bare"><i class="icon-user"></i></span>
 <?php   }
-        if ($ticket && (get_class($this) != 'TaskThread' && $entry->thread_id != $ticket->getThreadId()) || $entry->getMergeData()) {
+        if (($ticket ?? null) && (get_class($this) != 'TaskThread' && $entry->thread_id != ($ticket->getThreadId() ?? null)) || $entry->getMergeData()) {
             if ($number) { ?>
                 <span data-toggle="tooltip" title="<?php echo sprintf(__('Ticket #%s'), $number); ?>" class="label label-bare"><i class="icon-code-fork"></i></span>
     <?php   }
@@ -95,7 +95,7 @@ if ($user && $cfg->isAvatarsEnabled())
     // The strangeness here is because .has_attachments is an annotation from
     // Thread::getEntries(); however, this template may be used in other
     // places such as from thread entry editing
-    $atts = isset($thread_attachments) ? $thread_attachments[$entry->id] : $entry->attachments;
+    $atts = isset($thread_attachments) ? ($thread_attachments[$entry->id] ?? null) : $entry->attachments;
     if (isset($atts) && $atts) {
 ?>
     <div class="attachments"><?php

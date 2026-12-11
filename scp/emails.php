@@ -17,7 +17,7 @@ require('admin.inc.php');
 include_once(INCLUDE_DIR.'class.email.php');
 
 $email=null;
-if ($_REQUEST['id']) {
+if (($_REQUEST['id'] ?? null)) {
     if (($email=Email::lookup((int) $_REQUEST['id']))) {
         // Get stashed errors or msg (if any)
         if (!($errors=$email->restoreErrors()))
@@ -51,7 +51,7 @@ if($_POST){
                 $_REQUEST['a']=null;
                 $type = array('type' => 'created');
                 Signal::send('object.created', $email, $type);
-            } elseif (!$errors['err']) {
+            } elseif (!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this email')),
                     __('Correct any errors below and try again.'));
@@ -106,7 +106,7 @@ if($_POST){
 
 $page='emails.inc.php';
 $tip_namespace = 'emails.email';
-if ($email || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'], 'add')))
+if ($email || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''), 'add')))
     $page='email.inc.php';
 
 $nav->setTabActive('emails');

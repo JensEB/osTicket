@@ -62,7 +62,7 @@ class Format {
                 $str.= Charset::transcode($part->text, $part->charset, $encoding);
 
             $text = $str;
-        } elseif($text[0] == '=' && function_exists('iconv_mime_decode')) {
+        } elseif(isset($text[0]) && $text[0] == '=' && function_exists('iconv_mime_decode')) {
             $text = iconv_mime_decode($text, 0, $encoding);
         } elseif(!strcasecmp($encoding, 'utf-8')
                 && function_exists('imap_utf8')) {
@@ -100,7 +100,7 @@ class Format {
 
 	static function phone($phone) {
 
-		$stripped= preg_replace("/[^0-9]/", "", $phone);
+		$stripped= preg_replace("/[^0-9]/", "", (string) $phone);
 		if(strlen($stripped) == 7)
 			return preg_replace("/([0-9]{3})([0-9]{4})/", "$1-$2",$stripped);
 		elseif(strlen($stripped) == 10)
@@ -127,7 +127,7 @@ class Format {
 
     static function truncate($string,$len,$hard=false) {
 
-        if(!$len || $len>strlen($string))
+        if(!$len || $len>strlen((string) $string))
             return $string;
 
         $string = substr($string,0,$len);
@@ -155,7 +155,9 @@ class Format {
             // Wrap the content in a <div> because libxml would use a <p>
             . "<div>$html</div>";
         $doc->encoding = 'utf-8';
-        $doc->preserveWhitespace = false;
+        // Note: the former "$doc->preserveWhitespace = false" had no effect
+        // (the property is preserveWhiteSpace) and only created a dynamic
+        // property; keep the whitespace handling unchanged.
         $doc->recover = true;
         if (false === @$doc->loadHTML($xhtml))
             return $html;
@@ -310,7 +312,9 @@ class Format {
             $styles = preg_split('/;\s*/S', html_entity_decode($attributes['style']));
             $props = array();
             foreach ($styles as $i=>&$s) {
-                @list($prop, $val) = explode(':', $s);
+                $parts = explode(':', $s);
+                $prop = $parts[0];
+                $val = $parts[1] ?? '';
                 // mPDF expands each box shadow into costly PDF shading data.
                 // Ticket HTML must not choose an unbounded shadow list.
                 if (strtolower(trim($prop)) === 'box-shadow') {
@@ -514,7 +518,7 @@ class Format {
         if (phpversion() >= '5.4.0')
             $flags |= ENT_HTML401;
 
-        return htmlspecialchars_decode($var, $flags);
+        return htmlspecialchars_decode((string) $var, $flags);
     }
 
     static function http_query_string(string $query, ?array $filter = null) {
@@ -532,6 +536,9 @@ class Format {
     //Format text for display..
     static function display($text, $inline_images=true, $balance=true, $imageOptions=array()) {
         global $cfg;
+
+        if ($text === null)
+            $text = '';
 
         // Exclude external images?
         $exclude = !$cfg->allowExternalImages();
@@ -715,6 +722,8 @@ class Format {
 
     static function viewableImages($html, $options=array(), $format=false,
             $attachmentReferences=null) {
+        if ($html === null)
+            $html = '';
         if ($format || $attachmentReferences !== null)
             $html = self::sanitize($html, false, false, $attachmentReferences !== null);
 
@@ -1097,7 +1106,7 @@ class Format {
     /* static */
     static function slugify($text) {
         // convert special characters to entities
-        $text = htmlentities($text, ENT_NOQUOTES, 'UTF-8');
+        $text = htmlentities((string) $text, ENT_NOQUOTES, 'UTF-8');
 
         // removes entity suffixes, leaving only un-accented characters
         $text = preg_replace('~&([A-Za-z])(?:acute|cedil|circ|grave|orn|ring|slash|th|tilde|uml);~', '$1', $text);
@@ -1142,9 +1151,9 @@ class Format {
             return array('data'=>$data, 'type'=>'text/plain');
 
         $data = substr($data, 5);
-        list($meta, $contents) = explode(",", $data, 2);
+        list($meta, $contents) = explode(",", $data, 2) + array('', '');
         if ($meta)
-            list($type, $extra) = explode(";", $meta, 2);
+            list($type, $extra) = explode(";", $meta, 2) + array(null, '');
         else
             $extra = '';
         if (!isset($type) || !$type)
@@ -1311,6 +1320,7 @@ implements TemplateVariable {
     var $datetime;
     var $fromdb;
     var $format;
+    var $user;
 
     function __construct($date,  $options=array()) {
 

@@ -45,7 +45,7 @@ elseif ($thisclient) {
     }
 }
 
-if ($user && $_POST) {
+if (($user ?? null) && $_POST) {
     if ($acct = $thisclient->getAccount()) {
        $acct->update($_POST, $errors);
     }

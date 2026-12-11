@@ -140,7 +140,7 @@ if (osTicket::is_ie())
             <div id="msg_error"><?php echo $errors['err']; ?></div>
         <?php }elseif($msg) { ?>
             <div id="msg_notice"><?php echo $msg; ?></div>
-        <?php }elseif($warn) { ?>
+        <?php }elseif(($warn ?? null)) { ?>
             <div id="msg_warning"><?php echo $warn; ?></div>
         <?php }
         foreach (Messages::getMessages() as $M) { ?>

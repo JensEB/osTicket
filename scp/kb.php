@@ -17,7 +17,7 @@ require('staff.inc.php');
 require_once(INCLUDE_DIR.'class.faq.php');
 
 $category=null;
-if($_REQUEST['cid'] && !($category=Category::lookup($_REQUEST['cid'])))
+if(($_REQUEST['cid'] ?? null) && !($category=Category::lookup(($_REQUEST['cid'] ?? null))))
     $errors['err']=__('Unknown or invalid FAQ category');
 
 $inc='faq-categories.inc.php'; //KB landing page.

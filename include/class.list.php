@@ -336,7 +336,7 @@ class DynamicList extends VerySimpleModel implements CustomList {
         foreach ($this->getConfigurationForm()->getFields() as $f) {
             if (in_array($f->get('type'), array('text', 'datetime', 'phone')))
                 $prop_fields[] = $f;
-            if (strpos($f->get('type'), 'list-') === 0)
+            if (strpos((string) $f->get('type'), 'list-') === 0)
                 $prop_fields[] = $f;
 
             // 4 property columns max
@@ -921,7 +921,7 @@ class TicketStatusList extends CustomListHandler {
         $filters =  array();
         if ($criteria['enabled'])
             $filters['mode__hasbit'] = TicketStatus::ENABLED;
-        if ($criteria['states'] && is_array($criteria['states']))
+        if (($criteria['states'] ?? null) && is_array(($criteria['states'] ?? null)))
             $filters['state__in'] = $criteria['states'];
         else
             $filters['state__isnull'] = false;
@@ -1104,7 +1104,7 @@ class TicketStatusList extends CustomListHandler {
         foreach ($this->getConfigurationForm()->getFields() as $f) {
             if (in_array($f->get('type'), array('state', 'text', 'datetime', 'phone')))
                 $prop_fields[] = $f;
-            elseif (strpos($f->get('type'), 'list-') === 0)
+            elseif (strpos((string) $f->get('type'), 'list-') === 0)
                 $prop_fields[] = $f;
             elseif ($f->get('name') == 'description')
                 $prop_fields[] = $f;
@@ -1381,7 +1381,7 @@ implements CustomListItem, TemplateVariable, Searchable {
                             $this->_settings[$id][$this->get('state')] = $this->get('state');
                             break;
                         default:
-                            if (!$this->_settings[$id] && $this->_settings[$name])
+                            if (!($this->_settings[$id] ?? null) && ($this->_settings[$name] ?? null))
                                 $this->_settings[$id] = $this->_settings[$name];
                     }
                 }

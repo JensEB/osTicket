@@ -62,7 +62,7 @@ if ($agent->hasPerm(Task::PERM_DELETE, false)) {
             ));
 }
 if ($actions && isset($options['status'])) {
-    $more = $options['morelabel'] ?: __('More');
+    $more = ($options['morelabel'] ?? null) ?: __('More');
     ?>
     <span
         class="action-button"
@@ -78,13 +78,13 @@ if ($actions && isset($options['status'])) {
         <ul>
     <?php foreach ($actions as $a => $action) { ?>
             <li <?php
-                if ($action['class'])
+                if (($action['class'] ?? null))
                     echo sprintf("class='%s'", $action['class']); ?> >
                 <a class="no-pjax tasks-action"
                     <?php
-                    if ($action['dialog'])
+                    if (($action['dialog'] ?? null))
                         echo sprintf("data-dialog-config='%s'", $action['dialog']);
-                    if ($action['redirect'])
+                    if (($action['redirect'] ?? null))
                         echo sprintf("data-redirect='%s'", $action['redirect']);
                     ?>
                     href="<?php

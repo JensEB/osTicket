@@ -6,12 +6,12 @@
         echo $ticket->getId(); ?>#merge" name="merge" method="post" enctype="multipart/form-data">
         <?php csrf_token(); ?>
         <input type="hidden" name="id" value="<?php echo $ticket->getId(); ?>">
-        <input type="hidden" name="msgId" value="<?php echo $msgId; ?>">
+        <input type="hidden" name="msgId" value="<?php echo ($msgId ?? null); ?>">
         <input type="hidden" name="a" value="mergeticket">
         <input type="hidden" name="lockCode" value="<?php echo $mylock ? $mylock->getCode() : ''; ?>">
         <table style="width:100%" border="0" cellspacing="0" cellpadding="3">
             <?php
-            if ($errors['merge']) {?>
+            if (($errors['merge'] ?? null)) {?>
             <tr>
                 <td width="120px">&nbsp;</td>
                 <td class="error"><?php echo $errors['merge']; ?>&nbsp;</td>
@@ -70,7 +70,7 @@
                                 if($T['ticket_id'] == $ticket->getId())
                                     continue;
 
-                                $selected = $info['parentTicket'] == $T['ticket_id'] ? ' selected' : '';
+                                $selected = ($info['parentTicket'] ?? null) == $T['ticket_id'] ? ' selected' : '';
                                 echo '<option value="'.$T['ticket_id'].'"'.$selected.'>'
                                     .$T['number'].': '.$T['cdata__subject']
                                     .'</option>';
@@ -101,13 +101,13 @@
                 <td>
                     <div>
                         <label class="inline checkbox">
-                            <input type="checkbox" name="ignoreDiffOwner" <?php echo $info['ignoreDiffOwner']?'checked="checked"':''; ?> >
+                            <input type="checkbox" name="ignoreDiffOwner" <?php echo ($info['ignoreDiffOwner'] ?? null)?'checked="checked"':''; ?> >
                             <?php echo __('Allow different ticket owner'); ?>.
                         </label>
                     </div>
                     <div>
                         <label class="inline checkbox">
-                            <input type="checkbox" name="deleteTicket" <?php echo $info['deleteTicket']?'checked="checked"':''; ?> >
+                            <input type="checkbox" name="deleteTicket" <?php echo ($info['deleteTicket'] ?? null)?'checked="checked"':''; ?> >
                             <?php echo __('Delete this Ticket after merging'); ?>.
                         </label>
                     </div>

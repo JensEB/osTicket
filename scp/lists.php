@@ -6,9 +6,9 @@ require_once(INCLUDE_DIR.'class.list.php');
 $list=null;
 $criteria=array();
 $redirect = false;
-if ($_REQUEST['id'])
+if (($_REQUEST['id'] ?? null))
     $criteria['id'] = $_REQUEST['id'];
-elseif ($_REQUEST['type'])
+elseif (($_REQUEST['type'] ?? null))
     $criteria['type'] = $_REQUEST['type'];
 
 if ($criteria) {
@@ -49,7 +49,7 @@ if($_POST) {
                     $fields = $form->getDynamicFields();
                     foreach ($fields as $field) {
                         $id = $field->get('id');
-                        if ($info["delete-prop-$id"] == 'on' && $field->isDeletable()) {
+                        if (($info["delete-prop-$id"] ?? null) == 'on' && $field->isDeletable()) {
                             $fields->remove($field);
                             // Don't bother updating the field
                             continue;
@@ -76,7 +76,7 @@ if($_POST) {
                             # notrans (not shown)
                             $errors["field-$id"] = 'Field has validation errors';
                         // Keep track of the last sort number
-                        $max_sort = max($max_sort, $field->get('sort'));
+                        $max_sort = max(($max_sort ?? null), $field->get('sort'));
                     }
                 }
 
@@ -160,7 +160,7 @@ if($_POST) {
             break;
     }
 
-    if ($form) {
+    if (($form ?? null)) {
         for ($i=0; isset($info["prop-sort-new-$i"]); $i++) {
             if (!$info["prop-label-new-$i"])
                 continue;
@@ -187,14 +187,14 @@ if ($redirect)
     Http::redirect($redirect);
 
 $page='dynamic-lists.inc.php';
-if($list && !strcasecmp(@$_REQUEST['a'],'items') && isset($_SERVER['HTTP_X_PJAX'])) {
+if($list && !strcasecmp(($_REQUEST['a'] ?? ''),'items') && isset($_SERVER['HTTP_X_PJAX'])) {
     $page='templates/list-items.tmpl.php';
     $pjax_container = @$_SERVER['HTTP_X_PJAX_CONTAINER'];
     require(STAFFINC_DIR.$page);
     // Don't emit the header
     return;
 }
-if($list || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($list || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
     $page='dynamic-list.inc.php';
     $ost->addExtraHeader('<meta name="tip-namespace" content="manage.custom_list" />',
         "$('#content').data('tipNamespace', 'manage.custom_list');");

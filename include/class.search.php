@@ -25,6 +25,7 @@ require_once INCLUDE_DIR . 'class.role.php';
 require_once INCLUDE_DIR . 'class.list.php';
 require_once INCLUDE_DIR . 'class.queue.php';
 
+#[\AllowDynamicProperties]
 abstract class SearchBackend {
     static $id = false;
     static $registry = array();
@@ -147,7 +148,7 @@ class SearchInterface {
 
         case $model instanceof User:
             $cdata = array();
-            foreach ($model->getDynamicData($false) as $e)
+            foreach ($model->getDynamicData(($false ?? null)) as $e)
                 foreach ($e->getAnswers() as $tag=>$a)
                     if ($tag != 'subject' && ($v = $a->getSearchable()))
                         $cdata[] = $v;
@@ -1227,7 +1228,7 @@ class AdvancedSearchSelectionField extends ChoiceField {
 }
 
 class HelpTopicChoiceField extends AdvancedSearchSelectionField {
-    static $_topics;
+    var $_topics;
 
     function hasIdValue() {
         return true;
@@ -1245,7 +1246,7 @@ class HelpTopicChoiceField extends AdvancedSearchSelectionField {
 }
 
 class SLAChoiceField extends AdvancedSearchSelectionField {
-    static $_slas;
+    var $_slas;
 
     function hasIdValue() {
         return true;
@@ -1262,13 +1263,13 @@ class SLAChoiceField extends AdvancedSearchSelectionField {
 require_once INCLUDE_DIR . 'class.dept.php';
 class DepartmentChoiceField extends AdvancedSearchSelectionField {
     static $_depts;
-    static $_alldepts;
+    var $_alldepts;
     var $_choices;
 
     function getDepts($criteria=array()) {
         global $thisstaff;
 
-        $staff = $criteria['staff'];
+        $staff = ($criteria['staff'] ?? null);
         $depts = array();
         if ($staff)
             foreach ($staff->getDepartmentNames(true) as $id => $name)
@@ -1285,7 +1286,7 @@ class DepartmentChoiceField extends AdvancedSearchSelectionField {
         $config = $this->getConfiguration();
 
         $criteria = array(
-                'staff' => $config['staff'] ?: $thisstaff
+                'staff' => ($config['staff'] ?? null) ?: $thisstaff
                 );
         if (!isset($this->_choices))
             $this->_choices = $this->getDepts($criteria);

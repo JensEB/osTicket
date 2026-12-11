@@ -16,7 +16,8 @@
 require_once('client.inc.php');
 if(is_object($ost) && $ost->isSystemOnline()) {
     @header('Location: index.php'); //Redirect if the system is online.
-    include('index.php');
+    // No include('index.php') here: it would include client.inc.php a
+    // second time (constants already defined)
     exit;
 }
 $nav=null;

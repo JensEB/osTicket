@@ -19,7 +19,7 @@ require('admin.inc.php');
 require_once INCLUDE_DIR . 'class.report.php';
 
 $staff=null;
-if($_REQUEST['id'] && !($staff=Staff::lookup($_REQUEST['id'])))
+if(($_REQUEST['id'] ?? null) && !($staff=Staff::lookup(($_REQUEST['id'] ?? null))))
     $errors['err']=sprintf(__('%s: Unknown or invalid ID.'), __('agent'));
 
 if($_POST){
@@ -54,7 +54,7 @@ if($_POST){
                 $type = array('type' => 'created');
                 Signal::send('object.created', $staff, $type);
                 $_REQUEST['a']=null;
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this agent')),
                     __('Correct any errors below and try again.'));
@@ -179,11 +179,11 @@ if($_POST){
 
 $page='staffmembers.inc.php';
 $tip_namespace = 'staff.agent';
-if($staff || ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'add'))) {
+if($staff || (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'add'))) {
   if ($staff && ($pdept=$staff->getDept()) && !$pdept->isActive())
     $warn = sprintf(__('%s is assigned a %s that is not active.'), __('Agent'), __('Primary Department'));
     $page='staff.inc.php';
-} elseif ($_REQUEST['a'] && !strcasecmp($_REQUEST['a'],'export')) {
+} elseif (($_REQUEST['a'] ?? null) && !strcasecmp(($_REQUEST['a'] ?? ''),'export')) {
     if (!Staff::export())
         $errors['err'] = sprintf(__('Unable to export %s.'), __('Agents'));
 }

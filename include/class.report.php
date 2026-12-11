@@ -40,7 +40,7 @@ class OverviewReport {
         global $cfg;
 
         $this->start = Format::sanitize($start);
-        $this->end = array_key_exists($end, self::$end_choices) ? $end : 'now';
+        $this->end = array_key_exists((string) $end, self::$end_choices) ? $end : 'now';
         $this->format = $format ?: $cfg->getDateFormat(true);
     }
 
@@ -222,7 +222,7 @@ class OverviewReport {
         switch ($group) {
         case 'dept':
             $headers = array(__('Department'));
-            $header = function($row) { return Dept::getLocalNameById($row['dept_id'], $row['dept__name']); };
+            $header = function($row) { return Dept::getLocalNameById(($row['dept_id'] ?? null), $row['dept__name']); };
             $pk = 'dept__id';
             $stats = $stats
                 ->filter(array('dept_id__in' => $thisstaff->getDepts()))
@@ -300,10 +300,10 @@ class OverviewReport {
           }
 
             $T = $timings[$R[$pk]];
-            $rows[] = array($header($R) . $status, $R['Opened'], $R['Assigned'],
+            $rows[] = array($header($R) . ($status ?? null), $R['Opened'], $R['Assigned'],
                 $R['Overdue'], $R['Closed'], $R['Reopened'], $R['Deleted'],
-                number_format($T['ServiceTime'], 1),
-                number_format($T['ResponseTime'], 1));
+                number_format((float) $T['ServiceTime'], 1),
+                number_format((float) $T['ResponseTime'], 1));
         }
         return array("columns" => array_merge($headers, $dash_headers),
                      "data" => $rows);

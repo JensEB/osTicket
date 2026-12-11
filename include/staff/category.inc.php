@@ -41,7 +41,7 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['description', 'no
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
  <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
- <input type="hidden" name="id" value="<?php echo $info['id']; ?>">
+ <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo $title; ?>
      <?php if (isset($info['name'])) { ?><small>
     — <?php echo $info['name']; ?></small>
@@ -52,13 +52,13 @@ $info = Format::htmlchars(array_diff_key($values, array_flip(['description', 'no
     <div style="margin:8px 0"><strong><?php echo __('Category Type');?>:</strong>
         <span class="error">*</span></div>
     <div style="margin-left:5px">
-    <input type="radio" name="ispublic" value="2" <?php echo $info['ispublic']==2?'checked="checked"':''; ?>><b><?php echo __('Featured');?></b> <?php echo __('(on front-page sidebar)');?>
+    <input type="radio" name="ispublic" value="2" <?php echo ($info['ispublic'] ?? null)==2?'checked="checked"':''; ?>><b><?php echo __('Featured');?></b> <?php echo __('(on front-page sidebar)');?>
     <br/>
-    <input type="radio" name="ispublic" value="1" <?php echo $info['ispublic']==1?'checked="checked"':''; ?>><b><?php echo __('Public');?></b> <?php echo __('(publish)');?>
+    <input type="radio" name="ispublic" value="1" <?php echo ($info['ispublic'] ?? null)==1?'checked="checked"':''; ?>><b><?php echo __('Public');?></b> <?php echo __('(publish)');?>
     <br/>
-    <input type="radio" name="ispublic" value="0" <?php echo !$info['ispublic']?'checked="checked"':''; ?>><?php echo __('Private');?> <?php echo __('(internal)');?>
+    <input type="radio" name="ispublic" value="0" <?php echo !($info['ispublic'] ?? null)?'checked="checked"':''; ?>><?php echo __('Private');?> <?php echo __('(internal)');?>
     <br/>
-    <div class="error"><?php echo $errors['ispublic']; ?></div>
+    <div class="error"><?php echo ($errors['ispublic'] ?? null); ?></div>
     </div>
 
 <div style="margin-top:20px"></div>
@@ -94,7 +94,7 @@ if (count($langs) > 1) { ?>
     $cname = 'name';
     $dname = 'description';
     if ($tag == $cfg->getPrimaryLanguage()) {
-        $category = $info[$cname];
+        $category = ($info[$cname] ?? null);
         $desc = $values[$dname] ?? '';
     }
     else {
@@ -106,7 +106,7 @@ if (count($langs) > 1) { ?>
     <div class="tab_content <?php
         if ($code != $cfg->getPrimaryLanguage()) echo "hidden";
       ?>" id="lang-<?php echo $tag; ?>"
-      <?php if ($i['direction'] == 'rtl') echo 'dir="rtl" class="rtl"'; ?>
+      <?php if (($i['direction'] ?? null) == 'rtl') echo 'dir="rtl" class="rtl"'; ?>
     >
     <div style="padding-bottom:8px;">
         <b><?php echo __('Parent');?></b>:
@@ -141,13 +141,13 @@ if (count($langs) > 1) { ?>
     </div>
     <input type="text" size="70" style="font-size:110%;width:100%;box-sizing:border-box"
         name="<?php echo $cname; ?>" value="<?php echo $category; ?>">
-    <div class="error"><?php echo $errors['name']; ?></div>
+    <div class="error"><?php echo ($errors['name'] ?? null); ?></div>
 
     <div style="padding:8px 0;">
         <b><?php echo __('Category Description');?></b>:
         <span class="error">*</span>
         <div class="faded"><?php echo __('Summary of the category.');?></div>
-        <div class="error"><?php echo $errors['description']; ?></div>
+        <div class="error"><?php echo ($errors['description'] ?? null); ?></div>
     </div>
     <textarea class="richtext" name="<?php echo $dname; ?>" cols="21" rows="12"
         style="width:100%;"><?php

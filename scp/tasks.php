@@ -17,7 +17,7 @@ require_once(INCLUDE_DIR.'class.export.php');
 
 $page = '';
 $task = null; //clean start.
-if ($_REQUEST['id']) {
+if (($_REQUEST['id'] ?? null)) {
     if (!($task=Task::lookup($_REQUEST['id'])))
          $errors['err'] = sprintf(__('%s: Unknown or invalid ID.'), __('task'));
     elseif (!$task->checkStaffPerm($thisstaff)) {
@@ -108,7 +108,7 @@ if($_POST && !$errors):
             $errors['err']=__('Unknown action');
         endswitch;
 
-        switch(strtolower($_POST['do'])):
+        switch(strtolower(($_POST['do'] ?? ''))):
           case 'addcc':
               $errors = array();
               if (!$role->hasPerm(Ticket::PERM_EDIT)) {
@@ -140,7 +140,7 @@ if (isset($_GET['clear_filter']))
 
 if (!$task) {
     $queue_key = sprintf('::Q:%s', ObjectModel::OBJECT_TYPE_TASK);
-    $queue_name = strtolower($_GET['status'] ?: $_GET['a']);
+    $queue_name = strtolower(($_GET['status'] ?? '') ?: ($_GET['a'] ?? ''));
     if (!$queue_name && isset($_SESSION[$queue_key]))
         $queue_name = $_SESSION[$queue_key];
 
@@ -165,7 +165,7 @@ $nav->addSubMenu(array('desc'=>$open_name.' ('.number_format($stats['open']).')'
                        'title'=>__('Open Tasks'),
                        'href'=>'tasks.php?status=open',
                        'iconclass'=>'Ticket'),
-                    ((!$_REQUEST['status'] && !isset($_SESSION['advsearch:tasks'])) || $_REQUEST['status']=='open'));
+                    ((!($_REQUEST['status'] ?? null) && !isset($_SESSION['advsearch:tasks'])) || ($_REQUEST['status'] ?? null)=='open'));
 
 if ($stats['assigned']) {
 
@@ -173,7 +173,7 @@ if ($stats['assigned']) {
                            'title'=>__('Assigned Tasks'),
                            'href'=>'tasks.php?status=assigned',
                            'iconclass'=>'assignedTickets'),
-                        ($_REQUEST['status']=='assigned'));
+                        (($_REQUEST['status'] ?? null)=='assigned'));
 }
 
 if ($stats['overdue']) {
@@ -205,7 +205,7 @@ if ($thisstaff->hasPerm(TaskModel::PERM_CREATE, false)) {
                                'data-dialog-config' => '{"size":"large"}'
                                )
                            ),
-                        ($_REQUEST['a']=='open'));
+                        (($_REQUEST['a'] ?? null)=='open'));
 }
 
 
@@ -218,21 +218,21 @@ if($task) {
     $ost->setPageTitle(sprintf(__('Task #%s'),$task->getNumber()));
     $nav->setActiveSubMenu(-1);
     $inc = 'task-view.inc.php';
-    if ($_REQUEST['a']=='edit'
+    if (($_REQUEST['a'] ?? null)=='edit'
             && $task->checkStaffPerm($thisstaff, TaskModel::PERM_EDIT)) {
         $inc = 'task-edit.inc.php';
         if (!$forms) $forms=DynamicFormEntry::forObject($task->getId(), 'A');
         // Auto add new fields to the entries
         foreach ($forms as $f) $f->addMissingFields();
-    } elseif($_REQUEST['a'] == 'print' && !$task->pdfExport($_REQUEST['psize']))
+    } elseif(($_REQUEST['a'] ?? null) == 'print' && !$task->pdfExport($_REQUEST['psize']))
         $errors['err'] = __('Unable to print to PDF.')
             .' '.__('Internal error occurred');
 } else {
 	$inc = 'tasks.inc.php';
-    if ($_REQUEST['a']=='open' &&
+    if (($_REQUEST['a'] ?? null)=='open' &&
             $thisstaff->hasPerm(Task::PERM_CREATE, false))
         $inc = 'task-open.inc.php';
-    elseif($_REQUEST['a'] == 'export') {
+    elseif(($_REQUEST['a'] ?? null) == 'export') {
         $ts = date('Ymd');
         if (!($query=$_SESSION[':Q:tasks']))
             $errors['err'] = __('Query token not found');
@@ -242,11 +242,11 @@ if($task) {
     }
 
     //Clear active submenu on search with no status
-    if($_REQUEST['a']=='search' && !$_REQUEST['status'])
+    if(($_REQUEST['a'] ?? null)=='search' && !$_REQUEST['status'])
         $nav->setActiveSubMenu(-1);
 
     //set refresh rate if the user has it configured
-    if(!$_POST && !$_REQUEST['a'] && ($min=$thisstaff->getRefreshRate())) {
+    if(!$_POST && !($_REQUEST['a'] ?? null) && ($min=$thisstaff->getRefreshRate())) {
         $js = "clearTimeout(window.task_refresh);
                window.task_refresh = setTimeout($.refreshTaskView,"
             .($min*60000).");";

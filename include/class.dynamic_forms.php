@@ -267,7 +267,7 @@ class DynamicForm extends VerySimpleModel {
                 return false;
         }
         // New translations (?)
-        if ($vars['trans'] && is_array($vars['trans'])) {
+        if (($vars['trans'] ?? null) && is_array(($vars['trans'] ?? null))) {
             foreach ($vars['trans'] as $lang=>$parts) {
                 if (!Internationalization::isLanguageEnabled($lang))
                     continue;
@@ -857,7 +857,7 @@ class DynamicFormField extends VerySimpleModel {
 
     function setRequirementMode($mode) {
         $modes = $this->getAllRequirementModes();
-        if (!isset($modes[$mode]))
+        if ($mode === null || !isset($modes[$mode]))
             return false;
 
         $info = $modes[$mode];
@@ -1048,7 +1048,7 @@ class DynamicFormEntry extends VerySimpleModel {
             $fields = $this->getFields();
             if (isset($this->extra)) {
                 $x = JsonDataParser::decode($this->extra) ?: array();
-                foreach ($x['disable'] ?: array() as $id) {
+                foreach (($x['disable'] ?? []) ?: array() as $id) {
                     unset($fields[$id]);
                 }
             }
@@ -1494,6 +1494,7 @@ class DynamicFormEntryAnswer extends VerySimpleModel {
     }
 
     function getSearchable($include_label=false) {
+        $label = '';
         if ($include_label)
             $label = Format::searchable($this->getField()->getLabel()) . " ";
         return sprintf("%s%s", $label,
@@ -1539,6 +1540,8 @@ class DynamicFormEntryAnswer extends VerySimpleModel {
 
 class SelectionField extends FormField {
     static $widget = 'ChoicesWidget';
+
+    var $_choices;
 
     function getListId() {
         list(,$list_id) = explode('-', $this->get('type'));

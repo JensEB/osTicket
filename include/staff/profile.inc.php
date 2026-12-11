@@ -64,8 +64,8 @@ if ($avatar->isChangeable()) { ?>
             <input type="text" size="20" maxlength="64" style="width: 145px" name="lastname"
               value="<?php echo Format::htmlchars($staff->lastname); ?>"
               placeholder="<?php echo __("Last Name"); ?>" />
-            <div class="error"><?php echo $errors['firstname']; ?></div>
-            <div class="error"><?php echo $errors['lastname']; ?></div>
+            <div class="error"><?php echo ($errors['firstname'] ?? null); ?></div>
+            <div class="error"><?php echo ($errors['lastname'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -74,7 +74,7 @@ if ($avatar->isChangeable()) { ?>
             <input type="email" size="40" maxlength="64" style="width: 300px" name="email"
               value="<?php echo Format::htmlchars($staff->email); ?>"
               placeholder="<?php echo __('e.g. me@mycompany.com'); ?>" />
-            <div class="error"><?php echo $errors['email']; ?></div>
+            <div class="error"><?php echo ($errors['email'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -85,8 +85,8 @@ if ($avatar->isChangeable()) { ?>
             <?php echo __('Ext');?>
             <input type="text" size="5" name="phone_ext"
               value="<?php echo Format::htmlchars($staff->phone_ext); ?>">
-            <div class="error"><?php echo $errors['phone']; ?></div>
-            <div class="error"><?php echo $errors['phone_ext']; ?></div>
+            <div class="error"><?php echo ($errors['phone'] ?? null); ?></div>
+            <div class="error"><?php echo ($errors['phone_ext'] ?? null); ?></div>
           </td>
         </tr>
         <tr>
@@ -94,7 +94,7 @@ if ($avatar->isChangeable()) { ?>
           <td>
             <input type="tel" size="18" name="mobile" class="auto mobile"
               value="<?php echo Format::htmlchars($staff->mobile); ?>" />
-            <div class="error"><?php echo $errors['mobile']; ?></div>
+            <div class="error"><?php echo ($errors['mobile'] ?? null); ?></div>
           </td>
         </tr>
         </table></div></td></tr>
@@ -126,7 +126,7 @@ if ($avatar->isChangeable()) { ?>
             </button>
 <?php } ?>
             <i class="offset help-tip icon-question-sign" href="#username"></i>
-            <div class="error"><?php echo $errors['username']; ?></div>
+            <div class="error"><?php echo ($errors['username'] ?? null); ?></div>
           </td>
         </tr>
 
@@ -148,7 +148,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
               }
              foreach ($bks as $bk) {
                  $configuration = $staff->get2FAConfig($bk->getId());
-                 $configured = $configuration['verified'];
+                 $configured = ($configuration['verified'] ?? null);
                  ?>
               <option id="<?php echo $bk->getId(); ?>"
                       value="<?php echo $bk->getId(); ?>" <?php
@@ -168,7 +168,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
               <i class="icon-gear"></i> <?php echo __('Configure Options'); ?>
             </button>
             <i class="offset help-tip icon-question-sign" href="#config2fa"></i>
-            <div class="error"><?php echo $errors['default_2fa']; ?></div>
+            <div class="error"><?php echo ($errors['default_2fa'] ?? null); ?></div>
           </td>
         </tr>
 <?php
@@ -265,7 +265,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['default_from_name']; ?></div>
+                <div class="error"><?php echo ($errors['default_from_name'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -312,7 +312,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['thread_view_order']; ?></div>
+                <div class="error"><?php echo ($errors['thread_view_order'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -331,7 +331,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['default_signature_type']; ?></div>
+                <div class="error"><?php echo ($errors['default_signature_type'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -349,7 +349,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['default_paper_size']; ?></div>
+                <div class="error"><?php echo ($errors['default_paper_size'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -366,7 +366,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['reply_redirect']; ?></div>
+                <div class="error"><?php echo ($errors['reply_redirect'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -383,7 +383,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['img_att_view']; ?></div>
+                <div class="error"><?php echo ($errors['img_att_view'] ?? null); ?></div>
             </td>
         </tr>
         <tr>
@@ -401,7 +401,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                   }
                   ?>
                 </select>
-                <div class="error"><?php echo $errors['editor_spacing']; ?></div>
+                <div class="error"><?php echo ($errors['editor_spacing'] ?? null); ?></div>
             </td>
         </tr>
       </tbody>
@@ -418,7 +418,7 @@ if (($bks=Staff2FABackend::allRegistered())) {
                 $TZ_NAME = 'timezone';
                 $TZ_TIMEZONE = $staff->timezone;
                 include STAFFINC_DIR.'templates/timezone.tmpl.php'; ?>
-                <div class="error"><?php echo $errors['timezone']; ?></div>
+                <div class="error"><?php echo ($errors['timezone'] ?? null); ?></div>
             </td>
         </tr>
         <tr><td><?php echo __('Time Format');?>:</td>

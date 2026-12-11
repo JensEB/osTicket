@@ -11,27 +11,27 @@ $sortOptions=array(
         'type'=>'type');
 
 $orderWays=array('DESC'=>'-','ASC'=>'');
-$sort=($_REQUEST['sort'] && $sortOptions[strtolower($_REQUEST['sort'])])?strtolower($_REQUEST['sort']):'name';
+$sort=(($_REQUEST['sort'] ?? null) && ($sortOptions[strtolower($_REQUEST['sort'])] ?? null))?strtolower(($_REQUEST['sort'] ?? '')):'name';
 //Sorting options...
 if($sort && $sortOptions[$sort]) {
     $pages = $pages->order_by(
-        $orderWays[strtoupper($_REQUEST['order'])] ?: ''
+        (($orderWays[strtoupper((string) ($_REQUEST['order'] ?? ''))] ?? null) ?: '')
         . $sortOptions[$sort]);
 }
 
 $x=$sort.'_sort';
-$$x=' class="'.strtolower($order).'" ';
+$$x=' class="'.strtolower(($order ?? '')).'" ';
 
 $total = $pages->count();
-$page=($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page=(($_GET['p'] ?? null) && is_numeric(($_GET['p'] ?? null)))?($_GET['p'] ?? null):1;
 $pageNav=new Pagenate($total, $page, PAGE_LIMIT);
 $qstr = '&amp;'. Http::build_query($qs);
-$qstr .= '&amp;order='.($order=='DESC' ? 'ASC' : 'DESC');
-$qs += array('sort' => $_REQUEST['sort'], 'order' => $_REQUEST['order']);
+$qstr .= '&amp;order='.(($order ?? null)=='DESC' ? 'ASC' : 'DESC');
+$qs += array('sort' => ($_REQUEST['sort'] ?? null), 'order' => ($_REQUEST['order'] ?? null));
 $pageNav->setURL('pages.php', $qs);
 //Ok..lets roll...create the actual query
 if ($total)
-    $showing=$pageNav->showing().' '._N('site page','site pages', $num);
+    $showing=$pageNav->showing().' '._N('site page','site pages', ($num ?? null));
 else
     $showing=__('No pages found!');
 
@@ -84,11 +84,11 @@ else
     <thead>
         <tr>
             <th width="4%">&nbsp;</th>
-            <th width="35%"><a <?php echo $name_sort; ?> href="pages.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name'); ?></a></th>
-            <th width="10%"><a  <?php echo $type_sort; ?> href="pages.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type'); ?></a></th>
-            <th width="16%"><a  <?php echo $status_sort; ?> href="pages.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status'); ?></a></th>
-            <th width="15%" nowrap><a  <?php echo $created_sort; ?>href="pages.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added'); ?></a></th>
-            <th width="20%" nowrap><a  <?php echo $updated_sort; ?>href="pages.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated'); ?></a></th>
+            <th width="35%"><a <?php echo ($name_sort ?? null); ?> href="pages.php?<?php echo $qstr; ?>&sort=name"><?php echo __('Name'); ?></a></th>
+            <th width="10%"><a  <?php echo ($type_sort ?? null); ?> href="pages.php?<?php echo $qstr; ?>&sort=type"><?php echo __('Type'); ?></a></th>
+            <th width="16%"><a  <?php echo ($status_sort ?? null); ?> href="pages.php?<?php echo $qstr; ?>&sort=status"><?php echo __('Status'); ?></a></th>
+            <th width="15%" nowrap><a  <?php echo ($created_sort ?? null); ?>href="pages.php?<?php echo $qstr; ?>&sort=created"><?php echo __('Date Added'); ?></a></th>
+            <th width="20%" nowrap><a  <?php echo ($updated_sort ?? null); ?>href="pages.php?<?php echo $qstr; ?>&sort=updated"><?php echo __('Last Updated'); ?></a></th>
         </tr>
     </thead>
     <tbody>

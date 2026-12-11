@@ -49,7 +49,7 @@ namespace osTicket\Session {
         }
 
         static public function factory(string $bk, array $options = []) {
-            list ($bk, $handler, $secondary) = explode(':', $bk);
+            list ($bk, $handler, $secondary) = explode(':', $bk) + [null, null, null];
             if (!($backend=self::getBackend($bk)))
                 throw new Exception('Unknown Session Backend: '.$bk);
 
@@ -272,14 +272,17 @@ namespace osTicket\Session {
             $this->maxlife = $maxlife;
         }
 
+        #[\ReturnTypeWillChange]
         public function open($save_path, $session_name) {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function close() {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function write($id, $data) {
             // Last chance session update - returns true if update is done
             if ($this->onEvent('close'))
@@ -287,21 +290,26 @@ namespace osTicket\Session {
             return $this->update($id, $data);
         }
 
+        #[\ReturnTypeWillChange]
         public function validateId($id) {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function updateTimestamp($id, $data) {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function gc($maxlife) {
            $this->cleanup();
         }
 
+        #[\ReturnTypeWillChange]
         abstract function read($id);
         abstract function update($id, $data);
         abstract function expire($id, $ttl);
+        #[\ReturnTypeWillChange]
         abstract function destroy($id);
         abstract function cleanup();
     }
@@ -330,6 +338,7 @@ namespace osTicket\Session {
             return $this->getRecord($id, true);
         }
 
+        #[\ReturnTypeWillChange]
         public function read($id) {
             // we're auto creating the record if it doesn't exist so we can
             // have a new cached recoed on write/update.
@@ -385,6 +394,7 @@ namespace osTicket\Session {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function destroy($id) {
             if (!($this->destroyRecord($id)))
                 return false;
@@ -551,6 +561,7 @@ namespace osTicket\Session {
      *
      */
     class NoopSessionStorageBackend extends AbstractSessionHandler {
+        #[\ReturnTypeWillChange]
         public function read($id) {
             return "";
         }
@@ -563,10 +574,12 @@ namespace osTicket\Session {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function destroy($id) {
             return true;
         }
 
+        #[\ReturnTypeWillChange]
         public function gc($maxlife) {
             return true;
         }

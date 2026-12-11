@@ -6,11 +6,11 @@ if (!defined('OSTSCPINC') || !$thisstaff
 $info=array();
 $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
 
-if ($_SESSION[':form-data'] && !$_GET['tid'])
+if (($_SESSION[':form-data'] ?? null) && !$_GET['tid'])
   unset($_SESSION[':form-data']);
 
 //  Use thread entry to seed the ticket
-if (!$user && $_GET['tid'] && ($entry = ThreadEntry::lookup($_GET['tid']))) {
+if (!$user && ($_GET['tid'] ?? null) && ($entry = ThreadEntry::lookup(($_GET['tid'] ?? null)))) {
     if ($entry->getThread()->getObjectType() == 'T') {
       $oldTicketId = $entry->getThread()->getObjectId();
 
@@ -47,7 +47,7 @@ if (!$user && $_GET['tid'] && ($entry = ThreadEntry::lookup($_GET['tid']))) {
      }
 }
 
-if (!$info['topicId'])
+if (!($info['topicId'] ?? null))
     $info['topicId'] = $cfg->getDefaultTopicId();
 
 $forms = array();
@@ -95,7 +95,7 @@ Signal::send('object.new', $info, $data);
         <tr>
             <th colspan="2">
                 <em><strong><?php echo __('User and Collaborators'); ?></strong>: </em>
-                <div class="error"><?php echo $errors['user']; ?></div>
+                <div class="error"><?php echo ($errors['user'] ?? null); ?></div>
             </th>
         </tr>
               <?php
@@ -154,12 +154,12 @@ Signal::send('object.new', $info, $data);
                 "><i class="icon-plus"></i> <?php echo __('Add New'); ?></a>
 
                 <span class="error">*</span>
-                <br/><span class="error"><?php echo $errors['name']; ?></span>
+                <br/><span class="error"><?php echo ($errors['name'] ?? null); ?></span>
               </td>
               <div>
                 <input type="hidden" size=45 name="email" id="user-email" class="attached"
                 placeholder="<?php echo __('User Email'); ?>"
-                autocomplete="off" autocorrect="off" value="<?php echo $info['email']; ?>" />
+                autocomplete="off" autocorrect="off" value="<?php echo ($info['email'] ?? null); ?>" />
               </div>
             </tr>
             <?php
@@ -182,7 +182,7 @@ Signal::send('object.new', $info, $data);
             return false;
             "><i class="icon-plus"></i> <?php echo __('Add New'); ?></a>
 
-            <br/><span class="error"><?php echo $errors['ccs']; ?></span>
+            <br/><span class="error"><?php echo ($errors['ccs'] ?? null); ?></span>
           </td>
         </tr>
         <?php
@@ -215,7 +215,7 @@ Signal::send('object.new', $info, $data);
             <td>
                 <select name="source">
                     <?php
-                    $source = $info['source'] ?: 'Phone';
+                    $source = ($info['source'] ?? null) ?: 'Phone';
                     $sources = Ticket::getSources();
                     unset($sources['Web'], $sources['API']);
                     foreach ($sources as $k => $v)
@@ -225,7 +225,7 @@ Signal::send('object.new', $info, $data);
                                 $v);
                     ?>
                 </select>
-                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo $errors['source']; ?></font>
+                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo ($errors['source'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -255,7 +255,7 @@ Signal::send('object.new', $info, $data);
                         foreach($topics as $id =>$name) {
                             echo sprintf('<option value="%d" %s %s>%s</option>',
                                 $id, ($info['topicId']==$id)?'selected="selected"':'',
-                                $selected, $name);
+                                ($selected ?? null), $name);
                         }
                         if (count($topics) == 1 && !$forms) {
                             if (($T = Topic::lookup($id)))
@@ -264,7 +264,7 @@ Signal::send('object.new', $info, $data);
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo $errors['topicId']; ?></font>
+                &nbsp;<font class="error"><b>*</b>&nbsp;<?php echo ($errors['topicId'] ?? null); ?></font>
             </td>
         </tr>
         <tr>
@@ -284,12 +284,12 @@ Signal::send('object.new', $info, $data);
                                 continue;
                             }
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $id, ($info['deptId']==$id)?'selected="selected"':'',$name);
+                                    $id, (($info['deptId'] ?? null)==$id)?'selected="selected"':'',$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error"><?php echo $errors['deptId']; ?></font>
+                &nbsp;<font class="error"><?php echo ($errors['deptId'] ?? null); ?></font>
             </td>
         </tr>
 
@@ -304,12 +304,12 @@ Signal::send('object.new', $info, $data);
                     if($slas=SLA::getSLAs()) {
                         foreach($slas as $id =>$name) {
                             echo sprintf('<option value="%d" %s>%s</option>',
-                                    $id, ($info['slaId']==$id)?'selected="selected"':'',$name);
+                                    $id, (($info['slaId'] ?? null)==$id)?'selected="selected"':'',$name);
                         }
                     }
                     ?>
                 </select>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['slaId']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['slaId'] ?? null); ?></font>
             </td>
          </tr>
 
@@ -319,10 +319,10 @@ Signal::send('object.new', $info, $data);
             </td>
             <td>
                 <?php
-                $duedateField = Ticket::duedateField('duedate', $info['duedate']);
+                $duedateField = Ticket::duedateField('duedate', ($info['duedate'] ?? null));
                 $duedateField->render();
                 ?>
-                &nbsp;<font class="error">&nbsp;<?php echo $errors['duedate']; ?> &nbsp; <?php echo $errors['time']; ?></font>
+                &nbsp;<font class="error">&nbsp;<?php echo ($errors['duedate'] ?? null); ?> &nbsp; <?php echo ($errors['time'] ?? null); ?></font>
                 <em><?php echo __('Time is based on your time
                         zone');?>&nbsp;(<?php echo $cfg->getTimezone($thisstaff); ?>)</em>
             </td>
@@ -345,7 +345,7 @@ Signal::send('object.new', $info, $data);
                         foreach ($users as $id => $name) {
                             $k="s$id";
                             echo sprintf('<option value="%s" %s>%s</option>',
-                                        $k, (($info['assignId']==$k) ? 'selected="selected"' : ''), $name);
+                                        $k, ((($info['assignId'] ?? null)==$k) ? 'selected="selected"' : ''), $name);
                         }
                         echo '</OPTGROUP>';
                     }
@@ -360,7 +360,7 @@ Signal::send('object.new', $info, $data);
                         echo '</OPTGROUP>';
                     }
                     ?>
-                </select>&nbsp;<span class='error'>&nbsp;<?php echo $errors['assignId']; ?></span>
+                </select>&nbsp;<span class='error'>&nbsp;<?php echo ($errors['assignId'] ?? null); ?></span>
             </td>
         </tr>
         <?php } ?>
@@ -414,7 +414,7 @@ Signal::send('object.new', $info, $data);
                     placeholder="<?php echo __('Initial response for the ticket'); ?>"
                     name="response" id="response" cols="21" rows="8"
                     style="width:80%;" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.response', false, $info['response']);
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.response', false, ($info['response'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['response'] : $draft);
                 ?></textarea>
                     <div class="attachments">
@@ -432,7 +432,7 @@ print $response_form->getField('attachments')->render();
 /* Anpassung Anfang: do not preselect ticket status go support the status from helptopics
                     $statusId = $info['statusId'] ?: $cfg->getDefaultTicketStatusId();
 */
-                    $statusId = $info['statusId'];
+                    $statusId = ($info['statusId'] ?? null);
                     echo '<option value="">'.__('Select').'</option>';
 // Anpassung Ende: do not preselect ticket status go support the status from helptopics
                     $states = array('open');
@@ -456,7 +456,7 @@ print $response_form->getField('attachments')->render();
                 <td width="100"><?php echo __('Signature');?>:</td>
                 <td>
                     <?php
-                    $info['signature']=$info['signature']?$info['signature']:$thisstaff->getDefaultSignatureType();
+                    $info['signature']=($info['signature'] ?? null)?($info['signature'] ?? null):$thisstaff->getDefaultSignatureType();
                     ?>
                     <label><input type="radio" name="signature" value="none" checked="checked"> <?php echo __('None');?></label>
                     <?php
@@ -478,7 +478,7 @@ print $response_form->getField('attachments')->render();
         <tr>
             <th colspan="2">
                 <em><strong><?php echo __('Internal Note');?></strong>
-                <font class="error">&nbsp;<?php echo $errors['note']; ?></font></em>
+                <font class="error">&nbsp;<?php echo ($errors['note'] ?? null); ?></font></em>
             </th>
         </tr>
         <tr>
@@ -488,7 +488,7 @@ print $response_form->getField('attachments')->render();
                         ?> draft draft-delete"
                     placeholder="<?php echo __('Optional internal note (recommended on assignment)'); ?>"
                     name="note" cols="21" rows="6" style="width:80%;" <?php
-    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.note', false, $info['note']);
+    list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.note', false, ($info['note'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['note'] : $draft);
                 ?></textarea>
             </td>
@@ -533,7 +533,7 @@ $(function() {
     } ?>
 // Anpassung Anfang: TAPI-Funktion
     <?php
-    if($_GET['tel']) {
+    if(($_GET['tel'] ?? null)) {
         //$searchValue = 'Anrufer-Tel.: '.rawurldecode($_GET['tel']);
         #$searchValue = rawurldecode($_GET['search']);
         // 1.18.5-Review: GET-Parameter escapen (reflektiertes XSS)
