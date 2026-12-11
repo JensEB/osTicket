@@ -135,7 +135,7 @@ class TasksAjaxAPI extends AjaxController {
                 $vars['poster'] = $thisstaff;
                 $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
                 if (($task=Task::create($vars, $errors))) {
-                  if ($_SESSION[':form-data']['eid']) {
+                  if (($_SESSION[':form-data']['eid'] ?? null)) {
                     //add internal note to original task:
                     $taskLink = sprintf('<a href="tasks.php?id=%d"><b>#%s</b></a>',
                         $task->getId(),

@@ -533,7 +533,7 @@ JS
         $vars = array(
                 'description' => Format::htmlchars($this->entry->getBody()));
 
-        if ($_SESSION[':form-data'])
+        if (($_SESSION[':form-data'] ?? null))
           unset($_SESSION[':form-data']);
 
         $_SESSION[':form-data']['tid'] = $this->entry->getThread()->getObJectId();

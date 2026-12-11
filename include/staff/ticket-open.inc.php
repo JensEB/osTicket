@@ -6,7 +6,7 @@ if (!defined('OSTSCPINC') || !$thisstaff
 $info=array();
 $info=Format::htmlchars(($errors && $_POST)?$_POST:$info, true);
 
-if (($_SESSION[':form-data'] ?? null) && !$_GET['tid'])
+if (($_SESSION[':form-data'] ?? null) && !($_GET['tid'] ?? null))
   unset($_SESSION[':form-data']);
 
 //  Use thread entry to seed the ticket
@@ -27,8 +27,8 @@ if (!$user && ($_GET['tid'] ?? null) && ($entry = ThreadEntry::lookup(($_GET['ti
     }
 
     $_SESSION[':form-data']['message'] = Format::htmlchars($entry->getBody());
-    $_SESSION[':form-data']['ticketId'] = $oldTicketId;
-    $_SESSION[':form-data']['taskId'] = $oldTaskId;
+    $_SESSION[':form-data']['ticketId'] = $oldTicketId ?? null;
+    $_SESSION[':form-data']['taskId'] = $oldTaskId ?? null;
     $_SESSION[':form-data']['eid'] = $entry->getId();
     $_SESSION[':form-data']['timestamp'] = $entry->getCreateDate();
 
@@ -369,7 +369,7 @@ Signal::send('object.new', $info, $data);
         <?php
             $options = array('mode' => 'create');
             foreach ($forms as $form) {
-                print $form->getForm($_SESSION[':form-data'])->getMedia();
+                print $form->getForm(($_SESSION[':form-data'] ?? null))->getMedia();
                 include(STAFFINC_DIR .  'templates/dynamic-form.tmpl.php');
             }
         ?>

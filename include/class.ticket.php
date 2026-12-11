@@ -4832,12 +4832,12 @@ implements RestrictedAccess, Threadable, Searchable {
                     Format::htmlchars($vars['source']));
 
 
-        if (!$vars['uid']) {
+        if (!($vars['uid'] ?? null)) {
             // Special validation required here
-            if (!$vars['email'] || !Validator::is_email($vars['email']))
+            if (!($vars['email'] ?? null) || !Validator::is_email($vars['email']))
                 $errors['email'] = __('Valid email address is required');
 
-            if (!$vars['name'])
+            if (!($vars['name'] ?? null))
                 $errors['name'] = __('Name is required');
         }
 

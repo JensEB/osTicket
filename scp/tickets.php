@@ -454,7 +454,7 @@ if($_POST && !$errors):
                     $vars = $_POST;
                     unset($vars['attachments'], $vars['files']);
 
-                    if ($vars['uid'] && !($user=User::lookup($vars['uid'])))
+                    if (($vars['uid'] ?? null) && !($user=User::lookup($vars['uid'])))
                         $vars['uid'] = 0;
 
                     $vars['files'] = $response_form->getField('attachments')->getFiles();
@@ -480,7 +480,7 @@ if($_POST && !$errors):
                         $thisstaff->regenerateSession();
                     } elseif(!($errors['err'] ?? null)) {
                         // ensure that we retain the tid if ticket is created from thread
-                        if ($_SESSION[':form-data']['ticketId'] || $_SESSION[':form-data']['taskId'])
+                        if (($_SESSION[':form-data']['ticketId'] ?? null) || ($_SESSION[':form-data']['taskId'] ?? null))
                             $_GET['tid'] = $_SESSION[':form-data']['ticketId'] ?: $_SESSION[':form-data']['taskId'];
 
                         $errors['err']=sprintf('%s %s',

@@ -1538,8 +1538,8 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
 
         $task = new static(array(
             'flags' => self::ISOPEN,
-            'object_id' => $vars['object_id'],
-            'object_type' => $vars['object_type'],
+            'object_id' => $vars['object_id'] ?? null,
+            'object_type' => $vars['object_type'] ?? null,
             'number' => $cfg->getNewTaskNumber(),
             'created' => new SqlFunction('NOW'),
             'updated' => new SqlFunction('NOW'),
