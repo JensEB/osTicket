@@ -364,7 +364,7 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
         // Setup Subject field for display
         $total=0;
         $title_field = TaskForm::getInstance()->getField('title');
-        $ids=($errors && $_POST['tids'] && is_array($_POST['tids']))?$_POST['tids']:null;
+        $ids=($errors && ($_POST['tids'] ?? null) && is_array($_POST['tids']))?$_POST['tids']:null;
         foreach ($tasks as $T) {
             $T['isopen'] = ($T['flags'] & TaskModel::ISOPEN != 0); //XXX:
             $total += 1;

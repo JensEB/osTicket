@@ -4191,7 +4191,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $vars['field.'.$f->get('id')] = $f->toString($f->getClean());
             }
             // Add in organization data if one exists for this email domain
-            list($mailbox, $domain) = explode('@', $vars['email'], 2);
+            list($mailbox, $domain) = explode('@', $vars['email'], 2) + array(null, null);
             if ($org = Organization::forDomain($domain)) {
                 $vars += $org->getFilterData();
             }
@@ -4413,12 +4413,12 @@ implements RestrictedAccess, Threadable, Searchable {
             if (!($user ?? null) && $vars['email'])
                 $user = User::lookupByEmail($vars['email']);
 
-            if (!$user) {
+            if (!($user ?? null)) {
                 // Reject emails if not from registered clients (if
                 // configured)
                 if (strcasecmp($origin, 'email') === 0
                         && !$cfg->acceptUnregisteredEmail()) {
-                    list($mailbox, $domain) = explode('@', $vars['email'], 2);
+                    list($mailbox, $domain) = explode('@', $vars['email'], 2) + array(null, null);
                     // Users not yet created but linked to an organization
                     // are still acceptable
                     if (!Organization::forDomain($domain)) {

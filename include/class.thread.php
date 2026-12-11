@@ -1572,7 +1572,7 @@ implements TemplateVariable {
         $subject = $mailinfo['subject'];
         $match = array();
         if ($subject
-                && $mailinfo['email']
+                && ($mailinfo['email'] ?? null)
                 // Required `#` followed by one or more of
                 //      punctuation (-) then letters, numbers, and symbols
                 // (Try not to match closing punctuation (`]`) in [#12345])
