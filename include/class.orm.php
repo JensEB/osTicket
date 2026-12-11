@@ -3008,7 +3008,7 @@ class MySqlCompiler extends SqlCompiler {
             foreach ($columns as $sort) {
                 $dir = 'ASC';
                 if (is_array($sort)) {
-                    list($sort, $dir) = $sort;
+                    list($sort, $dir) = $sort + array(null, null);
                 }
                 if ($sort instanceof SqlFunction) {
                     $field = $sort->toSql($this, $model);

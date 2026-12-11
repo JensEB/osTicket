@@ -125,7 +125,7 @@ if ($_POST && is_object($ticket) && $ticket->getId()) {
 elseif (is_object($ticket) && $ticket->getId()) {
     switch(strtolower(($_REQUEST['a'] ?? ''))) {
     case 'print':
-        if (!$ticket || !$ticket->pdfExport($_REQUEST['psize']))
+        if (!$ticket || !$ticket->pdfExport($_REQUEST['psize'] ?? null))
             $errors['err'] = __('Unable to print to PDF.')
                 .' '.__('Internal error occurred');
         break;

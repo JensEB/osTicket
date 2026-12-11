@@ -623,7 +623,7 @@ class TnefMessage extends AbstractTnefObject {
         // First select the body
         switch ($type) {
         case 'text/html':
-            $body = $this->BodyHtml;
+            $body = $this->BodyHtml ?? null;
             break;
         default:
             return false;

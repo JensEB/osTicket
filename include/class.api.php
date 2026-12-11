@@ -110,7 +110,7 @@ class API {
         if(($res=db_query($sql)) && db_num_rows($res))
             list($id) = db_fetch_row($res);
 
-        return $id;
+        return $id ?? null;
     }
 
     static function lookupByKey($key, $ip='') {
@@ -130,8 +130,8 @@ class API {
 
         $sql=' updated=NOW() '
             .',isactive='.db_input($vars['isactive'])
-            .',can_create_tickets='.db_input($vars['can_create_tickets'])
-            .',can_exec_cron='.db_input($vars['can_exec_cron'])
+            .',can_create_tickets='.db_input($vars['can_create_tickets'] ?? null)
+            .',can_exec_cron='.db_input($vars['can_exec_cron'] ?? null)
             .',notes='.db_input(Format::sanitize($vars['notes']));
 
         if($id) {
@@ -190,7 +190,7 @@ class ApiController extends Controller {
     }
 
     protected function getApiKey() {
-        return $_SERVER['HTTP_X_API_KEY'];
+        return $_SERVER['HTTP_X_API_KEY'] ?? null;
     }
 
     function requireApiKey() {

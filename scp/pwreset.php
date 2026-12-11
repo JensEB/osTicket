@@ -87,7 +87,7 @@ if($_POST) {
             break;
     }
 }
-elseif ($_GET['token']) {
+elseif ($_GET['token'] ?? null) {
     $msg = __('Please enter your username or email');
     $_config = new Config('pwreset');
     if (($id = $_config->get($_GET['token']))

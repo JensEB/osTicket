@@ -70,7 +70,7 @@ if ($faqs->exists(true)) {
     echo '<div id="faq">
             <ol>';
     foreach ($faqs as $faq) {
-        if ($filter) {
+        if ($filter ?? null) {
             if ($faqTopics = $faq->getHelpTopicsIds()) {
                 foreach ($faqTopics as $key => $value) {
                     if (array_key_exists($value, $staffTopics))

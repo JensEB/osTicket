@@ -672,7 +672,7 @@ class Format {
                             }
 
                             return sprintf('<a href="%s">%s</a>%s',
-                                $match[1], $match[1], $match[9]);
+                                $match[1], $match[1], $match[9] ?? '');
                         } elseif ($match[6]) {
                             return sprintf('<a href="mailto:%1$s" target="_blank">%1$s</a>',
                                 $match[6]);

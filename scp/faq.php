@@ -151,15 +151,15 @@ if ($_POST && $can_manage) {
 $inc='faq-categories.inc.php'; //FAQs landing page.
 if($faq && $faq->getId()) {
     $inc='faq-view.inc.php';
-    if ($_REQUEST['a']=='edit'
+    if (($_REQUEST['a'] ?? null)=='edit'
             && $can_manage)
         $inc='faq.inc.php';
-    elseif ($_REQUEST['a'] == 'print')
+    elseif (($_REQUEST['a'] ?? null) == 'print')
         return $faq->printPdf();
 }elseif(($_REQUEST['a'] ?? null)=='add'
         && $can_manage) {
     $inc='faq.inc.php';
-} elseif($category && $_REQUEST['a']!='search') {
+} elseif($category && ($_REQUEST['a'] ?? null)!='search') {
     $inc='faq-category.inc.php';
 }
 $tip_namespace = 'knowledgebase.faq';

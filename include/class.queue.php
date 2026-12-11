@@ -154,6 +154,8 @@ class CustomQueue extends VerySimpleModel {
         $items = array();
         $criteria = $criteria ?: $this->getCriteria(true);
         foreach ($criteria ?: array() as $C) {
+            if (!is_array($C))
+                continue;
             list($path, $method, $value) = $C;
             if ($path === ':keywords') {
                 $items[] = Format::htmlchars("\"{$value}\"");

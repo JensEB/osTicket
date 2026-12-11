@@ -224,7 +224,7 @@ if($task) {
         if (!$forms) $forms=DynamicFormEntry::forObject($task->getId(), 'A');
         // Auto add new fields to the entries
         foreach ($forms as $f) $f->addMissingFields();
-    } elseif(($_REQUEST['a'] ?? null) == 'print' && !$task->pdfExport($_REQUEST['psize']))
+    } elseif(($_REQUEST['a'] ?? null) == 'print' && !$task->pdfExport($_REQUEST['psize'] ?? null))
         $errors['err'] = __('Unable to print to PDF.')
             .' '.__('Internal error occurred');
 } else {

@@ -7,14 +7,14 @@ $entries = $ticket->getThreadEntries();
 <?php
 
 $sort = 'id';
-if ($options['sort'] && !strcasecmp($options['sort'], 'DESC'))
+if (($options['sort'] ?? null) && !strcasecmp($options['sort'], 'DESC'))
     $sort = '-id';
 
 $cmp = function ($a, $b) use ($sort) {
     return ($sort == 'id')
         ? ($a < $b) : $a > $b;
 };
-$htmlId = $options['html-id'] ?: ('thread-'.$ticket->getThread()->getId());
+$htmlId = ($options['html-id'] ?? null) ?: ('thread-'.$ticket->getThread()->getId());
 
 $thread_attachments = array();
 foreach (Attachment::objects()->filter(array(

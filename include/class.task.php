@@ -1110,7 +1110,7 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
 
         require_once(INCLUDE_DIR.'class.pdf.php');
         if (!isset($options['psize'])) {
-            if ($_SESSION['PAPER_SIZE'])
+            if ($_SESSION['PAPER_SIZE'] ?? null)
                 $psize = $_SESSION['PAPER_SIZE'];
             elseif (!$thisstaff || !($psize = $thisstaff->getDefaultPaperSize()))
 /* Anpassung Anfang: default paper size A4

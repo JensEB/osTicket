@@ -1,16 +1,16 @@
 <?php
 $info=($_POST && $errors)?Format::input($_POST):@Format::htmlchars($org->getInfo());
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = Format::htmlchars($org->getName());
 ?>
 <h3 class="drag-handle"><?php echo $info['title']; ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <hr/>
 <?php
-if ($info['error']) {
+if ($info['error'] ?? null) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['msg']) {
+} elseif ($info['msg'] ?? null) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <ul class="tabs" id="orgprofile">
@@ -24,8 +24,8 @@ if ($info['error']) {
 <div id="orgprofile_container">
 <div class="tab_content" id="profile" style="margin:5px;">
 <?php
-$action = $info['action'] ? $info['action'] : ('#orgs/'.$org->getId());
-if ($ticket && $ticket->getOwnerId() == $user->getId())
+$action = ($info['action'] ?? null) ? $info['action'] : ('#orgs/'.$org->getId());
+if (($ticket ?? null) && $ticket->getOwnerId() == $user->getId())
     $action = '#tickets/'.$ticket->getId().'/user';
 ?>
     <input type="hidden" name="id" value="<?php echo $org->getId(); ?>" />
@@ -72,7 +72,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                             echo '</optgroup>';
                         } ?>
                     </select>
-                    <br/><span class="error"><?php echo $errors['manager']; ?></span>
+                    <br/><span class="error"><?php echo $errors['manager'] ?? null; ?></span>
                 </td>
             </tr>
             <tr>
@@ -80,7 +80,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                     <?php echo __('Auto-Assignment'); ?>:
                 </td>
                 <td>
-                    <input type="checkbox" name="assign-am-flag" value="1" <?php echo $info['assign-am-flag']?'checked="checked"':''; ?>>
+                    <input type="checkbox" name="assign-am-flag" value="1" <?php echo ($info['assign-am-flag'] ?? null)?'checked="checked"':''; ?>>
                     <?php echo __(
                     'Assign tickets from this organization to the <em>Account Manager</em>'); ?>
             </tr>
@@ -98,7 +98,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                             echo 'selected="selected"'; ?>><?php echo $u->getName(); ?></option>
 <?php               } ?>
                     </select>
-                    <br/><span class="error"><?php echo $errors['contacts']; ?></span>
+                    <br/><span class="error"><?php echo $errors['contacts'] ?? null; ?></span>
                 </td>
             </tr>
             <tr>
@@ -108,9 +108,9 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                 <td>
                     <select name="sharing">
                         <option value=""><?php echo __('Disable'); ?></option>
-                        <option value="sharing-primary" <?php echo $info['sharing-primary'] ? 'selected="selected"' : '';
+                        <option value="sharing-primary" <?php echo ($info['sharing-primary'] ?? null) ? 'selected="selected"' : '';
                             ?>><?php echo __('Primary contacts see all tickets'); ?></option>
-                        <option value="sharing-all" <?php echo $info['sharing-all'] ? 'selected="selected"' : '';
+                        <option value="sharing-all" <?php echo ($info['sharing-all'] ?? null) ? 'selected="selected"' : '';
                             ?>><?php echo __('All members see all tickets'); ?></option>
                     </select>
                     <i class="help-tip icon-question-sign" href="#org_sharing"></i>
@@ -126,7 +126,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                     <?php echo __('Primary Contacts'); ?>:
                 </td>
                 <td>
-                    <input type="checkbox" name="collab-pc-flag" value="1" <?php echo $info['collab-pc-flag']?'checked="checked"':''; ?>>
+                    <input type="checkbox" name="collab-pc-flag" value="1" <?php echo ($info['collab-pc-flag'] ?? null)?'checked="checked"':''; ?>>
                     <?php echo __('Add to all tickets from this organization'); ?>
                 </td>
             </tr>
@@ -135,7 +135,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                     <?php echo __('Organization Members'); ?>:
                 </td>
                 <td>
-                    <input type="checkbox" name="collab-all-flag" value="1" <?php echo $info['collab-all-flag']?'checked="checked"':''; ?>>
+                    <input type="checkbox" name="collab-all-flag" value="1" <?php echo ($info['collab-all-flag'] ?? null)?'checked="checked"':''; ?>>
                     <?php echo __('Add to all tickets from this organization'); ?>
                 </td>
             </tr>
@@ -152,7 +152,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
                 <td>
                     <input type="text" size="40" maxlength="256" name="domain"
                         value="<?php echo $info['domain']; ?>" />
-                    <br/><span class="error"><?php echo $errors['domain']; ?></span>
+                    <br/><span class="error"><?php echo $errors['domain'] ?? null; ?></span>
                 </td>
             </tr>
         </tbody>
@@ -166,7 +166,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
     <span class="buttons pull-left">
         <input type="reset" value="<?php echo __('Reset'); ?>">
         <input type="button" name="cancel" class="<?php
-echo $account ? 'cancel' : 'close'; ?>"  value="<?php echo __('Cancel'); ?>">
+echo ($account ?? null) ? 'cancel' : 'close'; ?>"  value="<?php echo __('Cancel'); ?>">
     </span>
     <span class="buttons pull-right">
         <input type="submit" value="<?php echo __('Update Organization'); ?>">

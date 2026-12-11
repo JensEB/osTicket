@@ -113,7 +113,7 @@ if ($total) { ?>
             <th width="8%"><?php echo __('Status'); ?></th>
             <th width="30%"><?php echo __('Subject'); ?></th>
             <?php
-            if ($user) { ?>
+            if ($user ?? null) { ?>
             <th width="15%"><?php echo __('Department'); ?></th>
             <th width="15%"><?php echo __('Assignee'); ?></th>
             <?php
@@ -126,7 +126,7 @@ if ($total) { ?>
     <tbody>
     <?php
     $subject_field = TicketForm::objects()->one()->getField('subject');
-    $user_id = $user ? $user->getId() : 0;
+    $user_id = ($user ?? null) ? $user->getId() : 0;
     foreach($tickets as $T) {
         $flag=null;
         if ($T['lock__lock_id'] && $T['lock__staff_id'] != $thisstaff->getId())
@@ -203,7 +203,7 @@ if ($total) { ?>
                 ?>
             </td>
             <?php
-            if ($user) {
+            if ($user ?? null) {
                 $dept = Dept::getLocalById($T['dept_id'], 'name', $T['dept__name']); ?>
             <td><span class="truncate" style="max-wdith:125px"><?php
                 echo Format::htmlchars($dept); ?></span></td>
@@ -229,8 +229,8 @@ if ($total>0) {
     echo '<div>';
     echo __('Page').':'.$pageNav->getPageLinks('tickets', '#tickets').'&nbsp;';
     echo sprintf('<a href="#%s/%d/tickets/export" id="%s" class="no-pjax export">%s</a>',
-          $user ? 'users' : 'orgs',
-          $user ? $user->getId() : $org->getId(),
+          ($user ?? null) ? 'users' : 'orgs',
+          ($user ?? null) ? $user->getId() : $org->getId(),
           'queue-export',
         __('Export'));
     echo '</div>';

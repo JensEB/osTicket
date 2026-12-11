@@ -191,7 +191,7 @@ class Mail_Parse {
         $headers = preg_split("/\r?\n/", $headers_text);
         for ($i=0, $k=count($headers); $i<$k; $i++) {
             // first char might be whitespace (" " or "\t")
-            if (in_array($headers[$i][0], array(" ", "\t"))) {
+            if (in_array($headers[$i][0] ?? '', array(" ", "\t"))) {
                 # Continuation from previous header (runon to next line)
                 $j=$i-1; while (!isset($headers[$j]) && $j>0) $j--;
                 $headers[strtolower($j)] .= " ".ltrim($headers[$i]);
@@ -264,7 +264,7 @@ class Mail_Parse {
 
 
     function getFromAddressList(){
-        if (!($header = $this->struct->headers['from']))
+        if (!($header = ($this->struct->headers['from'] ?? null)))
             return null;
 
         if (is_string($header) && (strpos($header, '<') !== false) && (strpos($header, '>') === false))
