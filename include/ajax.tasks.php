@@ -101,7 +101,7 @@ class TasksAjaxAPI extends AjaxController {
                     || !$originalTask->checkStaffPerm($thisstaff))
                 Http::response(404, __('No such task'));
 
-            $vars = array_merge($_SESSION[':form-data'], $vars);
+            $vars = array_merge(($_SESSION[':form-data'] ?? []) ?: array(), $vars);
         }
         else
           unset($_SESSION[':form-data']);
