@@ -1717,7 +1717,7 @@ class TicketsAjaxAPI extends AjaxController {
                     if(!$ticket->isAnswered())
                         $errors['err'] = __('Ticket is already marked as unanswered');
                     elseif (!$ticket->markUnAnswered())
-                        $errors['err'] - __('Cannot mark ticket as unanswered');
+                        $errors['err'] = __('Cannot mark ticket as unanswered');
                     break;
 
                 default:
