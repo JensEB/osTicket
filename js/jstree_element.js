@@ -76,15 +76,19 @@ function initJsTreeForElement(selector, options){
 
         // jstree object - events
         jsTreeBox.on("loaded.jstree", function (node, data) {
-            if(initId) {
+            // '0' (no topic) or an id that is not in the tree (e.g. an
+            // inactive topic) has no node - nothing to preselect then
+            var initNode = (initId && initId !== '0')
+                ? data.instance.get_node(initId) : false;
+            if(initNode) {
                 data.instance.open_node(initId);
-                data.instance.get_node(initId).parents.forEach(function(element) {
+                initNode.parents.forEach(function(element) {
                     if(element !== '#') {
                         data.instance.open_node(element);
                     }
                 });
                 jsTreeDisplayField.val(jsTreeHtmlToText(data.instance.get_path(initId,'  |  ')));
-                jsTreeHiddenField.val(data.instance.get_node(initId).original.value);
+                jsTreeHiddenField.val(initNode.original.value);
                 // hidden fields feuern kein change-Event automatisch - also manuell feuern...
                 //jsTreeHiddenField.trigger("change");
             } else {
