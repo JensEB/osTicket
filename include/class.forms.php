@@ -165,7 +165,7 @@ class Form {
                 // Prefer indexing by field.id if indexing numerically
                 if (is_int($key) && $field->get('id'))
                     $key = $field->get('id');
-                $this->_clean[$key] = $this->_clean[$field->get('name')]
+                $this->_clean[$key] = $this->_clean[$field->get('name') ?? '']
                     = $field->getClean($validate);
             }
             unset($this->_clean[""]);
@@ -1681,7 +1681,9 @@ class TextareaField extends FormField {
         if (!($valid = $this->get('validator')) && isset($config['validator']))
             $valid = $config['validator'];
 
-        if ($valid === null || !isset($validators[$valid]))
+        // No validator configured: '' is the default (formula check)
+        $valid = $valid ?? '';
+        if (!isset($validators[$valid]))
             return;
 
         $func = $validators[$valid];
@@ -2038,7 +2040,7 @@ class ChoiceField extends FormField {
         $selection = array();
         if ($value && is_array($value)) {
             $selection = $value;
-        } elseif (isset($choices[$value]))
+        } elseif ($value !== null && isset($choices[$value]))
             $selection[$value] = $choices[$value];
         elseif (($v=$this->get('default')) && isset($choices[$v]))
             $selection[$v] = $choices[$v];
@@ -2305,7 +2307,7 @@ class DatetimeField extends FormField {
 
     function to_php($value) {
 
-        if (!is_numeric($value) && strtotime($value) <= 0)
+        if (!is_numeric($value) && strtotime((string) $value) <= 0)
             return 0;
 
         return $value;
@@ -2342,7 +2344,7 @@ class DatetimeField extends FormField {
 
     function from_query($row, $name=false) {
         $value = parent::from_query($row, $name);
-        $timestamp = is_int($value) ? $value : (int) strtotime($value);
+        $timestamp = is_int($value) ? $value : (int) strtotime((string) $value);
         return ($timestamp > 0) ? $timestamp : '';
     }
 
@@ -2364,7 +2366,7 @@ class DatetimeField extends FormField {
         if (is_array($value))
             return '';
 
-        $timestamp = is_int($value) ? $value : (int) strtotime($value);
+        $timestamp = is_int($value) ? $value : (int) strtotime((string) $value);
         if ($timestamp <= 0)
             return '';
 
@@ -2997,7 +2999,7 @@ class TopicField extends ChoiceField {
     }
 
     function getTopic($id) {
-        if ($this->getTopics() &&
+        if ($id !== null && $this->getTopics() &&
                 isset($this->topics[$id]))
             return Topic::lookup($id);
     }
@@ -3705,8 +3707,10 @@ class AssigneeField extends ChoiceField {
         if (is_array($id)) {
             reset($id);
             $id = key($id);
-            $type = $id[0];
-            $id = substr($id, 1);
+            if ($id !== null) {
+                $type = $id[0];
+                $id = substr($id, 1);
+            }
         }
         if (is_array($value)) {
             $type = key($value)[0];

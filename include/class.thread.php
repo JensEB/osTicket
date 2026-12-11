@@ -2677,6 +2677,7 @@ class EditEvent extends ThreadEvent {
 
     function getDescription($mode=self::MODE_STAFF) {
         $data = $this->getData();
+        $desc = '';
         switch (true) {
         case isset($data['filter']):
             $desc = sprintf(__('%s set %s %s {timestamp}'),

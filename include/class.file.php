@@ -1243,6 +1243,7 @@ class FileObject extends SplFileObject
     protected $_key;
     protected $_sig;
     protected $_filename;
+    protected $_mimetype;
 
     function __construct($file, $mode='r') {
         parent::__construct($file, $mode);

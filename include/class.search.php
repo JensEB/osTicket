@@ -1301,7 +1301,7 @@ class DepartmentChoiceField extends AdvancedSearchSelectionField {
         $choices =  $this->_alldepts;
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
 
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
@@ -1485,7 +1485,7 @@ class AssigneeChoiceField extends ChoiceField {
 
     function toString($value) {
         if (!is_array($value))
-             $value = array($value => $value);
+             $value = array($value ?? '' => $value);
         $selection = array();
         foreach ($value as $k => $v)
             $selection[] = $this->getChoice($k) ?: (string) $v;
@@ -1635,8 +1635,8 @@ trait ZeroMeansUnset {
 
 class AgentSelectionField extends AdvancedSearchSelectionField {
     use ZeroMeansUnset;
-    static $_allagents;
-    static $_agents;
+    var $_allagents;
+    var $_agents;
 
     function getAgents($criteria=array()) {
         $dept = $criteria['dept'] ?: null;
@@ -1675,7 +1675,7 @@ class AgentSelectionField extends AdvancedSearchSelectionField {
         $choices =  $this->_allagents;
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
 
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
@@ -1733,7 +1733,7 @@ class DepartmentManagerSelectionField extends AgentSelectionField {
 }
 
 class TeamSelectionField extends AdvancedSearchSelectionField {
-    static $_teams;
+    var $_teams;
 
     function getChoices($verbose=false, $options=array()) {
         if (!isset($this->_teams) && $teams = Team::getTeams())
@@ -1770,7 +1770,7 @@ class TeamSelectionField extends AdvancedSearchSelectionField {
         $choices =  $this->getChoices();
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
                 $selection[] = $choices[$k];
