@@ -290,12 +290,21 @@ class UsersAjaxAPI extends AjaxController {
         if (!$thisstaff)
             Http::response(403, 'Login Required');
 
-        if (!$thisstaff->hasPerm(User::PERM_DIRECTORY)
-                && !$thisstaff->hasPerm(User::PERM_EDIT))
-            Http::response(403, 'Permission Denied');
+        // Agents without directory access may still confirm a user they
+        // picked in a selection dialog (change owner, new ticket). They only
+        // get the data the dialog already shows: id, name and email.
+        $selection_only = !$thisstaff->hasPerm(User::PERM_DIRECTORY)
+                && !$thisstaff->hasPerm(User::PERM_EDIT);
 
-        if(($user=User::lookup(($id) ? $id : $_REQUEST['id'])))
-           Http::response(201, $user->to_json(), 'application/json');
+        if(($user=User::lookup(($id) ? $id : $_REQUEST['id']))) {
+            if ($selection_only)
+                Http::response(201, Format::json_encode(array(
+                    'id' => $user->getId(),
+                    'name' => Format::htmlchars($user->getName()),
+                    'email' => (string) $user->getEmail(),
+                )), 'application/json');
+            Http::response(201, $user->to_json(), 'application/json');
+        }
 
         $info = array('error' => sprintf(__('%s: Unknown or invalid ID.'), _N('end user', 'end users', 1)));
 
