@@ -22,7 +22,7 @@ class PluginsAjaxAPI extends AjaxController {
         if ($instance_id && !($instance = $plugin->getInstance( (int) $instance_id)))
             Http::response(404, 'No such plugin instance');
 
-        return [$plugin, $instance];
+        return [$plugin, ($instance ?? null)];
     }
 
     function getInstances($plugin_id) {

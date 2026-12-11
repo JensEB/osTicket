@@ -90,7 +90,7 @@ if ($_POST) {
                 //
                 // Delete drafts for all users for this canned response
                 Draft::deleteForNamespace('canned.'.$canned->getId());
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this canned response')),
                     __('Correct any errors below and try again.'));
@@ -190,7 +190,7 @@ if ($_POST) {
                         elseif($i>0)
                             $warn=sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                                 _N('selected canned response', 'selected canned responses', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected canned response', 'selected canned responses', $count));
                         break;

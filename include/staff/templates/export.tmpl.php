@@ -1,6 +1,6 @@
 <?php
 
-if (!$info[':title'])
+if (!($info[':title'] ?? null))
     $info[':title'] = __('Export');
 ?>
 <h3 class="drag-handle"><?php echo $info[':title']; ?></h3>
@@ -8,11 +8,11 @@ if (!$info[':title'])
 <div class="clear"></div>
 <hr/>
 <?php
-if ($errors['err']) {
+if (($errors['err'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
 }
 
-$action = $info[':action'] ?: ('#');
+$action = ($info[':action'] ?? null) ?: ('#');
 ?>
 <div style="display:block; margin:5px;">
 <form method="get" name="export" id="exportchecker"

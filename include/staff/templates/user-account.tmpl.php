@@ -3,7 +3,7 @@ $account = $user->getAccount();
 $access = (isset($info['_target']) && $info['_target'] == 'access');
 $org = $user->getOrganization();
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = Format::htmlchars($user->getName());
 ?>
 <h3 class="drag-handle"><?php echo $info['title']; ?></h3>
@@ -11,9 +11,9 @@ if (!$info['title'])
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <form method="post" class="user" action="#users/<?php echo $user->getId(); ?>/manage" >

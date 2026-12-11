@@ -2,7 +2,7 @@
 $qname = $queue->getName() ?:  __('Tickets Export');
 
 // Session cache
-$cache = $_SESSION['Export:Q'.$queue->getId()];
+$cache = ($_SESSION['Export:Q'.$queue->getId()] ?? null);
 if (isset($cache['filename']))
     $filename = $cache['filename'];
 else

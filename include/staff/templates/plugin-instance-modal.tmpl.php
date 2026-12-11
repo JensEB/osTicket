@@ -1,4 +1,4 @@
-<h3 class="drag-handle"><?php echo $instance ? $instance->getName() :
+<h3 class="drag-handle"><?php echo ($instance ?? null) ? $instance->getName() :
     sprintf('%s &mdash; %s', $plugin->getName(), __('Add New Instance')); ?></h3>
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <hr/>

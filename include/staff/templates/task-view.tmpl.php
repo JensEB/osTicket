@@ -177,11 +177,11 @@ if ($task->isOverdue())
                     } ?>
                     <?php
                     foreach ($actions as $a => $action) { ?>
-                    <li <?php if ($action['class']) echo sprintf("class='%s'", $action['class']); ?> >
+                    <li <?php if (($action['class'] ?? null)) echo sprintf("class='%s'", ($action['class'] ?? null)); ?> >
                         <a <?php echo sprintf('class="%s"', ($a == 'print') ? $action['class'] : 'no-pjax task-action'); ?><?php
-                            if ($action['dialog'])
+                            if (($action['dialog'] ?? null))
                                 echo sprintf("data-dialog-config='%s'", $action['dialog']);
-                            if ($action['redirect'])
+                            if (($action['redirect'] ?? null))
                                 echo sprintf("data-redirect='%s'", $action['redirect']);
                             ?>
                             href="<?php echo $action['href']; ?>"
@@ -558,9 +558,9 @@ if (!($ticket ?? null)) { ?>
 <div class="clear"></div>
 <?php if(($errors['err'] ?? null)) { ?>
     <div id="msg_error"><?php echo $errors['err']; ?></div>
-<?php }elseif($msg) { ?>
+<?php }elseif(($msg ?? null)) { ?>
     <div id="msg_notice"><?php echo $msg; ?></div>
-<?php }elseif($warn) { ?>
+<?php }elseif(($warn ?? null)) { ?>
     <div id="msg_warning"><?php echo $warn; ?></div>
 <?php }
 
@@ -631,7 +631,7 @@ else
                     ?></textarea>
                 <div id="task_response_form_attachments" class="attachments">
                 <?php
-                    if ($reply_attachments_form)
+                    if (($reply_attachments_form ?? null))
                         print $reply_attachments_form->getField('attachments')->render();
                 ?>
                 </div>
@@ -691,7 +691,7 @@ else
                         ?></textarea>
                     <div class="attachments">
                     <?php
-                        if ($note_attachments_form)
+                        if (($note_attachments_form ?? null))
                             print $note_attachments_form->getField('attachments')->render();
                     ?>
                     </div>

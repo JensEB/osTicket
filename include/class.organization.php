@@ -467,13 +467,13 @@ implements TemplateVariable, Searchable {
         }
 
         if ($auditCollabAll = $this->autoFlagChanged($this->autoAddMembersAsCollabs(),
-            $vars['collab-all-flag']))
+            $vars['collab-all-flag'] ?? null))
                 $key = 'collab-all-flag';
         if ($auditCollabPc = $this->autoFlagChanged($this->autoAddPrimaryContactsAsCollabs(),
-            $vars['collab-pc-flag']))
+            $vars['collab-pc-flag'] ?? null))
                 $key = 'collab-pc-flag';
         if ($auditAssignAm = $this->autoFlagChanged($this->autoAssignAccountManager(),
-            $vars['assign-am-flag']))
+            $vars['assign-am-flag'] ?? null))
                 $key = 'assign-am-flag';
 
         if ($auditCollabAll || $auditCollabPc || $auditAssignAm) {
@@ -513,7 +513,7 @@ implements TemplateVariable, Searchable {
                 'collab-pc-flag' => Organization::COLLAB_PRIMARY_CONTACT,
                 'assign-am-flag' => Organization::ASSIGN_AGENT_MANAGER,
         ) as $ck=>$flag) {
-            if ($vars[$ck])
+            if (($vars[$ck] ?? null))
                 $this->setStatus($flag);
             else
                 $this->clearStatus($flag);
@@ -536,7 +536,7 @@ implements TemplateVariable, Searchable {
         // Set staff and primary contacts
         $this->set('domain', $vars['domain']);
         $this->set('manager', $vars['manager'] ?: '');
-        if ($vars['contacts'] && is_array($vars['contacts'])) {
+        if (($vars['contacts'] ?? null) && is_array($vars['contacts'])) {
             foreach ($this->allMembers() as $u) {
                 $u->setPrimaryContact(array_search($u->id, $vars['contacts']) !== false);
                 $u->save();

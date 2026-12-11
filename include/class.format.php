@@ -412,7 +412,7 @@ class Format {
             $config['elements'] .= '+iframe';
             $config['spec'] = 'iframe=-*,height,width,type,style,src(match="`^(https?:)?//(www\.)?('
                 .implode('|', $whitelist_quoted)
-                .')(\?|/|#)([^@]*)$`i"),frameborder'.($options['spec'] ? '; '.$options['spec'] : '').',allowfullscreen,allow(match="/^fullscreen$/i")';
+                .')(\?|/|#)([^@]*)$`i"),frameborder'.(($options['spec'] ?? null) ? '; '.($options['spec'] ?? null) : '').',allowfullscreen,allow(match="/^fullscreen$/i")';
         }
 
         return Format::html($html, $config);
@@ -664,7 +664,7 @@ class Format {
                         if ($match[1]) {
                             while (in_array(substr($match[1], -1),
                                     array('.','?','-',':',';'))) {
-                                $match[9] = substr($match[1], -1) . $match[9];
+                                $match[9] = substr($match[1], -1) . ($match[9] ?? '');
                                 $match[1] = substr($match[1], 0, strlen($match[1])-1);
                             }
                             if (strpos($match[2], '//') === false) {

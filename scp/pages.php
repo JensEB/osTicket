@@ -45,7 +45,7 @@ if($_POST) {
                     __('this site page'));
                 $_REQUEST['a']=null; //Go back to view
                 Draft::deleteForNamespace('page.'.$page->getId().'%');
-            } elseif(!$errors['err'])
+            } elseif(!($errors['err'] ?? null))
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this site page')),
                     __('Correct any errors below and try again.'));
@@ -89,7 +89,7 @@ if($_POST) {
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s disabled'), $i, $count,
                                 _N('selected site page', 'selected site pages', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to disable %s'),
                                 _N('selected site page', 'selected site pages', $count));
                         break;
@@ -106,7 +106,7 @@ if($_POST) {
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                                 _N('selected site page', 'selected site pages', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected site page', 'selected site pages', $count));
                         break;

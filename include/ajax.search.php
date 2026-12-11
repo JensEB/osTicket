@@ -37,7 +37,7 @@ class SearchAjaxAPI extends AjaxController {
             $search->flags |= SavedSearch::FLAG_INHERIT_COLUMNS;
         }
 
-        if (isset($_SESSION[$context]) && $key && $_SESSION[$context][$key])
+        if (isset($_SESSION[$context]) && $key && ($_SESSION[$context][$key] ?? null))
             $search->config = $_SESSION[$context][$key];
 
         $this->_tryAgain($search);
@@ -65,7 +65,7 @@ class SearchAjaxAPI extends AjaxController {
                     'root'=>'T'
                     ));
         $searchable = $search->getSupportedMatches();
-        if (!($F = $searchable[$name]))
+        if (!($F = ($searchable[$name] ?? null)))
             Http::response(404, 'No such field: ', print_r($name, true));
 
         $fields = SavedSearch::getSearchField($F, $name);
@@ -168,7 +168,7 @@ class SearchAjaxAPI extends AjaxController {
                     'title' => __('Add Queue'),
                     'root' => 'T',
                     'staff_id' => $thisstaff->getId(),
-                    'parent_id' => (int) $_GET['pid'],
+                    'parent_id' => (int) ($_GET['pid'] ?? null),
                     ));
         $this->_tryAgain($search);
     }
@@ -179,6 +179,7 @@ class SearchAjaxAPI extends AjaxController {
         if (!$thisstaff)
             Http::response(403, 'Agent login is required');
 
+        $new = false;
         if ($id) { //  update
             if (!($search = SavedSearch::lookup($id))
                     || !$search->checkAccess($thisstaff))
@@ -208,7 +209,7 @@ class SearchAjaxAPI extends AjaxController {
     }
 
     function _saveSearch(SavedSearch $search) {
-        $_POST['queue-name'] = Format::htmlchars($_POST['queue-name']);
+        $_POST['queue-name'] = Format::htmlchars($_POST['queue-name'] ?? null);
 
         // Validate the form.
         $form = $search->getForm($_POST);

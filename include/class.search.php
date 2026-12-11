@@ -1639,8 +1639,8 @@ class AgentSelectionField extends AdvancedSearchSelectionField {
     var $_agents;
 
     function getAgents($criteria=array()) {
-        $dept = $criteria['dept'] ?: null;
-        $staff = $criteria['staff'] ?: null;
+        $dept = ($criteria['dept'] ?? null) ?: null;
+        $staff = ($criteria['staff'] ?? null) ?: null;
         $agents = array();
         if ($dept) {
             foreach ($dept->getAssignees(array('staff' => $staff)) as $a)

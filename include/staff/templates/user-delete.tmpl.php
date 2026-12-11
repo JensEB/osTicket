@@ -1,6 +1,6 @@
 <?php
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = sprintf('%s: %s', __('Delete User'), Format::htmlchars($user->getName()));
 
 $info['warn'] = __('Deleted users and tickets CANNOT be recovered');
@@ -11,11 +11,11 @@ $info['warn'] = __('Deleted users and tickets CANNOT be recovered');
 <hr/>
 <?php
 
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 

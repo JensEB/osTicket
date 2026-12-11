@@ -27,7 +27,7 @@ if($_POST){
             }elseif($team->update($_POST,$errors)){
                 $msg=sprintf(__('Successfully updated %s.'),
                     __('this team'));
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this team')),
                     __('Correct any errors below and try again.'));
@@ -109,7 +109,7 @@ if($_POST){
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                                 _N('selected team', 'selected teams', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected team', 'selected teams', $count));
                         break;

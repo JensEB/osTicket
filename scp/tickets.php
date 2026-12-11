@@ -347,7 +347,7 @@ if($_POST && !$errors):
 // Anpassung Anfang: go to listing, if no ticket access
                 if(!$ticket) { $redirect = 'tickets.php'; }
 // Anpassung Ende: go to listing, if no ticket access
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this ticket')),
                     __('Correct any errors below and try again.')
@@ -478,7 +478,7 @@ if($_POST && !$errors):
                         $_SESSION[':form-data'] = null;
                         // Regenerate Session ID
                         $thisstaff->regenerateSession();
-                    } elseif(!$errors['err']) {
+                    } elseif(!($errors['err'] ?? null)) {
                         // ensure that we retain the tid if ticket is created from thread
                         if ($_SESSION[':form-data']['ticketId'] || $_SESSION[':form-data']['taskId'])
                             $_GET['tid'] = $_SESSION[':form-data']['ticketId'] ?: $_SESSION[':form-data']['taskId'];
@@ -582,7 +582,7 @@ if($ticket) {
         elseif (!$ticket->pdfExport($_REQUEST['psize'] ?? null, $_REQUEST['notes'] ?? null, $_REQUEST['events'] ?? null))
             $errors['err'] = __('Unable to export the ticket to PDF for print.')
                 .' '.__('Internal error occurred');
-    } elseif (($_GET['a'] ?? null) == 'zip' && !$ticket->zipExport($_REQUEST['notes'], ($_REQUEST['tasks'] ?? null))) {
+    } elseif (($_GET['a'] ?? null) == 'zip' && !$ticket->zipExport(($_REQUEST['notes'] ?? null), ($_REQUEST['tasks'] ?? null))) {
         $errors['err'] = __('Unable to export the ticket to ZIP.')
             .' '.__('Internal error occurred');
     } elseif (PluginManager::auditPlugin() && ($_REQUEST['a'] ?? null) == 'export' && strtolower((string) ($_REQUEST['t'] ?? '')) == 'audits') {

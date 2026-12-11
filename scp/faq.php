@@ -101,7 +101,7 @@ if ($_POST && $can_manage) {
                 $_REQUEST['a']=null; //Go back to view
                 // Delete pending draft updates for this faq (for ALL users)
                 Draft::deleteForNamespace('faq.'.$faq->getId());
-            } elseif(!$errors['err'])
+            } elseif(!($errors['err'] ?? null))
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this FAQ article')),
                     __('Correct any errors below and try again.'));

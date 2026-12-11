@@ -174,7 +174,7 @@ class TasksAjaxAPI extends AjaxController {
               $info['error'] = sprintf('%s - %s', __('Error adding task'), __('Please try again!'));
             }
 
-        if ($originalTask) {
+        if (($originalTask ?? null)) {
           $info['action'] = sprintf('#tasks/%d/add', $originalTask->getId());
           $info['title'] = sprintf(
                   __( 'Task #%1$s: %2$s'),
@@ -216,7 +216,7 @@ class TasksAjaxAPI extends AjaxController {
             // Validate dynamic meta-data
             if ($task->update($forms, $_POST, $errors)) {
                 Http::response(201, 'Task updated successfully');
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this task')),
                     __('Correct any errors below and try again.'));
@@ -297,7 +297,7 @@ class TasksAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to update field');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to update field');
         }
 
         include STAFFINC_DIR . 'templates/field-edit.tmpl.php';
@@ -607,7 +607,7 @@ class TasksAjaxAPI extends AjaxController {
             }
             Http::response(201, 'processed');
         } elseif($_POST && !isset($info['error'])) {
-            $info['error'] = $errors['err'] ?: sprintf(
+            $info['error'] = ($errors['err'] ?? null) ?: sprintf(
                     __('Unable to %1$s %2$s'),
                     __('process'),
                     _N('selected task', 'selected tasks', $count));
@@ -670,10 +670,10 @@ class TasksAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to transfer task');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to transfer task');
         }
 
-        $info['dept_id'] = $info['dept_id'] ?: $task->getDeptId();
+        $info['dept_id'] = ($info['dept_id'] ?? null) ?: $task->getDeptId();
 
         include STAFFINC_DIR . 'templates/transfer.tmpl.php';
     }
@@ -721,7 +721,7 @@ class TasksAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to assign task');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to assign task');
         }
 
         include STAFFINC_DIR . 'templates/assign.tmpl.php';
@@ -757,7 +757,7 @@ class TasksAjaxAPI extends AjaxController {
 
             $info['error'] = sprintf(__('%s is currently assigned to <b>%s</b>'),
                     __('This task'),
-                    $assigned);
+                    ($assigned ?? null));
         } else {
             $info['warn'] = sprintf(__('Are you sure you want to CLAIM %s?'),
                     __('this task'));
@@ -776,7 +776,7 @@ class TasksAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to claim task');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to claim task');
         }
 
         $verb = sprintf('%s, %s', __('Yes'), __('Claim'));
@@ -813,7 +813,7 @@ class TasksAjaxAPI extends AjaxController {
                 Http::response(201, 0);
             }
             $info = array_merge($info, Format::htmlchars($_POST));
-            $info['error'] = $errors['err'] ?: __('Unable to delete task');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to delete task');
         }
         $info[':placeholder'] = sprintf(__(
                     'Optional reason for deleting %s'),
@@ -878,7 +878,7 @@ class TasksAjaxAPI extends AjaxController {
             if ($task->setStatus($status, $_POST['comments'], $errors))
                 Http::response(201, 0);
 
-            $info['error'] = $errors['err'] ?: __('Unable to change status of the task');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to change status of the task');
         }
 
         $info['status'] = $status;
@@ -924,7 +924,7 @@ class TasksAjaxAPI extends AjaxController {
                     Draft::deleteForNamespace('task.note.'.$task->getId(),
                             $thisstaff->getId());
                 } else {
-                    if(!$errors['err'])
+                    if(!($errors['err'] ?? null))
                         $errors['err'] = __('Unable to post the note - missing or invalid data.');
                 }
                 break;

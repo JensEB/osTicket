@@ -122,7 +122,7 @@ class ThreadAjaxAPI extends AjaxController {
             return self::_collaborators($thread, $info);
         }
 
-        if ($errors && $errors['err']) {
+        if ($errors && ($errors['err'] ?? null)) {
             $info +=array('error' => $errors['err']);
         } else {
             $info +=array('error' =>__('Unable to add collaborator.').' '.__('Internal error occurred'));
@@ -242,7 +242,7 @@ class ThreadAjaxAPI extends AjaxController {
         $errors = $info = array();
         $thread->updateCollaborators($_POST, $errors);
 
-        if($errors && $errors['err'])
+        if($errors && ($errors['err'] ?? null))
             $info +=array('error' => $errors['err']);
 
         return self::_collaborators($thread, $info);

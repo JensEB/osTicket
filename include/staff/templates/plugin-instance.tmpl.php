@@ -1,16 +1,16 @@
 <?php
-$info = $instance ? $instance->getInfo() : $plugin->getNewInstanceDefaults($_GET);
+$info = ($instance ?? null) ? $instance->getInfo() : $plugin->getNewInstanceDefaults($_GET);
 $info = Format::htmlchars(($errors && $_POST) ? array_merge($info, $_POST) : $info, true);
-$form = $instance ? $instance->getForm() : $plugin->getConfigForm($info);
+$form = ($instance ?? null) ? $instance->getForm() : $plugin->getConfigForm($info);
 ?>
 <ul class="clean tabs" id="instance-tabs"> <li class="<?php
-    if (!$instance) echo 'active '; ?> "><a href="#instance">
+    if (!($instance ?? null)) echo 'active '; ?> "><a href="#instance">
         <i class="icon-info-sign"></i> <?php echo __('Instance'); ?></a></li>
-    <li <?php if ($instance) echo 'class="active"'; ?>><a href="#config">
+    <li <?php if (($instance ?? null)) echo 'class="active"'; ?>><a href="#config">
         <i class="icon-cog"></i> <?php echo __('Config'); ?></a></li>
 </ul>
 <div id="instance-tabs_container">
-    <div id="instance" class="tab_content <?php if ($instance) echo 'hidden'; ?>">
+    <div id="instance" class="tab_content <?php if (($instance ?? null)) echo 'hidden'; ?>">
         <table class="form_table" width="100%" border="0" cellspacing="0" cellpadding="2">
         <thead>
             <tr>
@@ -58,7 +58,7 @@ $form = $instance ? $instance->getForm() : $plugin->getConfigForm($info);
         </tbody>
         </table>
     </div>
-    <div id="config" class="tab_content <?php if (!$instance) echo 'hidden'; ?>"
+    <div id="config" class="tab_content <?php if (!($instance ?? null)) echo 'hidden'; ?>"
         style="padding: 0 2px 0 2px;" >
     <?php
         include 'simple-form.tmpl.php';

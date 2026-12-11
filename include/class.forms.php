@@ -1581,7 +1581,7 @@ class TextboxField extends FormField {
         // If validator is number and the value is &#48 set to 0 (int) for is_numeric
         if ($valid == 'number' && $value == '&#48')
             $value = 0;
-        if ($config['validator-error'])
+        if (($config['validator-error'] ?? null))
             $error = $this->getLocal('validator-error', $config['validator-error']);
         if (is_array($func) && is_callable($func[0]))
             if (!call_user_func_array($func[0], array($value, &$err)))
@@ -1688,7 +1688,7 @@ class TextareaField extends FormField {
 
         $func = $validators[$valid];
         $error = $func[1];
-        if ($config['validator-error'])
+        if (($config['validator-error'] ?? null))
             $error = $this->getLocal('validator-error', $config['validator-error']);
         if (is_array($func) && is_callable($func[0]))
             if (!call_user_func($func[0], $value))
@@ -2058,7 +2058,7 @@ class ChoiceField extends FormField {
                 $choices = explode("\n", $config['choices']);
                 foreach ($choices as $choice) {
                     // Allow choices to be key: value
-                    list($key, $val) = explode(':', $choice, 2);
+                    list($key, $val) = array_pad(explode(':', $choice, 2), 2, null);
                     if ($val == null)
                         $val = $key;
                     $this->_choices[trim($key)] = trim($val);
@@ -2930,7 +2930,7 @@ class TopicWidget extends ChoicesWidget {
             $classes = 'class="'.$config['classes'].'"';
         ?>
         <select name="<?php echo $this->name; ?>[]"
-            <?php echo implode(' ', array_filter(array($classes))); ?>
+            <?php echo implode(' ', array_filter(array(($classes ?? null)))); ?>
             id="<?php echo $this->id; ?>"
             <?php if (isset($config['data']))
               foreach ($config['data'] as $D=>$V)
@@ -3450,7 +3450,7 @@ class DepartmentField extends ChoiceField {
         }
 
          //add selected dept to list
-         if($current_id)
+         if(($current_id ?? null))
             $active[$current_id] = $current_name;
          else
             return $active;
@@ -5045,7 +5045,7 @@ class BoxChoicesWidget extends Widget {
             for="<?php echo $id; ?>">
         <input id="<?php echo $id; ?>" type="<?php echo $type; ?>"
             name="<?php echo $this->name; ?>[]" <?php
-            if ($this->value[$k]) echo 'checked="checked"'; ?> value="<?php
+            if (($this->value[$k] ?? null)) echo 'checked="checked"'; ?> value="<?php
             echo Format::htmlchars($k); ?>"/>
         <?php
         if ($v) {
@@ -5685,7 +5685,7 @@ class FileUploadWidget extends Widget {
                 if (!$stored || $stored->getSize() > $config['size']
                         || !$this->field->isValidFileType(
                             $stored->getName(), $stored->getType())
-                        || ($config['strictmimecheck']
+                        || (($config['strictmimecheck'] ?? null)
                             && empty($_SESSION[':strictUploadedFiles'][$id])))
                     Http::response(422, 'Attachment does not meet field restrictions');
             }
@@ -5909,7 +5909,7 @@ class VisibilityConstraint {
             if (isset(static::$operators[$op]))
                 $field = substr($field, 0, strrpos($field, '__'));
         }
-        return array($field, $op);
+        return array($field, ($op ?? null));
     }
 
     function compileQPhp(Q $Q, $field) {

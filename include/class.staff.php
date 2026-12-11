@@ -1698,7 +1698,7 @@ extends AbstractForm {
         $permissions = array();
         foreach (RolePermission::allPermissions() as $g => $perms) {
             foreach ($perms as $k => $v) {
-                if (!$v['primary'])
+                if (!($v['primary'] ?? null))
                     continue;
                 $permissions[$g][$k] = "{$v['title']} — {$v['desc']}";
             }

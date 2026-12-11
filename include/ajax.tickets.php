@@ -29,7 +29,7 @@ class TicketsAjaxAPI extends AjaxController {
         $limit = $this->lookupLimit();
         $tickets=array();
         // Bail out of query is empty
-        if (!$_REQUEST['q'])
+        if (!($_REQUEST['q'] ?? null))
             return $this->json_encode($tickets);
 
         $visibility = $thisstaff->getTicketsVisibility();
@@ -119,7 +119,7 @@ class TicketsAjaxAPI extends AjaxController {
 
         $tickets=array();
         // Bail out of query is empty
-        if (!$_REQUEST['q'])
+        if (!($_REQUEST['q'] ?? null))
             return $this->json_encode($tickets);
 
         $q = trim($_REQUEST['q']);
@@ -638,10 +638,10 @@ class TicketsAjaxAPI extends AjaxController {
                 Http::response(201, $ticket->getId());
             }
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to transfer ticket');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to transfer ticket');
         }
 
-        $info['dept_id'] = $info['dept_id'] ?: $ticket->getDeptId();
+        $info['dept_id'] = ($info['dept_id'] ?? null) ?: $ticket->getDeptId();
 
         include STAFFINC_DIR . 'templates/transfer.tmpl.php';
     }
@@ -694,11 +694,11 @@ class TicketsAjaxAPI extends AjaxController {
                     }
 
                     $form->addErrors($errors);
-                    $info['error'] = $errors['err'] ?: __('Unable to refer ticket');
+                    $info['error'] = ($errors['err'] ?? null) ?: __('Unable to refer ticket');
                     break;
                 case 'manage':
                     $remove = array();
-                    if (is_array($_POST['referrals'])) {
+                    if (is_array($_POST['referrals'] ?? null)) {
                         $remove = array();
                         foreach ($_POST['referrals'] as $k => $v)
                             if ($v[0] == '-')
@@ -815,7 +815,7 @@ class TicketsAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to update field');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to update field');
         }
 
         include STAFFINC_DIR . 'templates/field-edit.tmpl.php';
@@ -902,7 +902,7 @@ class TicketsAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to assign ticket');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to assign ticket');
         }
 
         include STAFFINC_DIR . 'templates/assign.tmpl.php';
@@ -959,7 +959,7 @@ class TicketsAjaxAPI extends AjaxController {
             }
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to claim ticket');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to claim ticket');
         }
 
         $verb = sprintf('%s, %s', __('Yes'), __('Claim'));
@@ -987,7 +987,7 @@ class TicketsAjaxAPI extends AjaxController {
                     __('Release Confirmation')));
 
         $form = ReleaseForm::instantiate($_POST);
-        $hasData = ($_POST['sid'] || $_POST['tid']);
+        $hasData = (($_POST['sid'] ?? null) || ($_POST['tid'] ?? null));
 
         $staff = $ticket->getStaff();
         $team = $ticket->getTeam();
@@ -1019,11 +1019,11 @@ class TicketsAjaxAPI extends AjaxController {
                 $errors['err'] = __('Please check an assignee to release assignment');
 
             $form->addErrors($errors);
-            $info['error'] = $errors['err'] ?: __('Unable to release ticket assignment');
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to release ticket assignment');
         }
 
-        if($errors && $errors['err'])
-            $info['error'] = $errors['err'] ?: __('Unable to release ticket');
+        if($errors && ($errors['err'] ?? null))
+            $info['error'] = ($errors['err'] ?? null) ?: __('Unable to release ticket');
 
         include STAFFINC_DIR . 'templates/release.tmpl.php';
     }
@@ -1377,7 +1377,7 @@ class TicketsAjaxAPI extends AjaxController {
             }
             Http::response(201, 'processed');
         } elseif($_POST && !isset($info['error'])) {
-            $info['error'] = $errors['err'] ?: sprintf(
+            $info['error'] = ($errors['err'] ?? null) ?: sprintf(
                     __('Unable to %1$s %2$s'),
                     __('process'),
                     _N('selected ticket', 'selected tickets', $count));
@@ -1499,7 +1499,7 @@ class TicketsAjaxAPI extends AjaxController {
         if (!$errors && $ticket->setStatus($status, $_REQUEST['comments'], $errors)) {
             $failures = array();
             // Set children statuses (if applicable)
-            if ($_REQUEST['children']) {
+            if (($_REQUEST['children'] ?? null)) {
                 $children = $ticket->getChildren();
 
                 foreach ($children as $cid) {
@@ -1539,7 +1539,7 @@ class TicketsAjaxAPI extends AjaxController {
             $_SESSION['::sysmsgs']['msg'] = $msg;
 
             Http::response(201, 'Successfully processed');
-        } elseif (!$errors['err']) {
+        } elseif (!($errors['err'] ?? null)) {
             $errors['err'] =  __('Error updating ticket status');
         }
 
@@ -1638,7 +1638,7 @@ class TicketsAjaxAPI extends AjaxController {
             }
 
             if (!$i) {
-                $errors['err'] = $errors['err']
+                $errors['err'] = ($errors['err'] ?? null)
                     ?: sprintf(__('Unable to change status for %s'),
                         _N('selected ticket', 'selected tickets', $count));
             }
@@ -1726,7 +1726,7 @@ class TicketsAjaxAPI extends AjaxController {
 
             // Retrun errors to form (if any)
             if($errors) {
-                $info['error'] = $errors['err'] ?: sprintf(__('Unable to mark ticket as %s'), $action);
+                $info['error'] = ($errors['err'] ?? null) ?: sprintf(__('Unable to mark ticket as %s'), $action);
                 $form->addErrors($errors);
             } else {
                 // Add comment (if provided)
@@ -1806,7 +1806,7 @@ class TicketsAjaxAPI extends AjaxController {
         }
 
         $info['status_id'] = $info['status_id'] ?: $_REQUEST['status_id'];
-        $info['comments'] = Format::htmlchars($_REQUEST['comments']);
+        $info['comments'] = Format::htmlchars($_REQUEST['comments'] ?? null);
 
         return self::_changeStatus($state, $info, $errors);
     }
@@ -1839,7 +1839,7 @@ class TicketsAjaxAPI extends AjaxController {
         }
 
         $info['status_id'] = $info['status_id'] ?: $ticket->getStatusId();
-        $info['comments'] = Format::htmlchars($_REQUEST['comments']);
+        $info['comments'] = Format::htmlchars($_REQUEST['comments'] ?? null);
 
         // Has Children?
         $info['children'] = count($ticket->getChildren());
@@ -1852,7 +1852,7 @@ class TicketsAjaxAPI extends AjaxController {
         if ($info && isset($info['errors']))
             $errors = array_merge($errors, $info['errors']);
 
-        if (!$info['error'] && isset($errors['err']))
+        if (!($info['error'] ?? null) && isset($errors['err']))
             $info['error'] = $errors['err'];
 
         include(STAFFINC_DIR . 'templates/ticket-status.tmpl.php');
@@ -2033,7 +2033,7 @@ class TicketsAjaxAPI extends AjaxController {
                     Draft::deleteForNamespace('task.note.'.$task->getId(),
                             $thisstaff->getId());
                 } else {
-                    if (!$errors['err'])
+                    if (!($errors['err'] ?? null))
                         $errors['err'] = __('Unable to post the note - missing or invalid data.');
                 }
                 break;
@@ -2048,7 +2048,7 @@ class TicketsAjaxAPI extends AjaxController {
                     Draft::deleteForNamespace('task.response.'.$task->getId(),
                             $thisstaff->getId());
                 } else {
-                    if (!$errors['err'])
+                    if (!($errors['err'] ?? null))
                         $errors['err'] = __('Unable to post the reply - missing or invalid data.');
                 }
                 break;

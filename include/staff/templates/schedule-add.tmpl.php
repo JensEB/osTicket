@@ -10,7 +10,7 @@
 ?>
 </div>
 <?php
-if ($schedule) { ?>
+if (($schedule ?? null)) { ?>
 <hr>
 <div>
 <input type="checkbox" checked="checked"
@@ -18,7 +18,7 @@ if ($schedule) { ?>
     value="<?php echo $schedule->getId(); ?>">
 &nbsp;<?php echo sprintf('Clone %s Entries',sprintf('<u>%s</u>',
             $schedule->getName())); ?>
-    <div class="error"><?php echo $errors['sid']; ?> </div>
+    <div class="error"><?php echo ($errors['sid'] ?? null); ?> </div>
 </div>
 <?php
 } ?>

@@ -73,7 +73,7 @@ if ($_POST && isset($_POST['luser'])) {
             Http::redirect(($_SESSION['_client']['auth']['dest'] ?? null)
                 ?: 'tickets.php');
         }
-    } elseif(!$errors['err']) {
+    } elseif(!($errors['err'] ?? null)) {
         $errors['err'] = sprintf('%s - %s', __('Invalid username or password'), __('Please try again!'));
     }
     $suggest_pwreset = true;
@@ -104,7 +104,7 @@ elseif ($_POST && isset($_POST['lticket'])) {
                 __('Invalid email or ticket number'),
                 __('Please try again!'));
         }
-    } elseif(!$errors['err']) {
+    } elseif(!($errors['err'] ?? null)) {
         $errors['err'] = sprintf('%s - %s', __('Invalid email or ticket number'), __('Please try again!'));
     }
 }

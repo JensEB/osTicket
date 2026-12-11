@@ -469,7 +469,7 @@ Signal::send('tasklist.field', $T);
             <a id="selectToggle" href="#ckb"><?php echo __('Toggle');?></a>&nbsp;&nbsp;
             <?php }else{
                 echo '<i>';
-                echo $ferror?Format::htmlchars($ferror):__('Query returned 0 results.');
+                echo ($ferror ?? null)?Format::htmlchars($ferror):__('Query returned 0 results.');
                 echo '</i>';
             } ?>
         </td>

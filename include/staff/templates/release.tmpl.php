@@ -9,18 +9,18 @@ if (($team = $ticket->getTeam()))
 
 $form = ReleaseForm::instantiate($_POST);
 ?>
-<h3 class="drag-handle"><?php echo $info[':title'] ?:  __('Release Confirmation'); ?></h3>
+<h3 class="drag-handle"><?php echo ($info[':title'] ?? null) ?:  __('Release Confirmation'); ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
-} elseif ($info['notice']) {
+} elseif (($info['notice'] ?? null)) {
    echo sprintf('<p id="msg_info"><i class="icon-info-sign"></i> %s</p>',
            $info['notice']);
 }

@@ -15,7 +15,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
     }
 
     function getFormsForHelpTopic($topic_id, $client=false) {
-        if (!$_SERVER['HTTP_REFERER'])
+        if (!($_SERVER['HTTP_REFERER'] ?? null))
             Http::response(403, 'Forbidden.');
 
         if (!($topic = Topic::lookup($topic_id))
@@ -23,7 +23,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
             Http::response(404, 'No such help topic');
 
         if ($_GET || isset($_SESSION[':form-data'])) {
-            if (!is_array($_SESSION[':form-data']))
+            if (!is_array($_SESSION[':form-data'] ?? null))
                 $_SESSION[':form-data'] = array();
             $data = $_GET;
             unset($data['ticketId'], $data['taskId'], $data['eid'],
@@ -93,7 +93,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
         $preserve = $field->flags & $p_mask;
 
         // Set admin-configured flag states
-        $flags = array_reduce($_POST['flags'] ?: array(),
+        $flags = array_reduce(($_POST['flags'] ?? null) ?: array(),
             function($a, $b) { return $a | $b; }, 0);
         $field->flags = $flags | $preserve;
 
@@ -236,7 +236,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
                 $basic = $item_form->getClean();
                 $item->update([
                     'name' =>   $basic['name'],
-                    'value' =>  $basic['value'],
+                    'value' =>  $basic['value'] ?? null,
                     'abbrev' =>  $basic['extra'],
                 ], $errors);
             }
@@ -282,7 +282,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
             Http::response(403, 'Login required');
         elseif (!($list = DynamicList::lookup($list_id)))
             Http::response(404, 'No such list');
-        elseif (!($q = $_GET['q']))
+        elseif (!($q = ($_GET['q'] ?? null)))
             Http::response(400, '"q" query arg is required');
 
         $list = CustomListHandler::forList($list);

@@ -44,7 +44,7 @@ if($page && $_POST && !$errors) {
         $cfg->load();
 // Anpassung Anfang: reload config to prevent displaying old settings
         $msg=sprintf(__('Successfully updated %s.'), Format::htmlchars($page[0]));
-    } elseif(!$errors['err']) {
+    } elseif(!($errors['err'] ?? null)) {
         $errors['err'] = sprintf('%s %s',
             __('Unable to update settings.'),
             __('Correct any errors below and try again.'));

@@ -299,7 +299,7 @@ class ContentAjaxAPI extends AjaxController {
         ) {
             Http::response(201, 'Have a great day!');
         }
-        if (!$errors['err'])
+        if (!($errors['err'] ?? null))
             $errors['err'] = __('Correct any errors below and try again.');
         $langs = Internationalization::getConfiguredSystemLanguages();
         $info = $_POST;
@@ -312,7 +312,7 @@ class ContentAjaxAPI extends AjaxController {
 
         if (!$thisstaff)
             Http::response(403, 'Login Required');
-        if (!$_GET['root'])
+        if (!($_GET['root'] ?? null))
             Http::response(400, '`root` is required parameter');
 
         $items = VariableReplacer::getContextForRoot($_GET['root']);

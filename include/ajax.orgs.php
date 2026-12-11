@@ -160,7 +160,7 @@ class OrgsAjaxAPI extends AjaxController {
             $info['lookup'] = 'local';
 
         if ($_POST) {
-            if ($_POST['id']) { //Existing useer
+            if (($_POST['id'] ?? null)) { //Existing useer
                 if (!($user = User::lookup($_POST['id'])))
                     $info['error'] = __('Unknown user selected');
                 elseif ($user->getOrgId() == $org->getId())
@@ -188,7 +188,7 @@ class OrgsAjaxAPI extends AjaxController {
         } elseif ($userId) //Selected local user
             $user = User::lookup($userId);
 
-        if ($user && $user->getOrgId()) {
+        if (($user ?? null) && $user->getOrgId()) {
             if ($user->getOrgId() == $org->getId())
                 $info['warn'] = __('User already belongs to this organization!');
             else
@@ -251,7 +251,7 @@ class OrgsAjaxAPI extends AjaxController {
         $info['title'] = __('Add New Organization');
         $info['search'] = false;
 
-        return $this->_lookupform($form, $info);
+        return $this->_lookupform(($form ?? null), $info);
     }
 
     function lookup() {

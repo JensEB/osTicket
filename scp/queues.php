@@ -34,7 +34,7 @@ if ($_POST) {
         if ($queue->update($_POST, $errors) && $queue->save()) {
             $msg = sprintf(__('Successfully updated %s'), Format::htmlchars($_POST['queue-name']));
         }
-        elseif (!$errors['err']) {
+        elseif (!($errors['err'] ?? null)) {
             $errors['err']=sprintf(__('Unable to update %s. Correct error(s) below and try again.'),
                 __('this queue'));
         }

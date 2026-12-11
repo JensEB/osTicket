@@ -13,7 +13,7 @@
     } ?>
     </div>
     <div class="error" id="name-error"><?php echo
-    Format::htmlchars($errors['queue-name']); ?></div>
+    Format::htmlchars(($errors['queue-name'] ?? null)); ?></div>
  </div>
  <div>
     <div class="faded"><strong><?php echo __("Quick Filter"); ?></strong></div>
@@ -39,7 +39,7 @@
          </select>
       </div>
         <div class="error"><?php
-            echo Format::htmlchars($errors['filter']); ?></div>
+            echo Format::htmlchars(($errors['filter'] ?? null)); ?></div>
  </div>
  <div>
     <div class="faded"><strong><?php echo __("Default Sorting"); ?></strong></div>
@@ -63,6 +63,6 @@
         </select>
       </div>
         <div class="error"><?php
-            echo Format::htmlchars($errors['sort_id']); ?></div>
+            echo Format::htmlchars(($errors['sort_id'] ?? null)); ?></div>
   </div>
 </div>

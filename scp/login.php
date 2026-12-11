@@ -74,7 +74,7 @@ if ($_POST && isset($_POST['userid'])) {
         $redirect($user->isValid() ? $dest : 'login.php');
     }
 
-    $msg = $errors['err'] ?: __('Invalid login');
+    $msg = ($errors['err'] ?? null) ?: __('Invalid login');
     $show_reset = true;
 
     if ($json) {

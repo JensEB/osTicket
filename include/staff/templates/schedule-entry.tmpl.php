@@ -1,16 +1,16 @@
 <?php
 $action = "#schedule/{$schedule->getId()}/entry/add";
-if ($entry)
+if (($entry ?? null))
     $action = "#schedule/{$schedule->getId()}/entry/{$entry->getId()}/update";
 ?>
 <h3 class="drag-handle"><?php
-    echo $entry ? $entry->getName() : __('Add New Schedule Entry');
+    echo ($entry ?? null) ? $entry->getName() : __('Add New Schedule Entry');
     ?></h3>
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <div><em><?php echo $schedule->getName(); ?></em></div>
 <hr/>
 <?php
-if ($errors['error']) { ?>
+if (($errors['error'] ?? null)) { ?>
 <div id="msg_error" class="error-banner"><?php echo
     Format::htmlchars($errors['error']); ?></div>
 <?php

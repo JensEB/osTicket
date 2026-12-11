@@ -210,7 +210,7 @@ class UsersAjaxAPI extends AjaxController {
 
             // Unable to create user.
             $info = Format::htmlchars($_POST);
-            if ($errors['err'])
+            if (($errors['err'] ?? null))
                 $info['error'] = $errors['err'];
             else
                 $info['error'] = sprintf('%s - %s', __('Unable to register user'), __('Please try again!'));
@@ -242,7 +242,7 @@ class UsersAjaxAPI extends AjaxController {
             // Unable to update account
             $info = Format::htmlchars($_POST);
 
-            if ($errors['err'])
+            if (($errors['err'] ?? null))
                 $info['error'] = $errors['err'];
             else
                 $info['error'] = __('Unable to update account.')
@@ -296,7 +296,7 @@ class UsersAjaxAPI extends AjaxController {
         $selection_only = !$thisstaff->hasPerm(User::PERM_DIRECTORY)
                 && !$thisstaff->hasPerm(User::PERM_EDIT);
 
-        if(($user=User::lookup(($id) ? $id : $_REQUEST['id']))) {
+        if(($user=User::lookup(($id) ? $id : ($_REQUEST['id'] ?? null)))) {
             if ($selection_only)
                 Http::response(201, Format::json_encode(array(
                     'id' => $user->getId(),
@@ -465,7 +465,7 @@ class UsersAjaxAPI extends AjaxController {
         $info['onselect'] = 'ajax.php/users/'.$user->getId().'/org';
 
         if ($_POST) {
-            if ($_POST['orgid']) { //Existing org.
+            if (($_POST['orgid'] ?? null)) { //Existing org.
                 if (!($org = Organization::lookup($_POST['orgid'])))
                     $info['error'] = __('Unknown organization selected');
             } else { //Creating new org.
@@ -480,7 +480,7 @@ class UsersAjaxAPI extends AjaxController {
 
             if ($org && $user->setOrganization($org))
                 Http::response(201, $org->to_json(), 'application/json');
-            elseif (! $info['error'])
+            elseif (!($info['error'] ?? null))
                 $info['error'] = __('Unable to add user to organization.')
                     .' '.__('Correct any errors below and try again.');
 
@@ -495,7 +495,7 @@ class UsersAjaxAPI extends AjaxController {
         if ($org && $user->getOrgId() && $org->getId() != $user->getOrgId())
             $info['warning'] = __("Are you sure you want to change the user's organization?");
 
-        $tmpl = $tmpl ?: 'org-lookup.tmpl.php';
+        $tmpl = ($tmpl ?? null) ?: 'org-lookup.tmpl.php';
 
         ob_start();
         include(STAFFINC_DIR . "templates/$tmpl");

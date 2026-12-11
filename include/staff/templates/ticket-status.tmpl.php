@@ -1,7 +1,7 @@
 <?php
 global $cfg;
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = __('Change Tickets Status');
 
 ?>
@@ -10,26 +10,26 @@ if (!$info['title'])
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
-} elseif ($info['notice']) {
+} elseif (($info['notice'] ?? null)) {
    echo sprintf('<p id="msg_info"><i class="icon-info-sign"></i> %s</p>',
            $info['notice']);
 }
 
 
-$action = $info['action'] ?: ('#tickets/status/'. $state);
+$action = ($info['action'] ?? null) ?: ('#tickets/status/'. $state);
 ?>
 <div id="ticket-status" style="display:block; margin:5px;">
     <form method="post" name="status" id="status"
         action="<?php echo $action; ?>">
         <table width="100%">
             <?php
-            if ($info['extra']) {
+            if (($info['extra'] ?? null)) {
                 ?>
             <tbody>
                 <tr><td colspan="2"><strong><?php echo $info['extra'];
@@ -65,7 +65,7 @@ $action = $info['action'] ?: ('#tickets/status/'. $state);
                             }
                             ?>
                             </select>
-                            <font class="error">*&nbsp;<?php echo $errors['status_id']; ?></font>
+                            <font class="error">*&nbsp;<?php echo ($errors['status_id'] ?? null); ?></font>
                         <?php
                         } elseif ($statuses[0]) {
                             echo  "<input type='hidden' name='status_id' value={$statuses[0]->getId()} />";
@@ -80,7 +80,7 @@ $action = $info['action'] ?: ('#tickets/status/'. $state);
                 <tr>
                     <td colspan="2">
                         <?php
-                        $placeholder = $info['placeholder'] ?: __('Optional reason for status change (internal note)');
+                        $placeholder = ($info['placeholder'] ?? null) ?: __('Optional reason for status change (internal note)');
                         ?>
                         <textarea name="comments" id="comments"
                             cols="50" rows="3" wrap="soft" style="width:100%"
@@ -91,7 +91,7 @@ $action = $info['action'] ?: ('#tickets/status/'. $state);
                     </td>
                 </tr>
             </tbody>
-           <?php if ($info['children']) { ?>
+           <?php if ($info['children'] ?? null) { ?>
             <tbody>
                 <tr>
                     <td>

@@ -3633,6 +3633,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
     // History log -- used for statistics generation (pretty reports)
     function logEvent($state, $data=null, $user=null, $annul=null) {
+        $type = null;
         switch ($state) {
             case 'collab':
             case 'transferred':
@@ -3640,7 +3641,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $type['type'] = $state;
                 break;
             case 'edited':
-                $type = array('type' => $state, 'fields' => $data['fields'] ? $data['fields'] : $data);
+                $type = array('type' => $state, 'fields' => ($data['fields'] ?? null) ? $data['fields'] : $data);
                 break;
             case 'assigned':
             case 'referred':
@@ -3864,7 +3865,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
         $fields['user_id']  = array('type'=>'int',      'required'=>0, 'error'=>__('Invalid user-id'));
 
-        if (!Validator::process($fields, $vars, $errors) && !$errors['err'])
+        if (!Validator::process($fields, $vars, $errors) && !($errors['err'] ?? null))
             $errors['err'] = sprintf('%s — %s',
                 __('Missing or invalid data'),
                 __('Correct any errors below and try again'));

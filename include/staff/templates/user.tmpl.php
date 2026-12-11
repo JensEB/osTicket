@@ -2,7 +2,7 @@
 if (!isset($info['title']))
     $info['title'] = Format::htmlchars($user->getName());
 
-if ($info['title']) { ?>
+if (($info['title'] ?? null)) { ?>
 <h3 class="drag-handle"><?php echo $info['title']; ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <hr>
@@ -10,17 +10,17 @@ if ($info['title']) { ?>
 } else {
     echo '<div class="clear"></div>';
 }
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
-<div id="user-profile" style="display:<?php echo $forms ? 'none' : 'block'; ?>;margin:5px;">
+<div id="user-profile" style="display:<?php echo ($forms ?? null) ? 'none' : 'block'; ?>;margin:5px;">
     <div class="avatar pull-left" style="margin: 0 10px;">
     <?php echo $user->getAvatar(); ?>
     </div>
     <?php
-    if ($ticket) { ?>
+    if (($ticket ?? null)) { ?>
     <a class="action-button pull-right change-user" style="overflow:inherit"
         href="#tickets/<?php echo $ticket->getId(); ?>/change-user" ><i class="icon-user"></i>
         <?php echo __('Change User'); ?></a>
@@ -58,7 +58,7 @@ if ($info['error']) {
 <div class="tab_content" id="info-tab">
 <div class="floating-options">
 <?php if ($thisstaff->hasPerm(User::PERM_EDIT)) { ?>
-    <a href="<?php echo $info['useredit'] ?: '#'; ?>" id="edituser" class="action" title="<?php echo __('Edit'); ?>"><i class="icon-edit"></i></a>
+    <a href="<?php echo ($info['useredit'] ?? null) ?: '#'; ?>" id="edituser" class="action" title="<?php echo __('Edit'); ?>"><i class="icon-edit"></i></a>
 <?php }
       if ($thisstaff->hasPerm(User::PERM_DIRECTORY)) { ?>
     <a href="users.php?id=<?php echo $user->getId(); ?>" title="<?php
@@ -140,20 +140,20 @@ if ($info['error']) {
 </div>
 
 </div>
-<div id="user-form" style="display:<?php echo $forms ? 'block' : 'none'; ?>;">
+<div id="user-form" style="display:<?php echo ($forms ?? null) ? 'block' : 'none'; ?>;">
 <div><p id="msg_info"><i class="icon-info-sign"></i>&nbsp; <?php echo __(
 'Please note that updates will be reflected system-wide.'
 ); ?></p></div>
 <?php
-$action = $info['action'] ? $info['action'] : ('#users/'.$user->getId());
-if ($ticket && $ticket->getOwnerId() == $user->getId())
+$action = ($info['action'] ?? null) ? ($info['action'] ?? null) : ('#users/'.$user->getId());
+if (($ticket ?? null) && $ticket->getOwnerId() == $user->getId())
     $action = '#tickets/'.$ticket->getId().'/user';
 ?>
 <form method="post" class="user" action="<?php echo $action; ?>">
     <input type="hidden" name="uid" value="<?php echo $user->getId(); ?>" />
     <table width="100%">
     <?php
-        if (!$forms) $forms = $user->getForms();
+        if (!($forms ?? null)) $forms = $user->getForms();
         foreach ($forms as $form)
             $form->render();
     ?>
@@ -163,7 +163,7 @@ if ($ticket && $ticket->getOwnerId() == $user->getId())
         <span class="buttons pull-left">
             <input type="reset" value="<?php echo __('Reset'); ?>">
             <input type="button" name="cancel" class="<?php
-    echo ($ticket && $user) ? 'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
+    echo (($ticket ?? null) && $user) ? 'cancel' : 'close' ?>"  value="<?php echo __('Cancel'); ?>">
         </span>
         <span class="buttons pull-right">
             <input type="submit" value="<?php echo __('Update User'); ?>">

@@ -1,11 +1,11 @@
 <?php
-    if ($info['error']) {
+    if (($info['error'] ?? null)) {
         echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-    } elseif ($info['warn']) {
+    } elseif (($info['warn'] ?? null)) {
         echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-    } elseif ($info['msg']) {
+    } elseif (($info['msg'] ?? null)) {
         echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
-    } elseif ($info['notice']) {
+    } elseif (($info['notice'] ?? null)) {
        echo sprintf('<p id="msg_info"><i class="icon-info-sign"></i> %s</p>',
                $info['notice']);
     }
@@ -38,10 +38,10 @@ foreach ($tickets as $t) {
         $isLinkChild = true;
     $types[] = $mergeType;
 ?>
-<li class="<?php if ($isLinkChild) echo 'sortable'; ?> row-item
+<li class="<?php if (($isLinkChild ?? null)) echo 'sortable'; ?> row-item
     <?php
     if ($title == 'merge' &&
-        (($parent && $parent instanceof Ticket && $parent->getMergeType() != 'visual' && $parent->getId() == $ticket_id) || //mass process merge
+        ((($parent ?? null) && ($parent ?? null) instanceof Ticket && $parent->getMergeType() != 'visual' && $parent->getId() == $ticket_id) || //mass process merge
               ($ticket && $ticket_id == $ticket->getId() && $ticket->getMergeType() != 'visual'))) //ticket view merge or mass process merge w/child ticket(s)
             echo ' ui-state-disabled';
           else
@@ -222,7 +222,7 @@ foreach ($tickets as $t) {
     <?php echo ($title == 'merge') ? __('Merge Type: ') : ''; ?>
     <?php echo ($title == 'merge') ? '<i class="help-tip icon-question-sign" href="#merge_types"></i>' : ''; ?><br>
     <input <?php echo ($title == 'link') ? 'style="display:none"' : '';?> type="radio" name="combine" value="1"
-           <?php echo ($ticket->getMergeType() == 'combine' || ($title == 'merge' && !$parent))?'checked="checked"':''; ?>>
+           <?php echo ($ticket->getMergeType() == 'combine' || ($title == 'merge' && !($parent ?? null)))?'checked="checked"':''; ?>>
            <?php echo ($title == 'merge') ? __('Combine Threads') : '';?>
     <input <?php echo ($title == 'link') ? 'style="display:none"' : '';?> type="radio" name="combine" value="0"
            <?php echo ($ticket->getMergeType() == 'separate')?'checked="checked"':''; ?>>
@@ -256,9 +256,9 @@ id="msg_warning"><?php echo __('Are you sure you want to delete the child ticket
 <p class="full-width">
     <span class="buttons pull-left">
         <input type="button" name="cancel" class="<?php
-            echo $user ? 'cancel' : 'close' ?>" value="<?php echo __('Cancel'); ?>">
+            echo ($user ?? null) ? 'cancel' : 'close' ?>" value="<?php echo __('Cancel'); ?>">
     </span>
-    <?php if (!$info['error']) { ?>
+    <?php if (!($info['error'] ?? null)) { ?>
         <span class="buttons pull-right">
             <input type="submit" value="<?php echo __('Save Changes'); ?>">
         </span>

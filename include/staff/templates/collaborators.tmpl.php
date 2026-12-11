@@ -1,7 +1,7 @@
 <h3 class="drag-handle"><?php echo __('Collaborators'); ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <?php
-if($info && $info['msg']) {
+if($info && ($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice" style="padding-top:2px;">%s</p>', $info['msg']);
 }
 
@@ -100,6 +100,7 @@ if(($users=$thread->getCollaborators())) {?>
 }
 
 if ($_POST && $thread) {
+    $options = '';
     $collabs = $thread->getCollaborators();
     foreach ($collabs as $c) {
         $options .= sprintf('<option value="%s" %s class="%s">%s</option>',

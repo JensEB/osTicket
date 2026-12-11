@@ -25,7 +25,7 @@ if ($_POST) {
             $msg = sprintf('%s %s',
                         __('Plugin'),
                         __('Added Successfully'));
-        elseif (!$errors['err'])
+        elseif (!($errors['err'] ?? null))
             $errors['err'] = sprintf(__('Unable to add %s.'),
                      __('Plugin Instance'));
         break;

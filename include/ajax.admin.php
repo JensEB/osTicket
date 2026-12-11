@@ -239,7 +239,7 @@ class AdminAjaxAPI extends AjaxController {
             }
         }
 
-        if (!$data_form)
+        if (!($data_form ?? null))
             $data_form = $sort->getDataConfigForm();
 
         include STAFFINC_DIR . 'templates/queue-sorting-add.tmpl.php';

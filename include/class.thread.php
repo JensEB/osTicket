@@ -239,7 +239,7 @@ implements Searchable {
         if (!$thisstaff) return;
 
         //Deletes
-        if($vars['del'] && ($ids=array_filter($vars['del']))) {
+        if(($vars['del'] ?? null) && ($ids=array_filter($vars['del']))) {
             $collabs = array();
             foreach ($ids as $k => $cid) {
                 if (($c=Collaborator::lookup($cid))
@@ -253,7 +253,7 @@ implements Searchable {
 
         //statuses
         $cids = null;
-        if($vars['cid'] && ($cids=array_filter($vars['cid']))) {
+        if(($vars['cid'] ?? null) && ($cids=array_filter($vars['cid']))) {
             $this->collaborators->filter(array(
                 'thread_id' => $this->getId(),
                 'id__in' => $cids

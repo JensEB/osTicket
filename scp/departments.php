@@ -27,7 +27,7 @@ if(($_REQUEST['id'] ?? null) && !($dept=Dept::lookup(($_REQUEST['id'] ?? null)))
                 }elseif($dept->update($_POST,$errors)){
                     $msg=sprintf(__('Successfully updated %s.'),
                         __('this department'));
-                }elseif(!$errors['err']){
+                }elseif(!($errors['err'] ?? null)){
                     $errors['err'] = sprintf('%s %s',
                         sprintf(__('Unable to update %s.'), __('this department')),
                         __('Correct any errors below and try again.'));
@@ -205,7 +205,7 @@ if(($_REQUEST['id'] ?? null) && !($dept=Dept::lookup(($_REQUEST['id'] ?? null)))
                                            <a> of <b> <selected objects> deleted */
                                         '%1$d of %2$d %3$s deleted'), $i, $count,
                                         _N('selected department', 'selected departments', $count));
-                                elseif(!$errors['err'])
+                                elseif(!($errors['err'] ?? null))
                                     $errors['err'] = sprintf(__('Unable to delete %s.'),
                                         _N('selected department', 'selected departments', $count));
                             }

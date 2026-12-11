@@ -394,7 +394,7 @@ abstract class  Exporter {
     abstract function init();
 
     function __construct($options=array()) {
-        $this->id = $options['id'] ?: self::generateId();
+        $this->id = ($options['id'] ?? null) ?: self::generateId();
         if (isset($options['file']))
             $this->file = $options['file'];
         $this->options = $options;

@@ -15,7 +15,7 @@
     </span>
     <span class="buttons pull-right">
       <input type="submit" value="<?php
-        echo $verb ?: __('Update'); ?>" />
+        echo ($verb ?? null) ?: __('Update'); ?>" />
     </span>
   </p>
   <div class="clear"></div>
