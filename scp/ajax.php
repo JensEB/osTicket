@@ -97,13 +97,6 @@ $dispatcher = patterns('',
         url('^(?P<id>\d+)/instances/add$', 'addInstance'),
         url_post('^(?P<id>\d+)/instances/(\w+)$', 'actions')
     )),
-    url('^/report/overview/', patterns('ajax.reports.php:OverviewReportAjaxAPI',
-        # Send
-        url_get('^graph$', 'getPlotData'),
-        url_get('^table/groups$', 'enumTabularGroups'),
-        url_get('^table/export$', 'downloadTabularData'),
-        url_get('^table$', 'getTabularData')
-    )),
     url('^/users', patterns('ajax.users.php:UsersAjaxAPI',
         url_get('^$', 'search'),
         url_get('^/local$', 'search', array('local')),

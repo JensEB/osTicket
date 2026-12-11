@@ -259,7 +259,7 @@ class OrgsAjaxAPI extends AjaxController {
         return $this->_lookupform();
     }
 
-    function selectOrg($id) {
+    function selectOrg($id=0) {
         $this->requireDirectoryAccess();
 
         if ($id) $org = Organization::lookup($id);

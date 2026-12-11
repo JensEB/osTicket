@@ -729,7 +729,8 @@ else
     </form>
  </div>
 <?php
-echo $reply_attachments_form->getMedia();
+if (($reply_attachments_form ?? null))
+    echo $reply_attachments_form->getMedia();
 ?>
 <script type="text/javascript">
 $(function() {
