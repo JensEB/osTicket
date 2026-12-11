@@ -196,8 +196,8 @@ echo $attrs; ?>><?php echo $draft ?: Format::viewableImages($answer, $imageOptio
 -->
     <textarea name="<?php echo $aname; ?>" cols="21" rows="12"
         class="richtext draft" <?php
-list($draft, $attrs) = Draft::getDraftAndDataAttrs('faq', $namespace, $answer);
-echo $attrs; ?>><?php echo $draft ?: Format::viewableImages($answer);
+list($draft, $attrs) = Draft::getDraftAndDataAttrs('faq', $namespace, $answer, $imageOptions);
+echo $attrs; ?>><?php echo $draft ?: Format::viewableImages($answer, $imageOptions, true);
         ?></textarea>
 <!-- Anpassung Ende: variable osTicket-Breite: Redactor-Textfeld keine 100% -->
 
