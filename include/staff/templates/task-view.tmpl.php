@@ -342,13 +342,20 @@ if (!($ticket ?? null)) { ?>
                     <tr>
                         <th><?php echo __('Due Date');?>:</th>
                         <td>
+                            <?php
+                            $duedate = $task->duedate ?
+                                (Format::datetime($task->duedate)) :
+                                '&mdash;' . __('None') .  '&mdash;';
+                            // Only agents who may edit the task get the edit link
+                            if ($role->hasPerm(Task::PERM_EDIT)) { ?>
                             <a class="inline-edit" data-placement="bottom"
                                 href="#tasks/<?php echo $task->getId();
                                  ?>/field/duedate/edit">
-                                 <span id="field_duedate"><?php echo $task->duedate ?
-                                    (Format::datetime($task->duedate)) :
-                                    '&mdash;' . __('None') .  '&mdash;' ; ?></span>
+                                 <span id="field_duedate"><?php echo $duedate; ?></span>
                             </a>
+                            <?php } else { ?>
+                                 <span id="field_duedate"><?php echo $duedate; ?></span>
+                            <?php } ?>
                         </td>
                     </tr>
                     <?php
