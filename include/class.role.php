@@ -408,7 +408,8 @@ extends AbstractForm {
     function getClean($validate = true) {
         $clean = parent::getClean();
         // Index permissions as ['ticket.edit' => 1]
-        $clean['perms'] = array_keys($clean['perms']);
+        // No permission ticked: the field is empty (null), not an array
+        $clean['perms'] = array_keys(($clean['perms'] ?? null) ?: array());
         return $clean;
     }
 
