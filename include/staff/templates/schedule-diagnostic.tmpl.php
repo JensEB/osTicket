@@ -11,15 +11,22 @@ $action = "#schedule/{$schedule->getId()}/diagnostic";
     <?php
     echo csrf_token();
     $form = $form ?: $schedule->getDiagnosticForm();
+    // Validate before rendering: rendering replaces the date with the
+    // display format of the agent (e.g. 11.12.26 20:55), which
+    // Format::parseDateTime() cannot read back.
+    $valid = $form->isValid();
     echo $form->asTable('');
-    if ($form->isValid()) {
+    $data = $valid ? $form->getClean() : array();
+    // Add timezone if it's not ISO compliant date (GET request)
+    if ($valid && strlen($data['date']) <= 16)
+        $data['date'] .= ' '.$schedule->getTimezone();
+    if ($valid && !($date = Format::parseDateTime($data['date']))) {
+        $valid = false;
+        echo sprintf('<p id="msg_error">%s</p>', __('Enter a valid date'));
+    }
+    if ($valid) {
         $timeline = array();
-        $data = $form->getClean();
-        // Add timezone if it's not ISO compliant date (GET request)
-        if (strlen($data['date']) <= 16)
-            $data['date'] .= ' '.$schedule->getTimezone();
-
-        $schedule->addWorkingHours(Format::parseDateTime($data['date']), $data['hours'], $timeline);
+        $schedule->addWorkingHours($date, $data['hours'], $timeline);
         ?>
         <div id="diagnostic-results"
             style="overflow-y: auto; max-height:400px; margin-bottom:5px;">
