@@ -5,5 +5,6 @@ if(!defined('OSTCLIENTINC')) die('Access Denied!');
         $ticket->replaceVars(
             $page->getLocalBody()
         ),
-        ['type' => 'P']
+        // Since 1.18.5 inline images need the page id, otherwise cid: stays
+        $page->getInlineImageOptions()
     );
