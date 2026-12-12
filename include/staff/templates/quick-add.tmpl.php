@@ -18,7 +18,7 @@
     </span>
     <span class="buttons pull-right">
       <input type="submit" value="<?php
-        echo $verb ?: __('Create'); ?>" />
+        echo ($verb ?? null) ?: __('Create'); ?>" />
     </span>
   </p>
   <div class="clear"></div>

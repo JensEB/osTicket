@@ -10,18 +10,18 @@ $options = array('template' => 'simple', 'form_id' => $form->getId());
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
-} elseif ($info['notice']) {
+} elseif (($info['notice'] ?? null)) {
    echo sprintf('<p id="msg_info"><i class="icon-info-sign"></i> %s</p>',
            $info['notice']);
 }
 
-$action = $info[':action'] ?: ('#');
+$action = ($info[':action'] ?? null) ?: ('#');
 ?>
 <div style="display:block; margin:5px;">
 <form method="post" name="inline_update" id="inline_update"
@@ -39,7 +39,7 @@ $action = $info[':action'] ?: ('#');
         <?php if ($ticket->checkStaffPerm($thisstaff, Ticket::PERM_EDIT)) { ?>
         <span class="buttons pull-right">
             <input id="edit" type="submit" value="<?php
-            echo $verb ?: __('Edit'); ?>">
+            echo ($verb ?? null) ?: __('Edit'); ?>">
         </span>
         <?php } ?>
      </p>

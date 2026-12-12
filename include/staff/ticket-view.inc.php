@@ -925,6 +925,7 @@ if (($errors['err'] ?? null) && isset($_POST['a'])) {
                    <td>
                    <div style="margin-bottom:2px;">
                     <?php
+                    $recipients = '';
                     if ($ticket->getThread()->getNumCollaborators())
                         $recipients = sprintf(__('(%d of %d)'),
                                 $ticket->getThread()->getNumActiveCollaborators(),

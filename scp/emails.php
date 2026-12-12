@@ -78,7 +78,7 @@ if($_POST){
                     elseif($i>0)
                         $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                             _N('selected email', 'selected emails', $count));
-                    elseif(!$errors['err'])
+                    elseif(!($errors['err'] ?? null))
                         $errors['err'] = sprintf(__('Unable to delete %s.'),
                             _N('selected email', 'selected emails', $count));
                     break;

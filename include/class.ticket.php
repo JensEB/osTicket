@@ -3633,6 +3633,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
     // History log -- used for statistics generation (pretty reports)
     function logEvent($state, $data=null, $user=null, $annul=null) {
+        $type = null;
         switch ($state) {
             case 'collab':
             case 'transferred':
@@ -3640,7 +3641,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $type['type'] = $state;
                 break;
             case 'edited':
-                $type = array('type' => $state, 'fields' => $data['fields'] ? $data['fields'] : $data);
+                $type = array('type' => $state, 'fields' => ($data['fields'] ?? null) ? $data['fields'] : $data);
                 break;
             case 'assigned':
             case 'referred':
@@ -3864,7 +3865,7 @@ implements RestrictedAccess, Threadable, Searchable {
 
         $fields['user_id']  = array('type'=>'int',      'required'=>0, 'error'=>__('Invalid user-id'));
 
-        if (!Validator::process($fields, $vars, $errors) && !$errors['err'])
+        if (!Validator::process($fields, $vars, $errors) && !($errors['err'] ?? null))
             $errors['err'] = sprintf('%s — %s',
                 __('Missing or invalid data'),
                 __('Correct any errors below and try again'));
@@ -4190,7 +4191,7 @@ implements RestrictedAccess, Threadable, Searchable {
                 $vars['field.'.$f->get('id')] = $f->toString($f->getClean());
             }
             // Add in organization data if one exists for this email domain
-            list($mailbox, $domain) = explode('@', $vars['email'], 2);
+            list($mailbox, $domain) = explode('@', $vars['email'], 2) + array(null, null);
             if ($org = Organization::forDomain($domain)) {
                 $vars += $org->getFilterData();
             }
@@ -4412,12 +4413,12 @@ implements RestrictedAccess, Threadable, Searchable {
             if (!($user ?? null) && $vars['email'])
                 $user = User::lookupByEmail($vars['email']);
 
-            if (!$user) {
+            if (!($user ?? null)) {
                 // Reject emails if not from registered clients (if
                 // configured)
                 if (strcasecmp($origin, 'email') === 0
                         && !$cfg->acceptUnregisteredEmail()) {
-                    list($mailbox, $domain) = explode('@', $vars['email'], 2);
+                    list($mailbox, $domain) = explode('@', $vars['email'], 2) + array(null, null);
                     // Users not yet created but linked to an organization
                     // are still acceptable
                     if (!Organization::forDomain($domain)) {
@@ -4831,12 +4832,12 @@ implements RestrictedAccess, Threadable, Searchable {
                     Format::htmlchars($vars['source']));
 
 
-        if (!$vars['uid']) {
+        if (!($vars['uid'] ?? null)) {
             // Special validation required here
-            if (!$vars['email'] || !Validator::is_email($vars['email']))
+            if (!($vars['email'] ?? null) || !Validator::is_email($vars['email']))
                 $errors['email'] = __('Valid email address is required');
 
-            if (!$vars['name'])
+            if (!($vars['name'] ?? null))
                 $errors['name'] = __('Name is required');
         }
 

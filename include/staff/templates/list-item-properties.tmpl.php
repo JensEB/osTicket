@@ -1,10 +1,10 @@
 <?php
-    $properties_form = $item ? $item->getConfigurationForm($_POST ?: null)
+    $properties_form = ($item ?? null) ? $item->getConfigurationForm($_POST ?: null)
         : $list->getConfigurationForm($_POST ?: null);
     $hasProperties = count($properties_form->getFields()) > 0;
 ?>
 <h3 class="drag-handle"><?php echo $list->getName(); ?> &mdash; <?php
-    echo $item ? $item->getValue() : __('Add New List Item'); ?></h3>
+    echo ($item ?? null) ? $item->getValue() : __('Add New List Item'); ?></h3>
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <hr/>
 
@@ -23,7 +23,7 @@
 <form method="post" id="item_tabs_container" action="<?php echo $action; ?>">
     <?php
     echo csrf_token();
-    $internal = $item ? $item->isInternal() : false;
+    $internal = ($item ?? null) ? $item->isInternal() : false;
 ?>
 
 <div class="tab_content" id="value">

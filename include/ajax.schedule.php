@@ -10,12 +10,12 @@ class ScheduleAjaxAPI extends AjaxController {
             Http::response(403, 'Permission denied');
         if ($sid && !($schedule = Schedule::lookup($sid)))
             Http::response(404, 'No such schedule');
-        elseif ($_POST['sid'])
+        elseif (($_POST['sid'] ?? null))
             $schedule =  Schedule::lookup($_POST['sid']);
 
         $action = '#schedule/add';
         $errors = array();
-        $form = Schedule::basicForm($_POST ?: ($schedule ? array(
+        $form = Schedule::basicForm($_POST ?: (($schedule ?? null) ? array(
                         'type' => $schedule->getType(),
                         'timezone' => $schedule->timezone,
                         'description' => 'Copy of '.$schedule->getName()

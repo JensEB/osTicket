@@ -552,7 +552,7 @@ class CustomQueue extends VerySimpleModel {
                 // Get the search method
                 $method = is_array($v) ? key($v) : $v;
                 // Not all search methods require a value
-                $value = $criteria["{$name}+{$method}"];
+                $value = $criteria["{$name}+{$method}"] ?? null;
 
                 $items[] = array($name, $method, $value);
             }
@@ -888,7 +888,7 @@ class CustomQueue extends VerySimpleModel {
             $query->filter($thisstaff->getTicketsVisibility());
 
         // Get stashed sort or else get the default
-        if (!($sort = $_SESSION['sort'][$this->getId()]))
+        if (!($sort = $_SESSION['sort'][$this->getId()] ?? null))
             $sort = $this->getDefaultSort();
 
         // Apply sort
@@ -1282,8 +1282,8 @@ class CustomQueue extends VerySimpleModel {
         }
 
         // Configure quick filter options
-        $this->filter = $vars['filter'];
-        if ($vars['sort_id']) {
+        $this->filter = $vars['filter'] ?? null;
+        if (($vars['sort_id'] ?? null)) {
             if ($vars['filter'] === '::') {
                 if (!$this->parent)
                     $errors['filter'] = __('No parent selected');
@@ -1370,8 +1370,8 @@ class CustomQueue extends VerySimpleModel {
 
         // Configure default sorting
         $this->setFlag(self::FLAG_INHERIT_DEF_SORT,
-            $this->parent && $vars['sort_id'] === '::');
-        if ($vars['sort_id']) {
+            $this->parent && ($vars['sort_id'] ?? null) === '::');
+        if (($vars['sort_id'] ?? null)) {
             if ($vars['sort_id'] === '::') {
                 if (!$this->parent)
                     $errors['sort_id'] = __('No parent selected');
@@ -2102,7 +2102,7 @@ class QueueColumnCondition {
                 // Get the search method and value
                 $method = $v;
                 // Not all search methods require a value
-                $value = $criteria["{$name}+{$method}"];
+                $value = $criteria["{$name}+{$method}"] ?? null;
 
                 return array($name, $method, $value);
             }
@@ -2714,7 +2714,7 @@ extends VerySimpleModel {
                 'criteria' => $vars['criteria'] ?: array(),
                 );
 
-        if (!$setting['inherit-columns'] && $vars['columns']) {
+        if (!$setting['inherit-columns'] && ($vars['columns'] ?? null)) {
             if (!$this->columns->updateColumns($vars['columns'], $errors, array(
                                 'queue_id' => $this->queue_id,
                                 'staff_id' => $this->staff_id)))
@@ -2920,7 +2920,7 @@ extends VerySimpleModel {
     function getColumnPaths() {
         if (!isset($this->_columns)) {
             $columns = array();
-            foreach (JsonDataParser::decode($this->columns) as $path) {
+            foreach (JsonDataParser::decode($this->columns) ?: array() as $path) {
                 if ($descending = $path[0] == '-')
                     $path = substr($path, 1);
                 $columns[$path] = $descending;
@@ -2974,7 +2974,7 @@ extends VerySimpleModel {
         elseif (!isset($this->root))
             $this->root = 'T';
 
-        $fields = CustomQueue::getSearchableFields($this->getRoot($vars['root']));
+        $fields = CustomQueue::getSearchableFields($this->getRoot($vars['root'] ?? false));
         $columns = array();
         if (@is_array($vars['columns'])) {
             foreach ($vars['columns']as $path=>$info) {

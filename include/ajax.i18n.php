@@ -115,7 +115,7 @@ class i18nAjaxAPI extends AjaxController {
             $primary => array(
                 'name' => Internationalization::getLanguageDescription($primary),
                 'flag' => strtolower($info['flag']),
-                'direction' => $info['direction'] ?: 'ltr',
+                'direction' => ($info['direction'] ?? null) ?: 'ltr',
             ),
         );
 
@@ -124,7 +124,7 @@ class i18nAjaxAPI extends AjaxController {
             $langs[$l] = array(
                 'name' => Internationalization::getLanguageDescription($l),
                 'flag' => strtolower($info['flag']),
-                'direction' => $info['direction'] ?: 'ltr',
+                'direction' => ($info['direction'] ?? null) ?: 'ltr',
             );
         }
         $json = JsonDataEncoder::encode($langs);
@@ -143,7 +143,7 @@ class i18nAjaxAPI extends AjaxController {
             $langs[$l] = array(
                 'name' => Internationalization::getLanguageDescription($l),
                 'flag' => strtolower($info['flag']),
-                'direction' => $info['direction'] ?: 'ltr',
+                'direction' => ($info['direction'] ?? null) ?: 'ltr',
             );
         }
         $json = JsonDataEncoder::encode($langs);

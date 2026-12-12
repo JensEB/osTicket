@@ -28,7 +28,7 @@ if($_POST && $_POST['id']!=$thisstaff->getId()) { //Check dummy ID used on the f
         $errors['err']=sprintf(__('%s: Unknown or invalid'), __('agent'));
     elseif($staff->updateProfile($_POST,$errors)){
         $msg=__('Profile updated successfully');
-    }elseif(!$errors['err'])
+    }elseif(!($errors['err'] ?? null))
         $errors['err'] = sprintf('%s %s',
             __('Profile update error.'),
             __('Correct any errors below and try again.'));
@@ -44,7 +44,7 @@ if($thisstaff->forcePasswdChange() && !($errors['err'] ?? null))
             $thisstaff->getFirstName()
         )
     );
-elseif($thisstaff->force2faConfig() && !$errors['err'])
+elseif($thisstaff->force2faConfig() && !($errors['err'] ?? null))
     $errors['err'] = str_replace(
         '<a>',
         sprintf('<a data-dialog="ajax.php/staff/%d/2fa/configure" href="#">', $thisstaff->getId()),

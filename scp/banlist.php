@@ -44,7 +44,7 @@ if($_POST && !$errors && $filter){
                             'notes'=>$_POST['notes']);
                 if($rule->update($vars,$errors)){
                     $msg=sprintf(__('Successfully updated %s.'), Format::htmlchars($_POST['val']));
-                }elseif(!$errors['err']){
+                }elseif(!($errors['err'] ?? null)){
                     $errors['err'] = sprintf('%s %s',
                         sprintf(__('Unable to update %s.'), __('this ban rule')),
                         __('Correct any errors below and try again.'));
@@ -62,7 +62,7 @@ if($_POST && !$errors && $filter){
                 $msg=__('Email address added to ban list successfully');
                 $_REQUEST['a']=null;
                 //Add filter rule here.
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s', sprintf(__('Error creating %s.'), __('ban rule')), __('Please try again!'));
             }
             break;
@@ -117,7 +117,7 @@ if($_POST && !$errors && $filter){
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                                 _N('selected ban rule', 'selected ban rules', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected ban rule', 'selected ban rules', $count));
 

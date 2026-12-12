@@ -7,7 +7,7 @@
  * $data_form - <QueueColDataConfigForm> instance, optional
  */
 $colid = $column->getId();
-$data_form = $data_form ?: $column->getDataConfigForm($_POST);
+$data_form = ($data_form ?? null) ?: $column->getDataConfigForm($_POST);
 ?>
 <ul class="tabs">
   <li class="active"><a href="#data"><?php echo __('Data'); ?></a></li>

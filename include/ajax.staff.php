@@ -96,7 +96,7 @@ class StaffAjaxAPI extends AjaxController {
 // Anpassung Ende: token expiry in GMT (Misc::db2gmtime)
                     $errors['err'] =
                         __('Invalid reset token. Logout and try again');
-                if ($errors['err'])
+                if (($errors['err'] ?? null))
                     unset($_SESSION['_staff']['reset-token']);
             }
             if (!$errors) {

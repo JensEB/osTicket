@@ -8,18 +8,18 @@ $form = $form ?: TransferForm::instantiate($info);
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
-} elseif ($info['notice']) {
+} elseif (($info['notice'] ?? null)) {
    echo sprintf('<p id="msg_info"><i class="icon-info-sign"></i> %s</p>',
            $info['notice']);
 }
 
-$action = $info[':action'] ?: ('#');
+$action = ($info[':action'] ?? null) ?: ('#');
 ?>
 <div style="display:block; margin:5px;">
 <form method="post" name="transfer" id="transfer"
@@ -27,7 +27,7 @@ $action = $info[':action'] ?: ('#');
     action="<?php echo $action; ?>">
     <table width="100%">
         <?php
-        if ($info[':extra']) {
+        if (($info[':extra'] ?? null)) {
             ?>
         <tbody>
             <tr><td colspan="2"><strong><?php echo $info[':extra'];
@@ -54,7 +54,7 @@ $action = $info[':action'] ?: ('#');
         </span>
         <span class="buttons pull-right">
             <input type="submit" value="<?php
-            echo $verb ?: __('Transfer'); ?>">
+            echo ($verb ?? null) ?: __('Transfer'); ?>">
         </span>
      </p>
 </form>

@@ -165,7 +165,7 @@ class Form {
                 // Prefer indexing by field.id if indexing numerically
                 if (is_int($key) && $field->get('id'))
                     $key = $field->get('id');
-                $this->_clean[$key] = $this->_clean[$field->get('name')]
+                $this->_clean[$key] = $this->_clean[$field->get('name') ?? '']
                     = $field->getClean($validate);
             }
             unset($this->_clean[""]);
@@ -1581,7 +1581,7 @@ class TextboxField extends FormField {
         // If validator is number and the value is &#48 set to 0 (int) for is_numeric
         if ($valid == 'number' && $value == '&#48')
             $value = 0;
-        if ($config['validator-error'])
+        if (($config['validator-error'] ?? null))
             $error = $this->getLocal('validator-error', $config['validator-error']);
         if (is_array($func) && is_callable($func[0]))
             if (!call_user_func_array($func[0], array($value, &$err)))
@@ -1681,12 +1681,14 @@ class TextareaField extends FormField {
         if (!($valid = $this->get('validator')) && isset($config['validator']))
             $valid = $config['validator'];
 
-        if ($valid === null || !isset($validators[$valid]))
+        // No validator configured: '' is the default (formula check)
+        $valid = $valid ?? '';
+        if (!isset($validators[$valid]))
             return;
 
         $func = $validators[$valid];
         $error = $func[1];
-        if ($config['validator-error'])
+        if (($config['validator-error'] ?? null))
             $error = $this->getLocal('validator-error', $config['validator-error']);
         if (is_array($func) && is_callable($func[0]))
             if (!call_user_func($func[0], $value))
@@ -2038,7 +2040,7 @@ class ChoiceField extends FormField {
         $selection = array();
         if ($value && is_array($value)) {
             $selection = $value;
-        } elseif (isset($choices[$value]))
+        } elseif ($value !== null && isset($choices[$value]))
             $selection[$value] = $choices[$value];
         elseif (($v=$this->get('default')) && isset($choices[$v]))
             $selection[$v] = $choices[$v];
@@ -2056,7 +2058,7 @@ class ChoiceField extends FormField {
                 $choices = explode("\n", $config['choices']);
                 foreach ($choices as $choice) {
                     // Allow choices to be key: value
-                    list($key, $val) = explode(':', $choice, 2);
+                    list($key, $val) = array_pad(explode(':', $choice, 2), 2, null);
                     if ($val == null)
                         $val = $key;
                     $this->_choices[trim($key)] = trim($val);
@@ -2305,7 +2307,7 @@ class DatetimeField extends FormField {
 
     function to_php($value) {
 
-        if (!is_numeric($value) && strtotime($value) <= 0)
+        if (!is_numeric($value) && strtotime((string) $value) <= 0)
             return 0;
 
         return $value;
@@ -2342,7 +2344,7 @@ class DatetimeField extends FormField {
 
     function from_query($row, $name=false) {
         $value = parent::from_query($row, $name);
-        $timestamp = is_int($value) ? $value : (int) strtotime($value);
+        $timestamp = is_int($value) ? $value : (int) strtotime((string) $value);
         return ($timestamp > 0) ? $timestamp : '';
     }
 
@@ -2364,7 +2366,7 @@ class DatetimeField extends FormField {
         if (is_array($value))
             return '';
 
-        $timestamp = is_int($value) ? $value : (int) strtotime($value);
+        $timestamp = is_int($value) ? $value : (int) strtotime((string) $value);
         if ($timestamp <= 0)
             return '';
 
@@ -2928,7 +2930,7 @@ class TopicWidget extends ChoicesWidget {
             $classes = 'class="'.$config['classes'].'"';
         ?>
         <select name="<?php echo $this->name; ?>[]"
-            <?php echo implode(' ', array_filter(array($classes))); ?>
+            <?php echo implode(' ', array_filter(array(($classes ?? null)))); ?>
             id="<?php echo $this->id; ?>"
             <?php if (isset($config['data']))
               foreach ($config['data'] as $D=>$V)
@@ -2997,7 +2999,7 @@ class TopicField extends ChoiceField {
     }
 
     function getTopic($id) {
-        if ($this->getTopics() &&
+        if ($id !== null && $this->getTopics() &&
                 isset($this->topics[$id]))
             return Topic::lookup($id);
     }
@@ -3448,7 +3450,7 @@ class DepartmentField extends ChoiceField {
         }
 
          //add selected dept to list
-         if($current_id)
+         if(($current_id ?? null))
             $active[$current_id] = $current_name;
          else
             return $active;
@@ -3705,8 +3707,10 @@ class AssigneeField extends ChoiceField {
         if (is_array($id)) {
             reset($id);
             $id = key($id);
-            $type = $id[0];
-            $id = substr($id, 1);
+            if ($id !== null) {
+                $type = $id[0];
+                $id = substr($id, 1);
+            }
         }
         if (is_array($value)) {
             $type = key($value)[0];
@@ -5041,7 +5045,7 @@ class BoxChoicesWidget extends Widget {
             for="<?php echo $id; ?>">
         <input id="<?php echo $id; ?>" type="<?php echo $type; ?>"
             name="<?php echo $this->name; ?>[]" <?php
-            if ($this->value[$k]) echo 'checked="checked"'; ?> value="<?php
+            if (($this->value[$k] ?? null)) echo 'checked="checked"'; ?> value="<?php
             echo Format::htmlchars($k); ?>"/>
         <?php
         if ($v) {
@@ -5681,7 +5685,7 @@ class FileUploadWidget extends Widget {
                 if (!$stored || $stored->getSize() > $config['size']
                         || !$this->field->isValidFileType(
                             $stored->getName(), $stored->getType())
-                        || ($config['strictmimecheck']
+                        || (($config['strictmimecheck'] ?? null)
                             && empty($_SESSION[':strictUploadedFiles'][$id])))
                     Http::response(422, 'Attachment does not meet field restrictions');
             }
@@ -5905,7 +5909,7 @@ class VisibilityConstraint {
             if (isset(static::$operators[$op]))
                 $field = substr($field, 0, strrpos($field, '__'));
         }
-        return array($field, $op);
+        return array($field, ($op ?? null));
     }
 
     function compileQPhp(Q $Q, $field) {

@@ -27,7 +27,7 @@ if($_POST){
                 $errors['err']=sprintf(__('%s: Unknown or invalid'), __('API Key'));
             }elseif($api->update($_POST,$errors)){
                 $msg=sprintf(__('Successfully updated %s.'), __('this API key'));
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this API key')),
                     __('Correct any errors below and try again.'));
@@ -37,7 +37,7 @@ if($_POST){
             if(($id=API::add($_POST,$errors))){
                 $msg=sprintf(__('Successfully added %s.'), __('an API key'));
                 $_REQUEST['a']=null;
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this API key')),
                     __('Correct any errors below and try again.'));
@@ -91,7 +91,7 @@ if($_POST){
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $num, $count,
                                 _N('selected API key', 'selected API keys', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected API key', 'selected API keys', $count));
                         break;

@@ -43,7 +43,7 @@ if($_POST){
                 // Drop drafts for this template for ALL users
                 Draft::deleteForNamespace('tpl.'.$template->getCodeName()
                     .'.'.$template->getTplId());
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this template')),
                     __('Correct any errors below and try again.'));
@@ -58,7 +58,7 @@ if($_POST){
                 // Drop drafts for this user for this template
                 Draft::deleteForNamespace('tpl.'.$new->getCodeName()
                     .$new->getTplId(), $thisstaff->getId());
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this message template')),
                     __('Correct any errors below and try again.'));
@@ -70,7 +70,7 @@ if($_POST){
             }elseif($template->update($_POST,$errors)){
                 $msg=sprintf(__('Successfully updated %s.'),
                     mb_convert_case(__('this message template'), MB_CASE_TITLE));
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this message template')),
                     __('Correct any errors below and try again.'));
@@ -156,7 +156,7 @@ if($_POST){
                         elseif($i>0)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                                 _N('selected template set', 'selected template sets', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err'] = sprintf(__('Unable to delete %s.'),
                                 _N('selected template set', 'selected template sets', $count));
                         break;

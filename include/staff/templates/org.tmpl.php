@@ -1,14 +1,14 @@
 <?php
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = Format::htmlchars($org->getName());
 ?>
 <h3 class="drag-handle"><?php echo $info['title']; ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <div id="org-profile" style="display:<?php echo $forms ? 'none' : 'block'; ?>;margin:5px;">
@@ -46,7 +46,7 @@ if ($info['error']) {
 <div><p id="msg_info"><i class="icon-info-sign"></i>&nbsp; <?php echo __(
 'Please note that updates will be reflected system-wide.'); ?></p></div>
 <?php
-$action = $info['action'] ? $info['action'] : ('#orgs/'.$org->getId());
+$action = ($info['action'] ?? null) ? $info['action'] : ('#orgs/'.$org->getId());
 if ($ticket && $ticket->getOwnerId() == $user->getId())
     $action = '#tickets/'.$ticket->getId().'/user';
 ?>

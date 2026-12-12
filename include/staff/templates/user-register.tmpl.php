@@ -1,7 +1,7 @@
 <?php
 global $cfg;
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = sprintf(__('Register: %s'), Format::htmlchars($user->getName()));
 
 if (!$_POST) {
@@ -14,9 +14,9 @@ if (!$_POST) {
 <div class="clear"></div>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <div><p id="msg_info"><i class="icon-info-sign"></i>&nbsp;<?php
@@ -56,7 +56,7 @@ echo sprintf(__(
             <?php foreach (UserAuthenticationBackend::allRegistered() as $ab) {
                 if (!$ab->supportsInteractiveAuthentication()) continue; ?>
                 <option value="<?php echo $ab->getBkId(); ?>" <?php
-                    if ($info['backend'] == $ab->getBkId())
+                    if (($info['backend'] ?? null) == $ab->getBkId())
                         echo 'selected="selected"'; ?>><?php
                     echo $ab->getName(); ?></option>
             <?php } ?>
@@ -68,8 +68,8 @@ echo sprintf(__(
                     <?php echo __('Username'); ?>:
                 </td>
                 <td>
-                    <input type="text" size="35" name="username" value="<?php echo $info['username'] ? Format::htmlchars($info['username']) : Format::htmlchars($user->getEmail()); ?>">
-                    &nbsp;<span class="error">&nbsp;<?php echo Format::htmlchars($errors['username']); ?></span>
+                    <input type="text" size="35" name="username" value="<?php echo ($info['username'] ?? null) ? Format::htmlchars(($info['username'] ?? null)) : Format::htmlchars($user->getEmail()); ?>">
+                    &nbsp;<span class="error">&nbsp;<?php echo Format::htmlchars(($errors['username'] ?? null)); ?></span>
                 </td>
             </tr>
         </tbody>
@@ -94,9 +94,9 @@ echo sprintf(__(
                     <?php echo __('Temporary Password'); ?>:
                 </td>
                 <td>
-                    <input type="password" size="35" name="passwd1" maxlength="128" value="<?php echo $info['passwd1']; ?>">
+                    <input type="password" size="35" name="passwd1" maxlength="128" value="<?php echo ($info['passwd1'] ?? null); ?>">
                     &nbsp;<span class="error">&nbsp;<?php echo
-                    $errors['passwd1']; ?></span>
+                    ($errors['passwd1'] ?? null); ?></span>
                 </td>
             </tr>
             <tr>
@@ -104,8 +104,8 @@ echo sprintf(__(
                    <?php echo __('Confirm Password'); ?>:
                 </td>
                 <td>
-                    <input type="password" size="35" name="passwd2" maxlength="128" value="<?php echo $info['passwd2']; ?>">
-                    &nbsp;<span class="error">&nbsp;<?php echo $errors['passwd2']; ?></span>
+                    <input type="password" size="35" name="passwd2" maxlength="128" value="<?php echo ($info['passwd2'] ?? null); ?>">
+                    &nbsp;<span class="error">&nbsp;<?php echo ($errors['passwd2'] ?? null); ?></span>
                 </td>
             </tr>
             <tr>
@@ -114,11 +114,11 @@ echo sprintf(__(
                 </td>
                 <td colspan=2>
                     <input type="checkbox" name="pwreset-flag" value="1" <?php
-                        echo $info['pwreset-flag'] ?  'checked="checked"' : ''; ?>>
+                        echo ($info['pwreset-flag'] ?? null) ?  'checked="checked"' : ''; ?>>
                         <?php echo __('Require password change on login'); ?>
                     <br/>
                     <input type="checkbox" name="forbid-pwreset-flag" value="1" <?php
-                        echo $info['forbid-pwreset-flag'] ?  'checked="checked"' : ''; ?>>
+                        echo ($info['forbid-pwreset-flag'] ?? null) ?  'checked="checked"' : ''; ?>>
                         <?php echo __('User cannot change password'); ?>
                 </td>
             </tr>
@@ -132,9 +132,9 @@ echo sprintf(__(
                 <td>
                     <?php
                     $TZ_NAME = 'timezone';
-                    $TZ_TIMEZONE = $info['timezone'];
+                    $TZ_TIMEZONE = ($info['timezone'] ?? null);
                     include STAFFINC_DIR.'templates/timezone.tmpl.php'; ?>
-                    <div class="error"><?php echo $errors['timezone']; ?></div>
+                    <div class="error"><?php echo ($errors['timezone'] ?? null); ?></div>
                 </td>
             </tr>
         </tbody>

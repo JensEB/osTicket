@@ -138,6 +138,10 @@ var Q = setInterval(function() {
     copy.find('span').text(info['name']);
     copy.attr('id', 'column-'+colid).show().insertBefore($('#column-template'));
     copy.removeClass('hidden');
+<?php
+    // Translations can only be read and saved by administrators
+    global $thisstaff;
+    if ($thisstaff && $thisstaff->isAdmin()) { ?>
     if (info['trans'] !== undefined) {
       var input = copy.find('input[data-translate-tag]')
         .attr('data-translate-tag', info['trans']);
@@ -145,6 +149,7 @@ var Q = setInterval(function() {
         input.translatable();
       // Else it will be made translatable when the JS library is loaded
     }
+<?php } ?>
     copy.find('a.drop-column').click(function() {
       $('<option>')
         .attr('value', copy.find('input[data-name=column_id]').val())

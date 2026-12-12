@@ -25,12 +25,12 @@ $qname = $search->getName() ?:  __('Advanced Ticket Search');
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <hr/>
 <?php
-$info['error'] = $info['error'] ?: $errors['err'];
-if ($info['error']) {
+$info['error'] = ($info['error'] ?? null) ?: ($errors['err'] ?? null);
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 }
 
@@ -42,7 +42,7 @@ elseif (!$search instanceof AdhocSearch)
     $action .= '/save';
 ?>
 <form action="<?php echo $action; ?>" method="post" name="search" id="advsearch"
-    class="<?php echo ($search->isSaved() || $parent) ? 'savedsearch' : 'adhocsearch'; ?>">
+    class="<?php echo ($search->isSaved() || ($parent ?? null)) ? 'savedsearch' : 'adhocsearch'; ?>">
   <input type="hidden" name="id" value="<?php echo $search->getId(); ?>">
 <?php
 if ($editable) {
@@ -75,19 +75,19 @@ foreach ($queues as $id => $name) {
 <div class="tab_content" id="criteria">
   <div class="flex row">
     <div class="span12" style="overflow-y: auto; height:auto;">
-      <div class="error"><?php echo Format::htmlchars($errors['criteria']); ?></div>
-      <div class="faded <?php echo $parent ? ' ': 'hidden'; ?>"
+      <div class="error"><?php echo Format::htmlchars(($errors['criteria'] ?? null)); ?></div>
+      <div class="faded <?php echo ($parent ?? null) ? ' ': 'hidden'; ?>"
             id="inherited-parent" style="margin-bottom: 1em">
 
       <div>
         <strong><a href="#" id="parent-info"><i class="icon-caret-right"></i>&nbsp;<?php
             echo sprintf('%s (<span id="parent-name">%s</span>)',
                 __('Inherited Criteria'),
-                $parent ? $parent->getName() : '');
+                ($parent ?? null) ? $parent->getName() : '');
       ?></a></strong>
       </div>
       <div id="parent-criteria" class="hidden">
-        <?php echo $parent ? nl2br(Format::htmlchars($parent->describeCriteria())) : ''; ?>
+        <?php echo ($parent ?? null) ? nl2br(Format::htmlchars($parent->describeCriteria())) : ''; ?>
       </div>
       </div>
       <input type="hidden" name="a" value="search">
@@ -113,7 +113,7 @@ if ($search->isSaved()) { ?>
 </div>
 <?php
 } else { // Not saved.
-    $save = (($parent && !$search->isSaved()) || isset($_POST['queue-name']));
+    $save = ((($parent ?? null) && !$search->isSaved()) || isset($_POST['queue-name']));
 ?>
 <div>
   <div style="margin-top:10px;"><a href="#"
@@ -125,7 +125,7 @@ if ($search->isSaved()) { ?>
       <?php } ?>
       <div><input name="queue-name" type="text" size="40"
         value="<?php echo Format::htmlchars($search->isSaved() ? $search->getName() :
-        $_POST['queue-name']); ?>"
+        ($_POST['queue-name'] ?? null)); ?>"
         placeholder="<?php echo __('Search Title'); ?>">
         <?php
         if ($search instanceof AdhocSearch && !$search->isSaved()) { ?>
@@ -138,7 +138,7 @@ if ($search->isSaved()) { ?>
         } ?>
         </div>
       <div class="error" id="name-error"><?php echo
-      Format::htmlchars($errors['queue-name']); ?></div>
+      Format::htmlchars(($errors['queue-name'] ?? null)); ?></div>
   </div>
  </div>
 <?php

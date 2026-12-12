@@ -1,12 +1,12 @@
 <?php
 global $cfg;
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = sprintf(__('%s Task #%s'),
             __('Edit'), $task->getNumber()
             );
 
-$action = $info['action'] ?: ('#tasks/'.$task->getId().'/edit');
+$action = ($info['action'] ?? null) ?: ('#tasks/'.$task->getId().'/edit');
 
 $namespace = sprintf('task.%d.edit', $task->getId());
 
@@ -17,11 +17,11 @@ $namespace = sprintf('task.%d.edit', $task->getId());
 <hr/>
 <?php
 
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warning']) {
+} elseif (($info['warning'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warning']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <div id="edit-task-form" style="display:block;">
@@ -42,13 +42,13 @@ if ($info['error']) {
     ?>
     </div>
     <div><strong><?php echo __('Internal Note');?></strong>:
-     <font class="error">&nbsp;<?php echo $errors['note'];?></font></div>
+     <font class="error">&nbsp;<?php echo ($errors['note'] ?? null);?></font></div>
     <div>
         <textarea class="richtext no-bar" name="note" cols="21" rows="6"
             style="width:80%;"
             placeholder="<?php echo __('Reason for editing the task (optional)'); ?>"
             >
-            <?php echo $info['note'];
+            <?php echo ($info['note'] ?? null);
             ?></textarea>
     </div>
     <hr>

@@ -210,7 +210,7 @@ class UsersAjaxAPI extends AjaxController {
 
             // Unable to create user.
             $info = Format::htmlchars($_POST);
-            if ($errors['err'])
+            if (($errors['err'] ?? null))
                 $info['error'] = $errors['err'];
             else
                 $info['error'] = sprintf('%s - %s', __('Unable to register user'), __('Please try again!'));
@@ -242,7 +242,7 @@ class UsersAjaxAPI extends AjaxController {
             // Unable to update account
             $info = Format::htmlchars($_POST);
 
-            if ($errors['err'])
+            if (($errors['err'] ?? null))
                 $info['error'] = $errors['err'];
             else
                 $info['error'] = __('Unable to update account.')
@@ -290,12 +290,21 @@ class UsersAjaxAPI extends AjaxController {
         if (!$thisstaff)
             Http::response(403, 'Login Required');
 
-        if (!$thisstaff->hasPerm(User::PERM_DIRECTORY)
-                && !$thisstaff->hasPerm(User::PERM_EDIT))
-            Http::response(403, 'Permission Denied');
+        // Agents without directory access may still confirm a user they
+        // picked in a selection dialog (change owner, new ticket). They only
+        // get the data the dialog already shows: id, name and email.
+        $selection_only = !$thisstaff->hasPerm(User::PERM_DIRECTORY)
+                && !$thisstaff->hasPerm(User::PERM_EDIT);
 
-        if(($user=User::lookup(($id) ? $id : $_REQUEST['id'])))
-           Http::response(201, $user->to_json(), 'application/json');
+        if(($user=User::lookup(($id) ? $id : ($_REQUEST['id'] ?? null)))) {
+            if ($selection_only)
+                Http::response(201, Format::json_encode(array(
+                    'id' => $user->getId(),
+                    'name' => Format::htmlchars($user->getName()),
+                    'email' => (string) $user->getEmail(),
+                )), 'application/json');
+            Http::response(201, $user->to_json(), 'application/json');
+        }
 
         $info = array('error' => sprintf(__('%s: Unknown or invalid ID.'), _N('end user', 'end users', 1)));
 
@@ -380,14 +389,19 @@ class UsersAjaxAPI extends AjaxController {
         include STAFFINC_DIR . 'templates/user-import.tmpl.php';
     }
 
-    function selectUser($id) {
+    function selectUser($id=0) {
         global $thisstaff;
 
         if ($id)
             $user = User::lookup($id);
 
+        // Organization and profile details (phone, notes, ...) only for
+        // agents who may view the user anyway - same check as preview()
+        // and getUser(). Everyone else gets name and email only.
         $info = array('title' => __('Select User'),
-            'selection_only' => true);
+            'selection_only' => !$thisstaff
+                || (!$thisstaff->hasPerm(User::PERM_DIRECTORY)
+                    && !$thisstaff->hasPerm(User::PERM_EDIT)));
 
         ob_start();
         include(STAFFINC_DIR . 'templates/user-lookup.tmpl.php');
@@ -451,7 +465,7 @@ class UsersAjaxAPI extends AjaxController {
         $info['onselect'] = 'ajax.php/users/'.$user->getId().'/org';
 
         if ($_POST) {
-            if ($_POST['orgid']) { //Existing org.
+            if (($_POST['orgid'] ?? null)) { //Existing org.
                 if (!($org = Organization::lookup($_POST['orgid'])))
                     $info['error'] = __('Unknown organization selected');
             } else { //Creating new org.
@@ -466,7 +480,7 @@ class UsersAjaxAPI extends AjaxController {
 
             if ($org && $user->setOrganization($org))
                 Http::response(201, $org->to_json(), 'application/json');
-            elseif (! $info['error'])
+            elseif (!($info['error'] ?? null))
                 $info['error'] = __('Unable to add user to organization.')
                     .' '.__('Correct any errors below and try again.');
 
@@ -481,7 +495,7 @@ class UsersAjaxAPI extends AjaxController {
         if ($org && $user->getOrgId() && $org->getId() != $user->getOrgId())
             $info['warning'] = __("Are you sure you want to change the user's organization?");
 
-        $tmpl = $tmpl ?: 'org-lookup.tmpl.php';
+        $tmpl = ($tmpl ?? null) ?: 'org-lookup.tmpl.php';
 
         ob_start();
         include(STAFFINC_DIR . "templates/$tmpl");

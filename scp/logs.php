@@ -34,7 +34,7 @@ if($_POST){
                         else
                             $warn=sprintf(__('%1$d of %2$d %3$s deleted'), $num, $count,
                                 _N('selected log entry', 'selected log entries', $count));
-                    } elseif(!$errors['err'])
+                    } elseif(!($errors['err'] ?? null))
                         $errors['err']=sprintf(__('Unable to delete %s.'),
                             _N('selected log entry', 'selected log entries', $count));
                 } else {

@@ -239,7 +239,7 @@ implements Searchable {
         if (!$thisstaff) return;
 
         //Deletes
-        if($vars['del'] && ($ids=array_filter($vars['del']))) {
+        if(($vars['del'] ?? null) && ($ids=array_filter($vars['del']))) {
             $collabs = array();
             foreach ($ids as $k => $cid) {
                 if (($c=Collaborator::lookup($cid))
@@ -253,7 +253,7 @@ implements Searchable {
 
         //statuses
         $cids = null;
-        if($vars['cid'] && ($cids=array_filter($vars['cid']))) {
+        if(($vars['cid'] ?? null) && ($cids=array_filter($vars['cid']))) {
             $this->collaborators->filter(array(
                 'thread_id' => $this->getId(),
                 'id__in' => $cids
@@ -1572,7 +1572,7 @@ implements TemplateVariable {
         $subject = $mailinfo['subject'];
         $match = array();
         if ($subject
-                && $mailinfo['email']
+                && ($mailinfo['email'] ?? null)
                 // Required `#` followed by one or more of
                 //      punctuation (-) then letters, numbers, and symbols
                 // (Try not to match closing punctuation (`]`) in [#12345])
@@ -2677,6 +2677,7 @@ class EditEvent extends ThreadEvent {
 
     function getDescription($mode=self::MODE_STAFF) {
         $data = $this->getData();
+        $desc = '';
         switch (true) {
         case isset($data['filter']):
             $desc = sprintf(__('%s set %s %s {timestamp}'),

@@ -364,7 +364,7 @@ if ($thisstaff->hasPerm(Task::PERM_DELETE, false)) {
         // Setup Subject field for display
         $total=0;
         $title_field = TaskForm::getInstance()->getField('title');
-        $ids=($errors && $_POST['tids'] && is_array($_POST['tids']))?$_POST['tids']:null;
+        $ids=($errors && ($_POST['tids'] ?? null) && is_array($_POST['tids']))?$_POST['tids']:null;
         foreach ($tasks as $T) {
             $T['isopen'] = ($T['flags'] & TaskModel::ISOPEN != 0); //XXX:
             $total += 1;
@@ -469,7 +469,7 @@ Signal::send('tasklist.field', $T);
             <a id="selectToggle" href="#ckb"><?php echo __('Toggle');?></a>&nbsp;&nbsp;
             <?php }else{
                 echo '<i>';
-                echo $ferror?Format::htmlchars($ferror):__('Query returned 0 results.');
+                echo ($ferror ?? null)?Format::htmlchars($ferror):__('Query returned 0 results.');
                 echo '</i>';
             } ?>
         </td>

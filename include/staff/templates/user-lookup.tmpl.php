@@ -90,7 +90,7 @@ if (($user ?? null)) { ?>
 <form method="post" class="user" action="<?php echo ($info['action'] ?? null) ?: '#users/lookup/form'; ?>">
     <table width="100%" class="fixed">
     <?php
-        $form = $form ?: UserForm::getInstance();
+        $form = ($form ?? null) ?: UserForm::getInstance();
         $form->render(['staff' => true, 'title' => __('Create New User'), 'mode' => 'create']); ?>
     </table>
     <hr>
@@ -123,7 +123,7 @@ $(function() {
         delay: 500,
         source: function (typeahead, query) {
             requestAutocompleteLookup(typeahead, query, 'ajax.php/users<?php
-                echo $info['lookup'] ? "/{$info['lookup']}" : '' ?>');
+                echo ($info['lookup'] ?? null) ? "/{$info['lookup']}" : '' ?>');
         },
         onselect: function (obj) {
             $('#the-lookup-form').load(

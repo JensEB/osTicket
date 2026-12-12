@@ -67,7 +67,7 @@ if($_POST && !$errors):
                         $thisstaff->getId());
 
             } else {
-                if(!$errors['err'])
+                if(!($errors['err'] ?? null))
                     $errors['err'] = __('Unable to post internal note - missing or invalid data.');
 
                 $errors['postnote'] = sprintf('%s %s',
@@ -96,7 +96,7 @@ if($_POST && !$errors):
                         $thisstaff->getId());
 
             } else {
-                if (!$errors['err'])
+                if (!($errors['err'] ?? null))
                     $errors['err'] = __('Unable to post the reply - missing or invalid data.');
 
                 $errors['postreply'] = sprintf('%s %s',
@@ -192,7 +192,7 @@ if ($stats['closed']) {
                            'title'=>__('Completed Tasks'),
                            'href'=>'tasks.php?status=closed',
                            'iconclass'=>'closedTickets'),
-                        ($_REQUEST['status']=='closed'));
+                        (($_REQUEST['status'] ?? null)=='closed'));
 }
 
 if ($thisstaff->hasPerm(TaskModel::PERM_CREATE, false)) {

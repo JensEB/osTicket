@@ -375,10 +375,10 @@ class Email extends VerySimpleModel {
 
     static function getAddresses($options=array(), $flat=true) {
         $objects = static::objects();
-        if ($options['smtp'])
+        if (($options['smtp'] ?? null))
             $objects = $objects->filter(array('smtp__active' => 1));
 
-        if ($options['depts'])
+        if (($options['depts'] ?? null))
             $objects = $objects->filter(array('dept_id__in'=>$options['depts']));
 
         if (!$flat)

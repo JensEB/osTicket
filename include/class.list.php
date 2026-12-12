@@ -1337,7 +1337,7 @@ implements CustomListItem, TemplateVariable, Searchable {
             if (!$source && $config) {
                 $fields = $this->_form->getFields();
                 foreach ($fields as $f) {
-                    $val = $config[$f->get('id')] ?: $config[$f->get('name')];
+                    $val = ($config[$f->get('id')] ?? null) ?: ($config[$f->get('name')] ?? null);
                     if (isset($val))
                         $f->value = $f->to_php($val);
                     elseif ($f->get('default'))

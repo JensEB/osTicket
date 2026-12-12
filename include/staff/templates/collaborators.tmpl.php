@@ -1,7 +1,7 @@
 <h3 class="drag-handle"><?php echo __('Collaborators'); ?></h3>
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <?php
-if($info && $info['msg']) {
+if($info && ($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice" style="padding-top:2px;">%s</p>', $info['msg']);
 }
 
@@ -9,6 +9,8 @@ if ($thread->object_type == 'T')
   $type = '\'tickets\'';
 if ($thread->object_type == 'A')
   $type = '\'tasks\'';
+// Without edit permission the list is shown read-only
+$readonly = !empty($info['readonly']);
 ?>
 <hr/>
 <?php
@@ -24,7 +26,7 @@ if(($users=$thread->getCollaborators())) {?>
         echo sprintf('<tr>
                         <td>
                             <label class="inline checkbox">
-                            <input type="checkbox" name="cid[]" id="c%d" value="%d" %s>
+                            <input type="checkbox" name="cid[]" id="c%d" value="%d" %s%s>
                             </label>
                             <a class="collaborator" href="#thread/%d/collaborators/%d/view">%s%s</a>
                             <div align="left">
@@ -34,6 +36,7 @@ if(($users=$thread->getCollaborators())) {?>
                         $user->getId(),
                         $user->getId(),
                         $checked,
+                        $readonly ? ' disabled="disabled"' : '',
                         $thread->getId(),
                         $user->getId(),
                         (($U = $user->getUser()) && ($A = $U->getAvatar()))
@@ -41,6 +44,10 @@ if(($users=$thread->getCollaborators())) {?>
                         Format::htmlchars($user->getName()),
                         Format::htmlchars($user->getEmail()));
 
+            if ($readonly) {
+                echo '<td width="30">&nbsp;</td></tr>';
+                continue;
+            }
             echo sprintf('<td width="10">
                 <input type="hidden" name="del[]" id="d%d" value="">
                 <a class="remove" href="#d%d">
@@ -51,13 +58,22 @@ if(($users=$thread->getCollaborators())) {?>
             </tr>',$user->getId(), $user->getId());
     }
     ?>
+<?php if (!$readonly) { ?>
     <td>
       <div><a class="collaborator" id="addcollaborator"
           href="#thread/<?php echo $thread->getId(); ?>/add-collaborator/addcc"
           ><i class="icon-plus-sign"></i> <?php echo __('Add Collaborator'); ?></a></div>
     </td>
+<?php } ?>
     </table>
     <hr style="margin-top:1em"/>
+<?php if ($readonly) { ?>
+    <p class="full-width">
+        <span class="buttons pull-right">
+            <input type="button" value="<?php echo __('Done'); ?>" class="close">
+        </span>
+     </p>
+<?php } else { ?>
     <div id="savewarning" style="display:none; padding-top:2px;"><p
     id="msg_warning"><?php echo __('You have made changes that you need to save.'); ?></p></div>
     <p class="full-width">
@@ -69,15 +85,22 @@ if(($users=$thread->getCollaborators())) {?>
         <input type="submit" value="<?php echo __('Save Changes'); ?>">
         </span>
      </p>
+<?php } ?>
 </form>
 <div class="clear"></div>
 </div>
 <?php
+} elseif ($readonly) {
+    echo "<strong>".__("Thread doesn't have any collaborators.")."</strong>";
+    echo '<hr/><p class="full-width"><span class="buttons pull-right">'
+        .'<input type="button" value="'.__('Done').'" class="close">'
+        .'</span></p>';
 } else {
     echo __("Bro, not sure how you got here!");
 }
 
 if ($_POST && $thread) {
+    $options = '';
     $collabs = $thread->getCollaborators();
     foreach ($collabs as $c) {
         $options .= sprintf('<option value="%s" %s class="%s">%s</option>',

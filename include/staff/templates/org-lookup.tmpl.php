@@ -1,10 +1,10 @@
 <?php
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = __('Organization Lookup');
 
 $msg_info = __('Search existing organizations or add a new one.');
-if ($info['search'] === false)
+if (($info['search'] ?? null) === false)
     $msg_info = __('Complete the form below to add a new organization.');
 
 ?>
@@ -14,7 +14,7 @@ if ($info['search'] === false)
 <hr/>
 <div><p id="msg_info"><i class="icon-info-sign"></i>&nbsp; <?php echo $msg_info; ?></p></div>
 <?php
-if ($info['search'] !== false) { ?>
+if (($info['search'] ?? null) !== false) { ?>
 <div style="margin-bottom:10px;">
     <input type="text" class="search-input" style="width:100%;"
     placeholder="Search by name" id="org-search"
@@ -23,22 +23,22 @@ if ($info['search'] !== false) { ?>
 <?php
 }
 
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warning']) {
+} elseif (($info['warning'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warning']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
-<div id="selected-org-info" style="display:<?php echo $org ? 'block' :'none'; ?>;margin:5px;">
-<form method="post" class="org" action="<?php echo $info['action'] ?: '#orgs/lookup'; ?>">
-    <input type="hidden" id="org-id" name="orgid" value="<?php echo $org ? $org->getId() : 0; ?>"/>
+<div id="selected-org-info" style="display:<?php echo ($org ?? null) ? 'block' :'none'; ?>;margin:5px;">
+<form method="post" class="org" action="<?php echo ($info['action'] ?? null) ?: '#orgs/lookup'; ?>">
+    <input type="hidden" id="org-id" name="orgid" value="<?php echo ($org ?? null) ? $org->getId() : 0; ?>"/>
     <i class="icon-group icon-4x pull-left icon-border"></i>
     <a class="action-button pull-right" style="overflow:inherit"
         id="unselect-org"  href="#"><i class="icon-remove"></i>
         <?php echo __('Add New Organization'); ?></a>
-    <div><strong id="org-name"><?php echo $org ?  Format::htmlchars($org->getName()) : ''; ?></strong></div>
-<?php if ($org) { ?>
+    <div><strong id="org-name"><?php echo ($org ?? null) ?  Format::htmlchars($org->getName()) : ''; ?></strong></div>
+<?php if (($org ?? null)) { ?>
     <table style="margin-top: 1em;">
 <?php foreach ($org->getDynamicData() as $entry) { ?>
     <tr><td colspan="2" style="border-bottom: 1px dotted black"><strong><?php
@@ -65,18 +65,18 @@ if ($info['error']) {
  </p>
 </form>
 </div>
-<div id="new-org-form" style="display:<?php echo $org ? 'none' :'block'; ?>;">
-<form method="post" class="org" action="<?php echo $info['action'] ?: '#orgs/add'; ?>">
+<div id="new-org-form" style="display:<?php echo ($org ?? null) ? 'none' :'block'; ?>;">
+<form method="post" class="org" action="<?php echo ($info['action'] ?? null) ?: '#orgs/add'; ?>">
     <table width="100%" class="fixed">
     <?php
-        if (!$form) $form = OrganizationForm::getInstance();
+        if (!($form ?? null)) $form = OrganizationForm::getInstance();
         $form->render(array('staff' => true, 'title' => __('Create New Organization'))); ?>
     </table>
     <hr>
     <p class="full-width">
         <span class="buttons pull-left">
             <input type="reset" value="<?php echo __('Reset'); ?>">
-            <input type="button" name="cancel" class="<?php echo $org ? 'cancel' : 'close' ?>"
+            <input type="button" name="cancel" class="<?php echo ($org ?? null) ? 'cancel' : 'close' ?>"
                 value="<?php echo __('Cancel'); ?>">
         </span>
         <span class="buttons pull-right">
@@ -97,7 +97,7 @@ $(function() {
         },
         onselect: function (obj) {
             $('#the-lookup-form').load(
-                '<?php echo $info['onselect'] ?: 'ajax.php/orgs/select'; ?>/'+encodeURIComponent(obj.id)
+                '<?php echo ($info['onselect'] ?? null) ?: 'ajax.php/orgs/select'; ?>/'+encodeURIComponent(obj.id)
             );
         },
         property: "/bin/true"

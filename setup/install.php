@@ -78,7 +78,7 @@ if($_POST && $_POST['s']) {
                     $plugin->save();
                 }
 // Anpassung Ende: TimeRecordingPlugin - install plugin by setup
-            } elseif(!($errors=$installer->getErrors()) || !$errors['err']) {
+            } elseif(!($errors=$installer->getErrors()) || !($errors['err'] ?? null)) {
                 $errors['err'] = sprintf('%s %s',
                     __('Error installing osTicket.'),
                     __('Correct any errors below and try again.'));

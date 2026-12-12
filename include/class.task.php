@@ -1051,13 +1051,13 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
         }
 
 
-        if (!$vars['poster'] && $thisstaff)
+        if (!($vars['poster'] ?? null) && $thisstaff)
             $vars['poster'] = $thisstaff;
 
-        if (!$vars['staffId'] && $thisstaff)
+        if (!($vars['staffId'] ?? null) && $thisstaff)
             $vars['staffId'] = $thisstaff->getId();
 
-        if (!$vars['ip_address'] && $_SERVER['REMOTE_ADDR'])
+        if (!($vars['ip_address'] ?? null) && $_SERVER['REMOTE_ADDR'])
             $vars['ip_address'] = $_SERVER['REMOTE_ADDR'];
 
         if (!($response = $this->getThread()->addResponse($vars, $errors)))
@@ -1538,8 +1538,8 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
 
         $task = new static(array(
             'flags' => self::ISOPEN,
-            'object_id' => $vars['object_id'],
-            'object_type' => $vars['object_type'],
+            'object_id' => $vars['object_id'] ?? null,
+            'object_type' => $vars['object_type'] ?? null,
             'number' => $cfg->getNewTaskNumber(),
             'created' => new SqlFunction('NOW'),
             'updated' => new SqlFunction('NOW'),

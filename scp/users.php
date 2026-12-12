@@ -88,7 +88,7 @@ if ($_POST) {
             } elseif($user->updateInfo($_POST, $errors)) {
                 $msg=sprintf(__('Successfully updated %s.'), __('this end user'));
                 $_REQUEST['a'] = null;
-            } elseif(!$errors['err']) {
+            } elseif(!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this end user')),
                     __('Correct any errors below and try again.'));
@@ -103,7 +103,7 @@ if ($_POST) {
             if (($user = User::fromForm($form))) {
                 $msg = Format::htmlchars(sprintf(__('Successfully added %s.'), $user->getName()));
                 $_REQUEST['a'] = null;
-            } elseif (!$errors['err']) {
+            } elseif (!($errors['err'] ?? null)) {
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to add %s.'), __('this end user')),
                     __('Correct any errors below and try again.'));
@@ -229,7 +229,7 @@ if ($_POST) {
                 default:
                     $errors['err']=sprintf('%s - %s', __('Unknown action'), __('Get technical help!'));
                 }
-                if (!$errors['err'] && !$count) {
+                if (!($errors['err'] ?? null) && !$count) {
                     $errors['err'] = __('Unable to manage any of the selected end users');
                 }
                 elseif ($_POST['count'] && $count != $_POST['count']) {

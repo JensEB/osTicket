@@ -38,7 +38,7 @@ if ($_POST) {
         } elseif ($role->update($_POST, $errors)) {
             $msg = __('Role updated successfully');
         } elseif ($errors) {
-            $errors['err'] = $errors['err'] ?: sprintf('%s %s',
+            $errors['err'] = ($errors['err'] ?? null) ?: sprintf('%s %s',
                 sprintf(__('Unable to update %s.'), __('this role')),
                 __('Correct any errors below and try again.'));
         } else {
@@ -124,7 +124,7 @@ if ($_POST) {
                 elseif ($i > 0)
                     $warn = sprintf(__('%1$d of %2$d %3$s deleted'), $i, $count,
                             _N('selected role', 'selected roles', $count));
-                elseif (!$errors['err'])
+                elseif (!($errors['err'] ?? null))
                     $errors['err'] = sprintf(__('Unable to delete %s. They may be in use.'),
                             _N('selected role', 'selected roles', $count));
                 break;

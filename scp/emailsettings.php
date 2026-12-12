@@ -22,7 +22,7 @@ $inc = 'settings-emails.inc.php';
 if ($_POST && !$errors) {
     if($cfg && $cfg->updateSettings($_POST,$errors)) {
         $msg=sprintf(__('Successfully updated %s.'), Format::htmlchars(($page[0] ?? null)));
-    } elseif(!$errors['err']) {
+    } elseif(!($errors['err'] ?? null)) {
         $errors['err'] = sprintf('%s %s',
             __('Unable to update settings.'),
             __('Correct any errors below and try again.'));

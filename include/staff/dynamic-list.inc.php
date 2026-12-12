@@ -248,7 +248,9 @@ $(function() {
         var $id = $(this).attr('id');
         var url = 'ajax.php/'+$(this).attr('href').substr(1);
         $.dialog(url, [201], function (xhr, resp) {
-          var json = $.parseJSON(resp);
+          // Field config answers with plain text, list items with JSON
+          var json = null;
+          try { json = $.parseJSON(resp); } catch (e) {}
           if (json && json.success) {
             if (json.row) {
               if (json.id)

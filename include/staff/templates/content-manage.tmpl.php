@@ -2,7 +2,7 @@
 <a class="close" href=""><i class="icon-remove-circle"></i></a>
 <hr/>
 
-<?php if ($errors['err']) { ?>
+<?php if (($errors['err'] ?? null)) { ?>
 <div class="error-banner">
     <?php echo $errors['err']; ?>
 </div>
@@ -28,15 +28,21 @@ if (count($langs) > 1) { ?>
 <div id="content-trans_container">
     <div id="translation-<?php echo $cfg->getPrimaryLanguage(); ?>"
         class="tab_content" lang="<?php echo $cfg->getPrimaryLanguage(); ?>">
-    <div class="error"><?php echo $errors['name']; ?></div>
+    <div class="error"><?php echo ($errors['name'] ?? null); ?></div>
     <input type="text" style="width: 100%; font-size: 14pt" name="name" value="<?php
     echo Format::htmlchars($info['title']); ?>" spellcheck="true"
         lang="<?php echo $cfg->getPrimaryLanguage(); ?>" />
     <div style="margin-top: 5px">
-    <div class="error"><?php echo $errors['body']; ?></div>
+    <div class="error"><?php echo ($errors['body'] ?? null); ?></div>
     <textarea class="richtext no-bar" name="body"
         data-root-context="<?php echo $content->getType();
-        ?>"><?php echo Format::htmlchars(Format::viewableImages($info['body']));
+        ?>"><?php
+    // Link images through the page so the download check knows the page.
+    // Images not yet attached to it (e.g. from the default text) stay
+    // reachable as plain files.
+    $imageOptions = $content->getInlineImageOptions()
+        + array('allow_file_only' => true);
+    echo Format::htmlchars(Format::viewableImages($info['body'], $imageOptions));
         ?></textarea>
     </div>
     </div>
@@ -44,12 +50,12 @@ if (count($langs) > 1) { ?>
 <?php foreach ($langs as $tag=>$nfo) {
         if ($tag == $cfg->getPrimaryLanguage())
             continue;
-        $trans = $info['trans'][$tag]; ?>
+        $trans = $info['trans'][$tag] ?? array(); ?>
     <div id="translation-<?php echo $tag; ?>" class="tab_content hidden"
         dir="<?php echo $nfo['direction']; ?>" lang="<?php echo $tag; ?>">
     <input type="text" style="width: 100%; font-size: 14pt"
         name="trans[<?php echo $tag; ?>][title]" value="<?php
-        echo Format::htmlchars($trans['title']); ?>"
+        echo Format::htmlchars($trans['title'] ?? ''); ?>"
         placeholder="<?php echo __('Title'); ?>"  spellcheck="true"
         lang="<?php echo $tag; ?>" />
     <div style="margin-top: 5px">
@@ -57,7 +63,7 @@ if (count($langs) > 1) { ?>
         data-root-context="<?php echo $content->getType(); ?>"
         placeholder="<?php echo __('Message content'); ?>"
         name="trans[<?php echo $tag; ?>][body]"><?php
-    echo Format::htmlchars(Format::viewableImages($trans['body']));
+    echo Format::htmlchars(Format::viewableImages($trans['body'] ?? '', $imageOptions));
 ?></textarea>
     </div>
     </div>
@@ -73,7 +79,7 @@ echo $content->getNotes(); ?></div>
         <span class="buttons pull-left">
             <input type="reset" value="<?php echo __('Reset'); ?>">
             <input type="button" name="cancel" class="<?php
-                echo $user ? 'cancel' : 'close'; ?>" value="<?php echo __('Cancel'); ?>">
+                echo ($user ?? null) ? 'cancel' : 'close'; ?>" value="<?php echo __('Cancel'); ?>">
         </span>
         <span class="buttons pull-right">
             <input type="submit" value="<?php echo __('Save Changes'); ?>">

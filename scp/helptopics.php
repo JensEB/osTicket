@@ -30,7 +30,7 @@ if($_POST){
             }elseif($topic->update($_POST,$errors)){
                 $msg=sprintf(__('Successfully updated %s.'),
                     __('this help topic'));
-            }elseif(!$errors['err']){
+            }elseif(!($errors['err'] ?? null)){
                 $errors['err'] = sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this help topic')),
                     __('Correct any errors below and try again.'));
@@ -130,7 +130,7 @@ if($_POST){
                                 $warn = sprintf(__('%1$d of %2$d %3$s disabled'), $num, $count,
                                     _N('selected help topic', 'selected help topics', $count));
                         } else {
-                            $errors['err'] = $errors['err'] ?: sprintf(__('Unable to disable %s'),
+                            $errors['err'] = ($errors['err'] ?? null) ?: sprintf(__('Unable to disable %s'),
                                 _N('selected help topic', 'selected help topics', $count));
                         }
                         break;
@@ -167,7 +167,7 @@ if($_POST){
                                 $warn = sprintf(__('%1$d of %2$d %3$s archived'), $num, $count,
                                     _N('selected help topic', 'selected help topics', $count));
                         } else {
-                            $errors['err'] = $errors['err'] ?: sprintf(__('Unable to archive %s'),
+                            $errors['err'] = ($errors['err'] ?? null) ?: sprintf(__('Unable to archive %s'),
                                 _N('selected help topic', 'selected help topics', $count));
                         }
                         break;
@@ -194,7 +194,7 @@ if($_POST){
                         elseif($i>1)
                             $warn = sprintf(__('%1$d of %2$d %3$s deleted'), ($i-1), $count,
                                 _N('selected help topic', 'selected help topics', $count));
-                        elseif(!$errors['err'])
+                        elseif(!($errors['err'] ?? null))
                             $errors['err']  = sprintf(__('Unable to delete %s.'),
                                 _N('selected help topic', 'selected help topics', $count));
                         break;

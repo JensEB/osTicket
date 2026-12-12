@@ -114,7 +114,7 @@ if ($_POST && is_object($ticket) && $ticket->getId()) {
                     __('Correct any errors below and try again.'));
             }
 
-        } elseif(!$errors['err']) {
+        } elseif(!($errors['err'] ?? null)) {
             $errors['err'] = __('Correct any errors below and try again.');
         }
         break;

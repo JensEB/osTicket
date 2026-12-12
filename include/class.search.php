@@ -401,7 +401,7 @@ class MysqlSearchBackend extends SearchBackend {
                     "(SELECT COALESCE(Z3.`object_id`, Z5.`ticket_id`, Z8.`ticket_id`) as `ticket_id`, Z1.relevance FROM (SELECT Z1.`object_id`, Z1.`object_type`, {} AS `relevance` FROM `:_search` Z1 WHERE {} ORDER BY relevance DESC) Z1 LEFT JOIN `:thread_entry` Z2 ON (Z1.`object_type` = 'H' AND Z1.`object_id` = Z2.`id`) LEFT JOIN `:thread` Z3 ON (Z2.`thread_id` = Z3.`id` AND (Z3.`object_type` = 'T' OR Z3.`object_type` = 'C')) LEFT JOIN `:ticket` Z5 ON (Z1.`object_type` = 'T' AND Z1.`object_id` = Z5.`ticket_id`) LEFT JOIN `:user` Z6 ON (Z6.`id` = Z1.`object_id` and Z1.`object_type` = 'U') LEFT JOIN `:organization` Z7 ON (Z7.`id` = Z1.`object_id` AND Z7.`id` = Z6.`org_id` AND Z1.`object_type` = 'O') LEFT JOIN `:ticket` Z8 ON (Z8.`user_id` = Z6.`id`)) Z1"),
                 ),
             ));
-            $criteria->extra(array('order_by' => array(array(new SqlCode('Z1.relevance', 'DESC')))));
+            $criteria->extra(array('order_by' => array(array(new SqlCode('Z1.relevance'), 'DESC'))));
 
             $criteria->filter(array('ticket_id'=>new SqlCode('Z1.`ticket_id`')));
             break;
@@ -1301,7 +1301,7 @@ class DepartmentChoiceField extends AdvancedSearchSelectionField {
         $choices =  $this->_alldepts;
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
 
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
@@ -1485,7 +1485,7 @@ class AssigneeChoiceField extends ChoiceField {
 
     function toString($value) {
         if (!is_array($value))
-             $value = array($value => $value);
+             $value = array($value ?? '' => $value);
         $selection = array();
         foreach ($value as $k => $v)
             $selection[] = $this->getChoice($k) ?: (string) $v;
@@ -1635,12 +1635,12 @@ trait ZeroMeansUnset {
 
 class AgentSelectionField extends AdvancedSearchSelectionField {
     use ZeroMeansUnset;
-    static $_allagents;
-    static $_agents;
+    var $_allagents;
+    var $_agents;
 
     function getAgents($criteria=array()) {
-        $dept = $criteria['dept'] ?: null;
-        $staff = $criteria['staff'] ?: null;
+        $dept = ($criteria['dept'] ?? null) ?: null;
+        $staff = ($criteria['staff'] ?? null) ?: null;
         $agents = array();
         if ($dept) {
             foreach ($dept->getAssignees(array('staff' => $staff)) as $a)
@@ -1675,7 +1675,7 @@ class AgentSelectionField extends AdvancedSearchSelectionField {
         $choices =  $this->_allagents;
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
 
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
@@ -1733,7 +1733,7 @@ class DepartmentManagerSelectionField extends AgentSelectionField {
 }
 
 class TeamSelectionField extends AdvancedSearchSelectionField {
-    static $_teams;
+    var $_teams;
 
     function getChoices($verbose=false, $options=array()) {
         if (!isset($this->_teams) && $teams = Team::getTeams())
@@ -1770,7 +1770,7 @@ class TeamSelectionField extends AdvancedSearchSelectionField {
         $choices =  $this->getChoices();
         $selection = array();
         if (!is_array($value))
-            $value = array($value => $value);
+            $value = array($value ?? '' => $value);
         foreach ($value as $k => $v)
             if (isset($choices[$k]))
                 $selection[] = $choices[$k];

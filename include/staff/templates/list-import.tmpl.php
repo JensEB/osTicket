@@ -2,11 +2,11 @@
 <b><a class="close" href="#"><i class="icon-remove-circle"></i></a></b>
 <hr/>
 <?php
-if ($info['error']) {
+if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_error">%s</p>', $info['error']);
-} elseif ($info['warn']) {
+} elseif (($info['warn'] ?? null)) {
     echo sprintf('<p id="msg_warning">%s</p>', $info['warn']);
-} elseif ($info['msg']) {
+} elseif (($info['msg'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <ul class="tabs" id="user-import-tabs">
@@ -23,7 +23,7 @@ if ($info['error']) {
         $(document).unbind('submit.dialog');
     }">
 <?php echo csrf_token();
-if ($org_id) { ?>
+if (($org_id ?? null)) { ?>
     <input type="hidden" name="id" value="<?php echo $org_id; ?>"/>
 <?php } ?>
 <div id="user-import-tabs_container">
@@ -35,7 +35,7 @@ if ($org_id) { ?>
 </p>
 <textarea name="pasted" style="display:block;width:100%;height:8em;padding:5px"
     placeholder="<?php echo __('e.g. My Location, MY'); ?>">
-<?php echo $info['pasted']; ?>
+<?php echo ($info['pasted'] ?? null); ?>
 </textarea>
 </div>
 

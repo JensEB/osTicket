@@ -9,7 +9,7 @@ if(!defined('OSTSCPINC') || !$thisstaff || !$thisstaff->isAdmin()) die('Access D
         <p><?php echo sprintf(__('Please note the error(s), if any, when %1$s seeking help %2$s.'),'<a target="_blank" href="https://support.osticket.com.de">','</a>');?><p>
         <?php
         if($upgrader && ($errors=$upgrader->getErrors())) {
-            if($errors['err'])
+            if(($errors['err'] ?? null))
                 echo sprintf('<b><font color="red">%s</font></b>',$errors['err']);
             echo '<ul class="error">';
             unset($errors['err']);

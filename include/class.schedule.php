@@ -195,12 +195,12 @@ class Schedule extends VerySimpleModel {
         }
 
         // Daily entry cannot coexist with other entries - mf is selfish af.
-        if (!$errors['error'] && strcasecmp($vars['repeats'], 'daily'))
+        if (!($errors['error'] ?? null) && strcasecmp($vars['repeats'], 'daily'))
             if ($this->entries->findFirst(['repeats' => 'daily']))
                 $errors['error'] = __('Daily entry already exists');
 
 
-        if (!$errors['error']) {
+        if (!($errors['error'] ?? null)) {
             $keys = array_intersect_key($vars, array_flip(
                         ['repeats', 'day', 'week', 'month']));
             $keys['schedule_id'] = $this->getId();
@@ -1092,8 +1092,8 @@ class ScheduleEntryForm
 extends AbstractForm {
     static $layout = 'GridFormLayout';
     function buildFields() {
-        $timezone = $this->options['timezone'];
-        $allday = ($this->options['holidays']);
+        $timezone = ($this->options['timezone'] ?? null);
+        $allday = (($this->options['holidays'] ?? null));
         $fields = array(
                 'name' => new TextboxField(array(
                     'required' => true,
@@ -1281,6 +1281,7 @@ extends AbstractForm {
         else
             $errors['starts_on'] = __('Valid Start Date required');
 
+        $stopsOn = null;
         if ($data['stops_on'] && $startsOn &&
                 ($stopsOn = Format::parseDateTime($data['stops_on']))) {
             if ($stopsOn->getTimestamp() <= $startsOn->getTimestamp())

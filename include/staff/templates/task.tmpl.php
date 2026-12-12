@@ -4,11 +4,11 @@ $data = ['type'=>'Task'];
 Signal::send('object.new', $info, $data);
 // Anpassung Ende: TimeRecordingPlugin
 
-if (!$info['title'])
+if (!($info['title'] ?? null))
     $info['title'] = __('New Task');
 
 $namespace = 'task.add';
-if ($ticket)
+if (($ticket ?? null))
     $namespace = sprintf('ticket.%d.task', $ticket->getId());
 
 ?>
@@ -26,14 +26,14 @@ if (($info['error'] ?? null)) {
     echo sprintf('<p id="msg_notice">%s</p>', $info['msg']);
 } ?>
 <div id="new-task-form" style="display:block;">
-<form method="post" class="org" action="<?php echo $info['action'] ?: '#tasks/add'; ?>">
+<form method="post" class="org" action="<?php echo ($info['action'] ?? null) ?: '#tasks/add'; ?>">
     <?php
         $form = ($form ?? null) ?: TaskForm::getInstance();
         echo $form->getForm($vars)->asTable(' ',
                 array('draft-namespace' => $namespace)
                 );
 
-        $iform = $iform ?: TaskForm::getInternalForm();
+        $iform = ($iform ?? null) ?: TaskForm::getInternalForm();
         echo $iform->asTable(__("Task Visibility & Assignment"));
 ?>
     <hr>

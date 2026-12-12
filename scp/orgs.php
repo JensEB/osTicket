@@ -64,7 +64,7 @@ if ($_POST) {
             elseif ($i > 0)
                 $warn = sprintf(__('%1$d of %2$d %3$s removed'), $i, $count,
                     _N('selected end user', 'selected end users', $count));
-            elseif (!$errors['err'])
+            elseif (!($errors['err'] ?? null))
                 $errors['err'] = sprintf(__('Unable to remove %s'),
                     _N('selected end user', 'selected end users', $count));
         }
@@ -97,7 +97,7 @@ if ($_POST) {
             default:
                 $errors['err']=sprintf('%s - %s', __('Unknown action'), __('Get technical help!'));
             }
-            if (!$errors['err'] && !$count) {
+            if (!($errors['err'] ?? null) && !$count) {
                 $errors['err'] = __('Unable to manage any of the selected organizations');
             }
             elseif ($_POST['count'] && $count != $_POST['count']) {
