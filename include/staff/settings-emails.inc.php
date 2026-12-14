@@ -85,7 +85,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
             <td width="180" class="required"><?php echo __("Verify Email Addresses");?>:</td>
             <td>
                 <input type="checkbox" name="verify_email_addrs" <?php
-                    if ($config['verify_email_addrs']) echo 'checked="checked"'; ?>>
+                    if ($config['verify_email_addrs'] ?? null) echo 'checked="checked"'; ?>>
                 <?php echo __('Verify email address domain'); ?>
                 <i class="help-tip icon-question-sign" href="#verify_email_addrs"></i>
             </td>
@@ -94,11 +94,11 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
             </em></th>
         <tr>
             <td width="180"><?php echo __('Email Fetching'); ?>:</td>
-            <td><input type="checkbox" name="enable_mail_polling" value=1 <?php echo $config['enable_mail_polling']? 'checked="checked"': ''; ?>>
+            <td><input type="checkbox" name="enable_mail_polling" value=1 <?php echo ($config['enable_mail_polling'] ?? null)? 'checked="checked"': ''; ?>>
                 <?php echo __('Enable'); ?>
                 <i class="help-tip icon-question-sign" href="#email_fetching"></i>
                 &nbsp;
-                 <input type="checkbox" name="enable_auto_cron" <?php echo $config['enable_auto_cron']?'checked="checked"':''; ?>>
+                 <input type="checkbox" name="enable_auto_cron" <?php echo ($config['enable_auto_cron'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Fetch on auto-cron'); ?>&nbsp;
                 <i class="help-tip icon-question-sign" href="#enable_autocron_fetch"></i>
             </td>
@@ -106,7 +106,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Strip Quoted Reply');?>:</td>
             <td>
-                <input type="checkbox" name="strip_quoted_reply" <?php echo $config['strip_quoted_reply'] ? 'checked="checked"':''; ?>>
+                <input type="checkbox" name="strip_quoted_reply" <?php echo ($config['strip_quoted_reply'] ?? null) ? 'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>
                 <i class="help-tip icon-question-sign" href="#strip_quoted_reply"></i>
                 &nbsp;<font class="error">&nbsp;<?php echo ($errors['strip_quoted_reply'] ?? null); ?></font>
@@ -121,7 +121,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Emailed Tickets Priority'); ?>:</td>
             <td>
-                <input type="checkbox" name="use_email_priority" value="1" <?php echo $config['use_email_priority'] ?'checked="checked"':''; ?>>
+                <input type="checkbox" name="use_email_priority" value="1" <?php echo ($config['use_email_priority'] ?? null) ?'checked="checked"':''; ?>>
                 &nbsp;<?php echo __('Enable'); ?>&nbsp;
                 <i class="help-tip icon-question-sign" href="#emailed_tickets_priority"></i>
             </td>
@@ -129,7 +129,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Accept All Emails'); ?>:</td>
             <td><input type="checkbox" name="accept_unregistered_email" <?php
-                echo $config['accept_unregistered_email'] ? 'checked="checked"' : ''; ?>/>
+                echo ($config['accept_unregistered_email'] ?? null) ? 'checked="checked"' : ''; ?>/>
                 <?php echo __('Accept email from unknown Users'); ?>
                 <i class="help-tip icon-question-sign" href="#accept_all_emails"></i>
             </td>
@@ -137,7 +137,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Accept Email Collaborators'); ?>:</td>
             <td><input type="checkbox" name="add_email_collabs" <?php
-            echo $config['add_email_collabs'] ? 'checked="checked"' : ''; ?>/>
+            echo ($config['add_email_collabs'] ?? null) ? 'checked="checked"' : ''; ?>/>
             <?php echo __('Automatically add collaborators from email fields'); ?>&nbsp;
             <i class="help-tip icon-question-sign" href="#accept_email_collaborators"></i>
         </tr>
@@ -170,7 +170,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Attachments');?>:</td>
             <td>
-                <input type="checkbox" name="email_attachments" <?php echo $config['email_attachments']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="email_attachments" <?php echo ($config['email_attachments'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Email attachments to the user'); ?>
                 <i class="help-tip icon-question-sign" href="#ticket_response_files"></i>
             </td>

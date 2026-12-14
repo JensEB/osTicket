@@ -15,19 +15,19 @@
         </tr>
         <tr>
             <td>
-                <input type="checkbox" name="ticket_alert_admin" <?php echo $config['ticket_alert_admin']?'checked':''; ?>>
+                <input type="checkbox" name="ticket_alert_admin" <?php echo ($config['ticket_alert_admin'] ?? null)?'checked':''; ?>>
                 <?php echo __('Admin Email'); ?> <em>(<?php echo $cfg->getAdminEmail(); ?>)</em>
             </td>
         </tr>
         <tr>
             <td>
-                <input type="checkbox" name="ticket_alert_dept_manager" <?php echo $config['ticket_alert_dept_manager']?'checked':''; ?>>
+                <input type="checkbox" name="ticket_alert_dept_manager" <?php echo ($config['ticket_alert_dept_manager'] ?? null)?'checked':''; ?>>
                 <?php echo __('Department Manager'); ?>
             </td>
         </tr>
         <tr>
             <td>
-                <input type="checkbox" name="ticket_alert_dept_members" <?php echo $config['ticket_alert_dept_members']?'checked':''; ?>>
+                <input type="checkbox" name="ticket_alert_dept_members" <?php echo ($config['ticket_alert_dept_members'] ?? null)?'checked':''; ?>>
                 <?php echo __('Department Members'); ?>
 <!-- Anpassung Anfang: hint send alert only if not assigned -->
                 <?php echo '&nbsp;('.__('only if not assigned').')'; ?>
@@ -55,21 +55,21 @@
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="message_alert_laststaff" <?php echo $config['message_alert_laststaff']?'checked':''; ?>>
+              <input type="checkbox" name="message_alert_laststaff" <?php echo ($config['message_alert_laststaff'] ?? null)?'checked':''; ?>>
                 <?php echo __('Last Respondent'); ?>
             </td>
         </tr>
         <tr>
             <td>
               <input type="checkbox" name="message_alert_assigned" <?php
-              echo $config['message_alert_assigned']?'checked':''; ?>>
+              echo ($config['message_alert_assigned'] ?? null)?'checked':''; ?>>
               <?php echo __('Assigned Agent / Team'); ?>
             </td>
         </tr>
         <tr>
             <td>
               <input type="checkbox" name="message_alert_dept_manager" <?php
-              echo $config['message_alert_dept_manager']?'checked':''; ?>>
+              echo ($config['message_alert_dept_manager'] ?? null)?'checked':''; ?>>
               <?php echo __('Department Manager'); ?>
             </td>
         </tr>
@@ -95,18 +95,18 @@
         <tr>
             <td>
               <input type="checkbox" name="note_alert_laststaff" <?php echo
-              $config['note_alert_laststaff']?'checked':''; ?>> <?php echo __('Last Respondent'); ?>
+              ($config['note_alert_laststaff'] ?? null)?'checked':''; ?>> <?php echo __('Last Respondent'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="note_alert_assigned" <?php echo $config['note_alert_assigned']?'checked':''; ?>>
+              <input type="checkbox" name="note_alert_assigned" <?php echo ($config['note_alert_assigned'] ?? null)?'checked':''; ?>>
                 <?php echo __('Assigned Agent / Team'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="note_alert_dept_manager" <?php echo $config['note_alert_dept_manager']?'checked':''; ?>>
+              <input type="checkbox" name="note_alert_dept_manager" <?php echo ($config['note_alert_dept_manager'] ?? null)?'checked':''; ?>>
                 <?php echo __('Department Manager'); ?>
             </td>
         </tr>
@@ -126,18 +126,18 @@
         <tr>
             <td>
               <input type="checkbox" name="assigned_alert_staff" <?php echo
-              $config['assigned_alert_staff']?'checked':''; ?>> <?php echo __('Assigned Agent'); ?>
+              ($config['assigned_alert_staff'] ?? null)?'checked':''; ?>> <?php echo __('Assigned Agent'); ?>
             </td>
         </tr>
         <tr>
             <td>
               <input type="checkbox"name="assigned_alert_team_lead" <?php
-              echo $config['assigned_alert_team_lead']?'checked':''; ?>> <?php echo __('Team Lead'); ?>
+              echo ($config['assigned_alert_team_lead'] ?? null)?'checked':''; ?>> <?php echo __('Team Lead'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox"name="assigned_alert_team_members" <?php echo $config['assigned_alert_team_members']?'checked':''; ?>>
+              <input type="checkbox"name="assigned_alert_team_members" <?php echo ($config['assigned_alert_team_members'] ?? null)?'checked':''; ?>>
                 <?php echo __('Team Members'); ?>
             </td>
         </tr>
@@ -155,19 +155,19 @@
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="transfer_alert_assigned" <?php echo $config['transfer_alert_assigned']?'checked':''; ?>>
+              <input type="checkbox" name="transfer_alert_assigned" <?php echo ($config['transfer_alert_assigned'] ?? null)?'checked':''; ?>>
                 <?php echo __('Assigned Agent / Team'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="transfer_alert_dept_manager" <?php echo $config['transfer_alert_dept_manager']?'checked':''; ?>>
+              <input type="checkbox" name="transfer_alert_dept_manager" <?php echo ($config['transfer_alert_dept_manager'] ?? null)?'checked':''; ?>>
                 <?php echo __('Department Manager'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="transfer_alert_dept_members" <?php echo $config['transfer_alert_dept_members']?'checked':''; ?>>
+              <input type="checkbox" name="transfer_alert_dept_members" <?php echo ($config['transfer_alert_dept_members'] ?? null)?'checked':''; ?>>
                 <?php echo __('Department Members'); ?>
 <!-- Anpassung Anfang: hint send alert only if not assigned -->
                 <?php echo '&nbsp;('.__('only if not assigned').')'; ?>
@@ -189,19 +189,19 @@
         <tr>
             <td>
               <input type="checkbox" name="overdue_alert_assigned" <?php
-                echo $config['overdue_alert_assigned']?'checked':''; ?>> <?php echo __('Assigned Agent / Team'); ?>
+                echo ($config['overdue_alert_assigned'] ?? null)?'checked':''; ?>> <?php echo __('Assigned Agent / Team'); ?>
             </td>
         </tr>
         <tr>
             <td>
               <input type="checkbox" name="overdue_alert_dept_manager" <?php
-                echo $config['overdue_alert_dept_manager']?'checked':''; ?>> <?php echo __('Department Manager'); ?>
+                echo ($config['overdue_alert_dept_manager'] ?? null)?'checked':''; ?>> <?php echo __('Department Manager'); ?>
             </td>
         </tr>
         <tr>
             <td>
               <input type="checkbox" name="overdue_alert_dept_members" <?php
-                echo $config['overdue_alert_dept_members']?'checked':''; ?>> <?php echo __('Department Members'); ?>
+                echo ($config['overdue_alert_dept_members'] ?? null)?'checked':''; ?>> <?php echo __('Department Members'); ?>
 <!-- Anpassung Anfang: hint send alert only if not assigned -->
                 <?php echo '&nbsp;('.__('only if not assigned').')'; ?>
 <!-- Anpassung Ende: hint send alert only if not assigned -->
@@ -218,13 +218,13 @@
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="send_sql_errors" <?php echo $config['send_sql_errors']?'checked':''; ?>>
+              <input type="checkbox" name="send_sql_errors" <?php echo ($config['send_sql_errors'] ?? null)?'checked':''; ?>>
                 <?php echo __('SQL errors'); ?>
             </td>
         </tr>
         <tr>
             <td>
-              <input type="checkbox" name="send_login_errors" <?php echo $config['send_login_errors']?'checked':''; ?>>
+              <input type="checkbox" name="send_login_errors" <?php echo ($config['send_login_errors'] ?? null)?'checked':''; ?>>
                 <?php echo __('Excessive failed login attempts'); ?>
             </td>
         </tr>

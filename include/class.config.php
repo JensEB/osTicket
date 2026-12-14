@@ -1443,7 +1443,7 @@ class OsticketConfig extends Config {
         $f['max_open_tickets']=array('type'=>'int',   'required'=>1, 'error'=>__('Enter valid numeric value'));
 
 
-        if($vars['enable_captcha']) {
+        if($vars['enable_captcha'] ?? null) {
             if (!extension_loaded('gd'))
                 $errors['enable_captcha']=__('The GD extension is required');
             elseif(!function_exists('imagepng'))
@@ -1508,7 +1508,7 @@ class OsticketConfig extends Config {
             'agent_email_type'=>$vars['agent_email_type'] ?: 'N',
 // Anpassung Ende: Staff email reply is a response
 // Anpassung Anfang: block parent helptopic (globale Einstellung)
-            'blockParentTopic'=>$vars['blockParentTopic']?1:0,
+            'blockParentTopic'=>($vars['blockParentTopic'] ?? null)?1:0,
 // Anpassung Ende: block parent helptopic (globale Einstellung)
         ));
     }
@@ -1596,7 +1596,7 @@ class OsticketConfig extends Config {
         $f['alert_email_id']=array('type'=>'int',   'required'=>1, 'error'=>__('Selection required'));
         $f['admin_email']=array('type'=>'email',   'required'=>1, 'error'=>__('System admin email is required'));
 
-        if($vars['strip_quoted_reply'] && !trim($vars['reply_separator']))
+        if(($vars['strip_quoted_reply'] ?? null) && !trim($vars['reply_separator']))
             $errors['reply_separator']=__('Reply separator is required to strip quoted reply.');
 
         if($vars['admin_email'] && Email::getIdByEmail($vars['admin_email'])) //Make sure admin email is not also a system email.

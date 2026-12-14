@@ -17,7 +17,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180" valign="top"><?php echo __('Knowledge Base Status'); ?>:</td>
             <td>
-                <input type="checkbox" name="enable_kb" value="1" <?php echo $config['enable_kb']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="enable_kb" value="1" <?php echo ($config['enable_kb'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable Knowledge Base'); ?>
                 <i class="help-tip icon-question-sign" href="#knowledge_base_status"></i>
                 <div class="error"><?php echo ($errors['enable_kb'] ?? null); ?></div>
@@ -30,7 +30,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         <tr>
             <td width="180"><?php echo __('Canned Responses');?>:</td>
             <td>
-                <input type="checkbox" name="enable_premade" value="1" <?php echo $config['enable_premade']?'checked="checked"':''; ?> >
+                <input type="checkbox" name="enable_premade" value="1" <?php echo ($config['enable_premade'] ?? null)?'checked="checked"':''; ?> >
                 <?php echo __('Enable Canned Responses'); ?>
                 &nbsp;<font class="error">&nbsp;<?php echo ($errors['enable_premade'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#canned_responses"></i>

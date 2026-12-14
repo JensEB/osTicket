@@ -83,7 +83,7 @@ if($updateData = addFunc::getUpdateData()) {
             <td><?php echo __('Force HTTPS'); ?>:</td>
             <td>
                 <input type="checkbox" name="force_https" <?php
-                echo ($config['force_https'] == "on") ? 'checked="checked"' : ''; ?>>
+                echo (($config['force_https'] ?? null) == "on") ? 'checked="checked"' : ''; ?>>
                 <?php echo __('Force all requests through HTTPS.'); ?>
                 <font class="error"><?php echo ($errors['force_https'] ?? null); ?></font>
                 <i class="help-tip icon-question-sign" href="#force_https"></i>
@@ -145,7 +145,7 @@ if($updateData = addFunc::getUpdateData()) {
             <td><?php echo __('Show Avatars'); ?>:</td>
             <td>
                 <input type="checkbox" name="enable_avatars" <?php
-                echo $config['enable_avatars'] ? 'checked="checked"' : ''; ?>>
+                echo ($config['enable_avatars'] ?? null) ? 'checked="checked"' : ''; ?>>
                 <?php echo __('Show Avatars on thread view.'); ?>
                 <i class="help-tip icon-question-sign" href="#enable_avatars"></i>
             </td>
@@ -154,7 +154,7 @@ if($updateData = addFunc::getUpdateData()) {
             <td><?php echo __('Enable Rich Text'); ?>:</td>
             <td>
                 <input type="checkbox" name="enable_richtext" <?php
-                echo $config['enable_richtext'] ? 'checked="checked"' : ''; ?>>
+                echo ($config['enable_richtext'] ?? null) ? 'checked="checked"' : ''; ?>>
                 <?php echo __('Enable html in thread entries and email correspondence.'); ?>
                 <i class="help-tip icon-question-sign" href="#enable_richtext"></i>
             </td>
@@ -492,7 +492,7 @@ if($updateData = addFunc::getUpdateData()) {
             <td width="180"><?php echo __('Login required');?>:</td>
             <td>
                 <input type="checkbox" name="files_req_auth" <?php
-                    if ($config['files_req_auth']) echo 'checked="checked"';
+                    if ($config['files_req_auth'] ?? null) echo 'checked="checked"';
                     ?> />
                 <?php echo __('Require login to view any attachments'); ?>
                 <i class="help-tip icon-question-sign" href="#files_req_auth"></i>

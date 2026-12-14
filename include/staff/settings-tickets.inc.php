@@ -67,7 +67,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         </tr>
         <tr><td width="220"><?php echo __('Top-Level Ticket Counts'); ?>:</td>
             <td>
-                <input type="checkbox" name="queue_bucket_counts" <?php echo $config['queue_bucket_counts']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="queue_bucket_counts" <?php echo ($config['queue_bucket_counts'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#queue_bucket_counts"></i>
             </td>
         </tr>
@@ -143,7 +143,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('SLA from last message'); ?>:</td>
             <td>
-                <input type="checkbox" name="sla_from_last_message" <?php echo $config['sla_from_last_message']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="sla_from_last_message" <?php echo ($config['sla_from_last_message'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Calculate SLA from last message of the client instead of create date.'); ?>&nbsp;
             </td>
         </tr>
@@ -152,7 +152,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('only mark unanswered overdue'); ?>:</td>
             <td>
-                <input type="checkbox" name="overdue_only_unanswered" <?php echo $config['overdue_only_unanswered']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="overdue_only_unanswered" <?php echo ($config['overdue_only_unanswered'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('only mark unanswered Tickets as overdue.'); ?>&nbsp;
             </td>
         </tr>
@@ -177,7 +177,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
                 <?php echo __('Block parent topics');?>:
             </td>
             <td colspan="2">
-                <input type="checkbox" name="blockParentTopic" <?php echo $config['blockParentTopic']?'value="1" checked':'';?>>
+                <input type="checkbox" name="blockParentTopic" <?php echo ($config['blockParentTopic'] ?? null)?'value="1" checked':'';?>>
                 <?php echo __('Parent topics are visible but not selectable').'.<br>('.__('Global setting').')';?>
                 <i class="help-tip icon-question-sign" href="#blockParentTopic"></i>
             </td>
@@ -229,7 +229,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('Human Verification');?>:</td>
             <td>
-                <input type="checkbox" name="enable_captcha" <?php echo $config['enable_captcha']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="enable_captcha" <?php echo ($config['enable_captcha'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable CAPTCHA on new web tickets.');?>
                 &nbsp;<font class="error"><?php echo ($errors['enable_captcha'] ?? null); ?></font>
                 &nbsp;<i class="help-tip icon-question-sign" href="#human_verification"></i>
@@ -238,21 +238,21 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('Collaborator Tickets Visibility'); ?>:</td>
             <td>
-                <input type="checkbox" name="collaborator_ticket_visibility" <?php echo $config['collaborator_ticket_visibility']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="collaborator_ticket_visibility" <?php echo ($config['collaborator_ticket_visibility'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#collaborator_ticket_visibility"></i>
             </td>
         </tr>
         <tr>
             <td><?php echo __('Claim on Response'); ?>:</td>
             <td>
-                <input type="checkbox" name="auto_claim_tickets" <?php echo $config['auto_claim_tickets']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="auto_claim_tickets" <?php echo ($config['auto_claim_tickets'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#claim_tickets"></i>
             </td>
         </tr>
         <tr>
             <td><?php echo __('Auto-refer on Close'); ?>:</td>
             <td>
-                <input type="checkbox" name="auto_refer_closed" <?php echo $config['auto_refer_closed']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="auto_refer_closed" <?php echo ($config['auto_refer_closed'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip
                 icon-question-sign" href="#auto_refer"></i>
             </td>
@@ -260,7 +260,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('Require Help Topic to Close'); ?>:</td>
             <td>
-                <input type="checkbox" name="require_topic_to_close" <?php echo $config['require_topic_to_close']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="require_topic_to_close" <?php echo ($config['require_topic_to_close'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#require_topic_to_close"></i>
             </td>
         </tr>
@@ -288,7 +288,7 @@ if(!($maxfileuploads=ini_get('max_file_uploads')))
         <tr>
             <td><?php echo __('Allow External Images'); ?>:</td>
             <td>
-                <input type="checkbox" name="allow_external_images" <?php echo $config['allow_external_images']?'checked="checked"':''; ?>>
+                <input type="checkbox" name="allow_external_images" <?php echo ($config['allow_external_images'] ?? null)?'checked="checked"':''; ?>>
                 <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#allow_external_images"></i>
             </td>
         </tr>

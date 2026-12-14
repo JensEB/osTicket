@@ -68,7 +68,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         </tr>
         <tr><td><?php echo __('Registration Required'); ?>:</td>
             <td><input type="checkbox" name="clients_only" <?php
-                if ($config['clients_only'])
+                if ($config['clients_only'] ?? null)
                     echo 'checked="checked"'; ?>/> <?php echo __(
                     'Require registration and login to create tickets'); ?>
             <i class="help-tip icon-question-sign" href="#registration_method"></i>
@@ -138,7 +138,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         </tr>
         <tr><td><?php echo __('Authentication Token'); ?>:</td>
             <td><input type="checkbox" name="allow_auth_tokens" <?php
-                if ($config['allow_auth_tokens'])
+                if ($config['allow_auth_tokens'] ?? null)
                     echo 'checked="checked"'; ?>/> <?php
                     echo __('Enable use of authentication tokens to auto-login users'); ?>
             <i class="help-tip icon-question-sign" href="#allow_auth_tokens"></i>
@@ -146,7 +146,7 @@ if(!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config)
         </tr>
         <tr><td><?php echo __('Client Quick Access'); ?>:</td>
             <td><input type="checkbox" name="client_verify_email" <?php
-                if ($config['client_verify_email'])
+                if ($config['client_verify_email'] ?? null)
                     echo 'checked="checked"'; ?>/> <?php echo __(
                 'Require email verification on "Check Ticket Status" page'); ?>
             <i class="help-tip icon-question-sign" href="#client_verify_email"></i>

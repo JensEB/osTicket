@@ -38,7 +38,7 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                     <tr>
                         <td><?php echo __('Agent Identity Masking'); ?>:</td>
                         <td>
-                            <input type="checkbox" name="hide_staff_name" <?php echo $config['hide_staff_name']?'checked="checked"':''; ?>>
+                            <input type="checkbox" name="hide_staff_name" <?php echo ($config['hide_staff_name'] ?? null)?'checked="checked"':''; ?>>
                             <?php echo __("Hide agent's name on responses."); ?>
                             <i class="help-tip icon-question-sign" href="#staff_identity_masking"></i>
                         </td>
@@ -72,7 +72,7 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                         <td><?php echo __('Disable Agent Collaborators'); ?>:</td>
                         <td>
                             <input type="checkbox" name="disable_agent_collabs"
-                                <?php echo $config['disable_agent_collabs']?'checked="checked"':''; ?>>
+                                <?php echo ($config['disable_agent_collabs'] ?? null)?'checked="checked"':''; ?>>
                             <?php echo __('Enable'); ?>&nbsp;<i class="help-tip icon-question-sign"
                                 href="#disable_agent_collabs"></i>
                         </td>
@@ -106,7 +106,7 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                     <tr>
                         <td><?php echo __('Allow Password Resets'); ?>:</td>
                         <td>
-                            <input type="checkbox" name="allow_pw_reset" <?php echo $config['allow_pw_reset']?'checked="checked"':''; ?>>
+                            <input type="checkbox" name="allow_pw_reset" <?php echo ($config['allow_pw_reset'] ?? null)?'checked="checked"':''; ?>>
                             &nbsp;<i class="help-tip icon-question-sign" href="#allow_password_resets"></i>
                         </td>
                     </tr>
@@ -164,7 +164,7 @@ if (!defined('OSTADMININC') || !$thisstaff || !$thisstaff->isAdmin() || !$config
                     <tr>
                         <td><?php echo __('Bind Agent Session to IP'); ?>:</td>
                         <td>
-                            <input type="checkbox" name="staff_ip_binding" <?php echo $config['staff_ip_binding']?'checked="checked"':''; ?>>
+                            <input type="checkbox" name="staff_ip_binding" <?php echo ($config['staff_ip_binding'] ?? null)?'checked="checked"':''; ?>>
                             <i class="help-tip icon-question-sign" href="#bind_staff_session_to_ip"></i>
                         </td>
                     </tr>
