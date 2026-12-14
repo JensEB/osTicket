@@ -197,6 +197,7 @@ img.avatar {
 
 <!-- Custom Data -->
 <?php
+$idx = 0;
 foreach (DynamicFormEntry::forTicket($ticket->getId()) as $form) {
     // Skip core fields shown earlier in the ticket view
     $answers = $form->getAnswers()->exclude(Q::any(array(

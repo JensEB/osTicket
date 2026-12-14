@@ -2323,7 +2323,7 @@ extends VerySimpleModel {
             $fields = CustomQueue::getSearchableFields($root);
             $primary = CustomQueue::getOrmPath($this->primary);
             $secondary = CustomQueue::getOrmPath($this->secondary);
-            if (($F = $fields[$primary]) && (list(,$field) = $F))
+            if (($F = ($fields[$primary] ?? null)) && (list(,$field) = $F))
                 $this->_fields[$primary] = $field;
             if ($secondary && isset($fields[$secondary]) && ($F = $fields[$secondary]) && (list(,$field) = $F))
                 $this->_fields[$secondary] = $field;
@@ -2410,7 +2410,7 @@ extends VerySimpleModel {
         // Return a lazily ::display()ed value so that the value to be
         // rendered by the field could be changed or display()ed when
         // converted to a string.
-        if (($F = $fields[$primary])
+        if (($F = ($fields[$primary] ?? null))
             && ($T = $F->from_query($row, $primary))
         ) {
             return new LazyDisplayWrapper($F, $T);
@@ -2477,7 +2477,7 @@ extends VerySimpleModel {
     function mangleQuery($query, $root=null) {
         // Basic data
         $fields = $this->getFields();
-        if ($field = $fields[$this->primary]) {
+        if ($field = ($fields[$this->primary] ?? null)) {
             $query = $this->addToQuery($query, $field,
                 CustomQueue::getOrmPath($this->primary, $query));
         }

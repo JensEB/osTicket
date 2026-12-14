@@ -181,7 +181,7 @@ if ($stats['overdue']) {
                            'title'=>__('Stale Tasks'),
                            'href'=>'tasks.php?status=overdue',
                            'iconclass'=>'overdueTickets'),
-                        ($_REQUEST['status']=='overdue'));
+                        (($_REQUEST['status'] ?? null)=='overdue'));
 
     if(!$sysnotice && $stats['overdue']>10)
         $sysnotice=sprintf(__('%d overdue tasks!'), $stats['overdue']);
@@ -242,7 +242,7 @@ if($task) {
     }
 
     //Clear active submenu on search with no status
-    if(($_REQUEST['a'] ?? null)=='search' && !$_REQUEST['status'])
+    if(($_REQUEST['a'] ?? null)=='search' && !($_REQUEST['status'] ?? null))
         $nav->setActiveSubMenu(-1);
 
     //set refresh rate if the user has it configured

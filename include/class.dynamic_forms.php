@@ -1542,6 +1542,7 @@ class SelectionField extends FormField {
     static $widget = 'ChoicesWidget';
 
     var $_choices;
+    var $_list;
 
     function getListId() {
         list(,$list_id) = explode('-', $this->get('type'));
@@ -1636,7 +1637,7 @@ class SelectionField extends FormField {
         if (!is_array($value)) {
             $values = array();
             $choices = $this->getChoices();
-            foreach (explode(',', $value) as $V) {
+            foreach (explode(',', (string) $value) as $V) {
                 $V = trim($V);
                 if (isset($choices[$V]))
                     $values[$V] = $choices[$V];
@@ -1842,9 +1843,10 @@ class SelectionField extends FormField {
 
     function getChoice($value) {
         $choices = $this->getChoices();
+        $selection = null;
         if ($value && is_array($value)) {
             $selection = $value;
-        } elseif (isset($choices[$value]))
+        } elseif (isset($choices[$value ?? '']))
             $selection[] = $choices[$value];
         elseif ($this->get('default'))
             $selection[] = $choices[$this->get('default')];

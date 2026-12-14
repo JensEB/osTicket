@@ -1664,9 +1664,9 @@ class OsticketConfig extends Config {
         $f['offline_page_id'] = array('type'=>'int',   'required'=>1, 'error'=>'required');
         $f['thank-you_page_id'] = array('type'=>'int',   'required'=>1, 'error'=>'required');
 
-        if ($_FILES['logo']) {
+        if ($_FILES['logo'] ?? null) {
             $error = false;
-            list($logo) = AttachmentFile::format($_FILES['logo']);
+            $logo = AttachmentFile::format($_FILES['logo'])[0] ?? null;
             if (!$logo)
                 ; // Pass
             elseif ($logo['error'])
@@ -1675,9 +1675,9 @@ class OsticketConfig extends Config {
                 $errors['logo'] = sprintf(__('Unable to upload logo image: %s'), $error);
         }
 
-        if ($_FILES['backdrop']) {
+        if ($_FILES['backdrop'] ?? null) {
             $error = false;
-            list($backdrop) = AttachmentFile::format($_FILES['backdrop']);
+            $backdrop = AttachmentFile::format($_FILES['backdrop'])[0] ?? null;
             if (!$backdrop)
                 ; // Pass
             elseif ($backdrop['error'])

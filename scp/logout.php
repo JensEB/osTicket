@@ -17,7 +17,7 @@
 require('staff.inc.php');
 
 //Check token: Make sure the user actually clicked on the link to logout.
-if(!$_GET['auth'] || !$ost->validateLinkToken($_GET['auth']))
+if(!($_GET['auth'] ?? null) || !$ost->validateLinkToken($_GET['auth']))
     @header('Location: index.php');
 
 try {

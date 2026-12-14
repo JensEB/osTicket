@@ -1042,7 +1042,7 @@ implements RestrictedAccess, Threadable, Searchable {
         $prompt = $assignee = '';
         // Possible assignees
         $dept = $this->getDept();
-        switch (strtolower($options['target'])) {
+        switch (strtolower($options['target'] ?? '')) {
             case 'agents':
                 if (!$source && $this->isOpen() && $this->staff)
                     $assignee = sprintf('s%d', $this->staff->getId());
@@ -1078,7 +1078,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $f->configure('staff', $thisstaff);
             if ($prompt)
                 $f->configure('prompt', $prompt);
-            if ($options['target'])
+            if ($options['target'] ?? null)
                 $f->configure('target', $options['target']);
         }
 
@@ -2048,11 +2048,11 @@ implements RestrictedAccess, Threadable, Searchable {
 
         $options = array();
         $staffId = $thisstaff ? $thisstaff->getId() : 0;
-        if ($vars['threadentry'] && $vars['threadentry'] instanceof ThreadEntry) {
+        if (($vars['threadentry'] ?? null) && $vars['threadentry'] instanceof ThreadEntry) {
             $options = array('thread' => $vars['threadentry']);
 
             // Activity details
-            if (!$vars['comments'])
+            if (!($vars['comments'] ?? null))
                 $vars['comments'] = $vars['threadentry'];
 
             // Staff doing the activity
@@ -2061,9 +2061,9 @@ implements RestrictedAccess, Threadable, Searchable {
 
         $msg = $this->replaceVars($msg->asArray(),
                 array(
-                    'note' => $vars['threadentry'], // For compatibility
-                    'activity' => $vars['activity'],
-                    'comments' => $vars['comments']));
+                    'note' => $vars['threadentry'] ?? null, // For compatibility
+                    'activity' => $vars['activity'] ?? null,
+                    'comments' => $vars['comments'] ?? null));
 
         $isClosed = $this->isClosed();
         $sentlist=array();
@@ -4844,7 +4844,7 @@ implements RestrictedAccess, Threadable, Searchable {
         // Ensure agent has rights to make assignment in the cited
         // department
         if ($vars['assignId'] && !(
-            $role
+            ($role ?? null)
             ? ($role->hasPerm(Ticket::PERM_ASSIGN) || $role->__new__)
             : $thisstaff->hasPerm(Ticket::PERM_ASSIGN, false)
         )) {
