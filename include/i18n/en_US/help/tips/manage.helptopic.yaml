@@ -132,8 +132,17 @@ custom_numbers:
 notSelectable:
     title: Topic not selectable
     content: >
-        Useful in nested topics, if the parent topic should not be selectable.
-        Blocking parent topics can be done globaly too.
+        The topic stays visible but cannot be selected. Useful in nested
+        topics, if the parent topic should not be selectable. Blocking parent
+        topics can be done globaly too.
+        <br><br>
+        <b>Disabled:</b> selectable for all<br>
+        <b>All:</b> not selectable for agents and clients<br>
+        <b>Agents:</b> not selectable for agents only<br>
+        <b>Clients:</b> not selectable in the client portal only
+        <br><br>
+        The default help topic must stay selectable for agents. If it is not
+        selectable for clients, the client portal does not preselect it.
     links:
       - title: Global Ticket Settings
         href: /scp/settings.php?t=tickets

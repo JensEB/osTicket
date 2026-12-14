@@ -103,11 +103,18 @@ custom_numbers:
 notSelectable:
   title: Hilfethema nicht auswählbar
   content: >
-    Hilfreich bei verschachtelten Hilfethemen, wenn es nicht möglich sein soll, übergeordnete Hilfethemen auszuwählen. Übergeordnete Hilfethemen können auch global gesperrt werden.
+    Das Hilfethema bleibt sichtbar, kann aber nicht ausgewählt werden. Hilfreich bei verschachtelten Hilfethemen, wenn es nicht möglich sein soll, übergeordnete Hilfethemen auszuwählen. Übergeordnete Hilfethemen können auch global gesperrt werden.
+    <br><br>
+    <b>Deaktiviert:</b> für alle auswählbar<br>
+    <b>Alle:</b> für Agenten und Kunden gesperrt<br>
+    <b>Agenten:</b> nur für Agenten gesperrt<br>
+    <b>Kunden:</b> nur im Kundenportal gesperrt
+    <br><br>
+    Das Standard-Hilfethema muss für Agenten auswählbar bleiben. Ist es für Kunden gesperrt, entfällt die Vorauswahl im Kundenportal.
   links:
     - 
-    title: Globale Ticketeinstellungen
-    href: /scp/settings.php?t=tickets
+      title: Globale Ticketeinstellungen
+      href: /scp/settings.php?t=tickets
 restrictToOrgs:
   title: Auf Organisationen einschränken
   content: >
