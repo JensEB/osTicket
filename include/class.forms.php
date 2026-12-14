@@ -1720,6 +1720,23 @@ class TextareaField extends FormField {
             return $value;
     }
 
+// Anpassung Anfang: HTML-Textfeld - bereinigte Werte vergleichen (sonst bei jedem Speichern eine Scheinänderung)
+    // Beim Speichern wird HTML mit Format::sanitize() bereinigt (z. B. Zeilenumbruch
+    // zwischen Absätzen -> Leerzeichen, & -> &amp;). Der Vergleich mit dem
+    // unbereinigten Formularwert meldete deshalb bei unverändertem Inhalt eine Änderung.
+    function getChanges() {
+        $config = $this->getConfiguration();
+        if (!($config['html'] ?? false))
+            return parent::getChanges();
+
+        $new = $this->parse((string) $this->getValue());
+        $old = $this->answer ? $this->answer->getValue() : $this->get('default');
+        return ($this->parse((string) $old) != $new)
+            ? array($this->to_database($old), $this->to_database($new))
+            : false;
+    }
+// Anpassung Ende: HTML-Textfeld - bereinigte Werte vergleichen
+
 }
 
 class PhoneField extends FormField {
