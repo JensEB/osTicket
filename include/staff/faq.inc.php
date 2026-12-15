@@ -63,7 +63,7 @@ $qstr = Http::build_query($qs);
         <option value="0"><?php echo __('Select FAQ Category');?> </option>
 <?php foreach (Category::objects() as $C) { ?>
         <option value="<?php echo $C->getId(); ?>" <?php
-            if ($C->getId() == $info['category_id']) echo 'selected="selected"';
+            if ($C->getId() == ($info['category_id'] ?? null)) echo 'selected="selected"';
             ?>><?php echo sprintf('%s (%s)',
                 Category::getNameById($C->getId()),
                 $C->isPublic() ? __('Public') : __('Private')
