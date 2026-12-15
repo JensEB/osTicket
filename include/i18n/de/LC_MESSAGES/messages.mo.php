@@ -3807,6 +3807,8 @@ verwendet werden, um Sequenzen für unterschiedliche Zwecke zu erzeugen.',
   'Successfully Updated Credentials.' => 'Anmeldeinformationen erfolgreich aktualisiert.',
   'Required option not passed: "%s"' => 'Erforderliche Option nicht korrekt: "%s"',
   'Defunct - missing' => 'Gelöscht - vermisst',
+  'defunct — missing' => 'defekt — Datei fehlt',
+  'instance' . "\0" . 'instances' => 'Instanz' . "\0" . 'Instanzen',
   'Enter a new password to change current one' => 'Geben Sie ein neues Passwort ein, um das aktuelle zu ändern',
   'Same as' => 'Identisch mit',
   'Remote Mailbox' => 'Entferntes Postfach',
@@ -4566,6 +4568,11 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
 // PlusAnpassung Anfang: related tickets tab - show siblings of linked child tickets and mark the parent ticket
   'Parent Ticket' => 'Übergeordnetes Ticket',
 // PlusAnpassung Ende: related tickets tab - show siblings of linked child tickets and mark the parent ticket
+// PlusAnpassung Anfang: stop on duplicate plugins before loading them
+  'osTicket: Plugin installed more than once' => 'osTicket: Plugin mehrfach installiert',
+  'The plugin "%1$s" is installed more than once: %2$s.' => 'Das Plugin "%1$s" ist mehrfach installiert: %2$s.',
+  'Please remove the surplus file from %1$s - usually the one without instances, because deleting an entry also deletes its instances including their configuration. Then delete the entry marked "%2$s" under %3$s.' => 'Bitte die überzählige Datei aus %1$s entfernen - in der Regel die ohne Instanzen, denn beim Löschen eines Eintrags gehen seine Instanzen samt Konfiguration verloren. Danach unter %3$s den Eintrag mit dem Vermerk "%2$s" löschen.',
+// PlusAnpassung Ende: stop on duplicate plugins before loading them
 
   0 => 
   array (
