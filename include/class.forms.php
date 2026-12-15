@@ -2337,7 +2337,7 @@ class DatetimeField extends FormField {
             return '';
 
         $config = $this->getConfiguration();
-        $format = $config['format'] ?: false;
+        $format = ($config['format'] ?? null) ?: false;
         if ($config['gmt'])
             return $this->format((int) $datetime->format('U'), $format);
 

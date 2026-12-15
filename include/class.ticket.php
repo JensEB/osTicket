@@ -3952,7 +3952,7 @@ implements RestrictedAccess, Threadable, Searchable {
         // Update dynamic meta-data
         foreach ($forms as $form) {
             if ($C = $form->getChanges($isEditable))
-                $changes['fields'] = ($changes['fields'] ?: array()) + $C;
+                $changes['fields'] = ($changes['fields'] ?? array()) + $C;
             // Only generic forms can be removed from a ticket. Core forms
             // remain attached even if their IDs are omitted from the post.
             $idx = array_search($form->getId(), $vars['forms']);

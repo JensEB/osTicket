@@ -355,7 +355,7 @@ Signal::send('object.new', $info, $data);
                         foreach($teams as $id => $name) {
                             $k="t$id";
                             echo sprintf('<option value="%s" %s>%s</option>',
-                                        $k,(($info['assignId']==$k)?'selected="selected"':''),$name);
+                                        $k,((($info['assignId'] ?? null)==$k)?'selected="selected"':''),$name);
                         }
                         echo '</OPTGROUP>';
                     }
