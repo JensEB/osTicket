@@ -4568,6 +4568,18 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
 // PlusAnpassung Anfang: related tickets tab - show siblings of linked child tickets and mark the parent ticket
   'Parent Ticket' => 'Übergeordnetes Ticket',
 // PlusAnpassung Ende: related tickets tab - show siblings of linked child tickets and mark the parent ticket
+// PlusAnpassung Anfang: Pull Request #6948 - translatable strings
+  'Are you sure?' => 'Sind Sie sicher?',
+  'Custom Logo' => 'Eigenes Logo',
+  'Default Backdrop' => 'Standard-Hintergrund',
+  'Default Logo' => 'Standard-Logo',
+  'eg. 192.168.1.1, 192.168.2.2, 192.168.3.3' => 'z.B. 192.168.1.1, 192.168.2.2, 192.168.3.3',
+  'eg. https://domain.tld, *.domain.tld' => 'z.B. https://domain.tld, *.domain.tld',
+  'Merge Type:' => 'Art der Zusammenführung:',
+  'osTicket test email' => 'osTicket Test-E-Mail',
+  'Period' => 'Zeitspanne',
+  'printed by' => 'gedruckt von',
+// PlusAnpassung Ende: Pull Request #6948 - translatable strings
 // PlusAnpassung Anfang: stop on duplicate plugins before loading them
   'osTicket: Plugin installed more than once' => 'osTicket: Plugin mehrfach installiert',
   'The plugin "%1$s" is installed more than once: %2$s.' => 'Das Plugin "%1$s" ist mehrfach installiert: %2$s.',
