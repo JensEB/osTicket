@@ -43,8 +43,8 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
                 <?php echo __('Status');?>:
             </td>
             <td>
-                <input type="radio" name="isactive" value="1" <?php echo $info['isactive']?'checked="checked"':''; ?>><strong><?php echo __('Active');?></strong>
-                <input type="radio" name="isactive" value="0" <?php echo !$info['isactive']?'checked="checked"':''; ?>><?php echo __('Disabled');?>
+                <input type="radio" name="isactive" value="1" <?php echo ($info['isactive'] ?? null)?'checked="checked"':''; ?>><strong><?php echo __('Active');?></strong>
+                <input type="radio" name="isactive" value="0" <?php echo !($info['isactive'] ?? null)?'checked="checked"':''; ?>><?php echo __('Disabled');?>
                 &nbsp;<span class="error">*&nbsp;</span>
             </td>
         </tr>
@@ -73,7 +73,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
             </td>
             <td>
                 <span>
-                <input type="text" size="30" name="ipaddr" value="<?php echo $info['ipaddr']; ?>"i
+                <input type="text" size="30" name="ipaddr" value="<?php echo $info['ipaddr'] ?? null; ?>"i
                     autofocus>
                 &nbsp;<span class="error">*&nbsp;<?php echo $errors['ipaddr'] ?? null; ?></span>
                 <i class="help-tip icon-question-sign" href="#ip_addr"></i>

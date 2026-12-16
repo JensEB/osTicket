@@ -4914,7 +4914,7 @@ implements RestrictedAccess, Threadable, Searchable {
             $response = $ticket->postReply($vars, $errors, ($alert &&
                         !$cfg->notifyONNewStaffTicket()));
 // Anpassung Anfang: message not required by response
-            if($_SESSION['noMessageRequired'] && $response instanceof ThreadEntry) {
+            if(($_SESSION['noMessageRequired'] ?? null) && $response instanceof ThreadEntry) {
                 $response->setFlag(ThreadEntry::FLAG_ORIGINAL_MESSAGE);
                 $response->save();
             }

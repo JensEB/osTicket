@@ -104,7 +104,7 @@ $tpl=$msgtemplates[$selected];
     <?php echo __('Supported Variables'); ?></a>
     </h3>
 <?php if ($errors) { ?>
-    <font class="error"><?php echo $errors['subject']; ?>&nbsp;<?php echo $errors['body']; ?></font>
+    <font class="error"><?php echo $errors['subject'] ?? null; ?>&nbsp;<?php echo $errors['body'] ?? null; ?></font>
 <?php } ?>
 </div>
 
