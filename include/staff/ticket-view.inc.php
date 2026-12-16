@@ -1106,8 +1106,17 @@ if (($errors['err'] ?? null) && isset($_POST['a'])) {
                         rows="9" wrap="soft"
                         class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                             ?> draft draft-delete fullscreen" <?php
+/* Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
     list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.response', $ticket->getId(), ($info['response'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? ($info['response'] ?? null) : $draft);
+*/
+    list($draft, $attrs, , $draftObj) = Draft::getDraftAndDataAttrs('ticket.response', $ticket->getId(), ($info['response'] ?? null));
+    // $info is never set on this page: after any other POST the editor was
+    // empty although a draft exists - show the draft instead
+    echo $attrs; ?>><?php echo isset($_POST['response'])
+        ? Draft::getSubmittedBodyWithImages($_POST['response'], $draftObj)
+        : ThreadEntryBody::clean($draft);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
                     ?></textarea>
                 <div id="reply_form_attachments" class="attachments">
                 <?php
@@ -1226,8 +1235,17 @@ if (($errors['err'] ?? null) && isset($_POST['a'])) {
                         rows="9" wrap="soft"
                         class="<?php if ($cfg->isRichTextEnabled()) echo 'richtext';
                             ?> draft draft-delete fullscreen" <?php
+/* Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
     list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.note', $ticket->getId(), ($info['note'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? ($info['note'] ?? null) : $draft);
+*/
+    list($draft, $attrs, , $draftObj) = Draft::getDraftAndDataAttrs('ticket.note', $ticket->getId(), ($info['note'] ?? null));
+    // $info is never set on this page: after any other POST the editor was
+    // empty although a draft exists - show the draft instead
+    echo $attrs; ?>><?php echo isset($_POST['note'])
+        ? Draft::getSubmittedBodyWithImages($_POST['note'], $draftObj)
+        : ThreadEntryBody::clean($draft);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
                         ?></textarea>
                 <div class="attachments">
                 <?php

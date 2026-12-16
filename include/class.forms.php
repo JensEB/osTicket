@@ -5449,7 +5449,11 @@ class ThreadEntryWidget extends Widget {
 /* Anpassung Anfang: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
         list($draft, $attrs) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
 */
+/* Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
         list($draft, $attrs, $clientRefs) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
+*/
+        list($draft, $attrs, $clientRefs, $draftObj) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
 // Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
         ?>
         <textarea style="width:100%;" name="<?php echo $this->name; ?>"
@@ -5463,7 +5467,12 @@ class ThreadEntryWidget extends Widget {
             (($this->value && $clientRefs !== null)
                 ? Format::viewableImages(ThreadEntryBody::clean($this->value, null, true),
                     [], false, $clientRefs)
-                : ThreadEntryBody::clean($this->value ?: $draft));
+            // Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
+            // Staff: submitted text with the images of the own draft
+                : ($this->value
+                    ? Draft::getSubmittedBodyWithImages($this->value, $draftObj)
+            // Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
+                : ThreadEntryBody::clean($this->value ?: $draft)));
             // Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
             ?></textarea>
     <?php

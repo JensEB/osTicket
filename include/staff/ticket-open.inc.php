@@ -414,8 +414,15 @@ Signal::send('object.new', $info, $data);
                     placeholder="<?php echo __('Initial response for the ticket'); ?>"
                     name="response" id="response" cols="21" rows="8"
                     style="width:80%;" <?php
+/* Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
     list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.response', false, ($info['response'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['response'] : $draft);
+*/
+    list($draft, $attrs, , $draftObj) = Draft::getDraftAndDataAttrs('ticket.staff.response', false, ($info['response'] ?? null));
+    echo $attrs; ?>><?php echo isset($_POST['response'])
+        ? Draft::getSubmittedBodyWithImages($_POST['response'], $draftObj)
+        : ThreadEntryBody::clean($_POST ? $info['response'] : $draft);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
                 ?></textarea>
                     <div class="attachments">
 <?php
@@ -488,8 +495,15 @@ print $response_form->getField('attachments')->render();
                         ?> draft draft-delete"
                     placeholder="<?php echo __('Optional internal note (recommended on assignment)'); ?>"
                     name="note" cols="21" rows="6" style="width:80%;" <?php
+/* Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
     list($draft, $attrs) = Draft::getDraftAndDataAttrs('ticket.staff.note', false, ($info['note'] ?? null));
     echo $attrs; ?>><?php echo ThreadEntryBody::clean($_POST ? $info['note'] : $draft);
+*/
+    list($draft, $attrs, , $draftObj) = Draft::getDraftAndDataAttrs('ticket.staff.note', false, ($info['note'] ?? null));
+    echo $attrs; ?>><?php echo isset($_POST['note'])
+        ? Draft::getSubmittedBodyWithImages($_POST['note'], $draftObj)
+        : ThreadEntryBody::clean($_POST ? $info['note'] : $draft);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
                 ?></textarea>
             </td>
         </tr>

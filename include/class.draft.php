@@ -136,9 +136,32 @@ class Draft extends VerySimpleModel {
             implode(' ', $attrs));
 */
         return array($draft ? $draft->getBodyWithImages(true, $allowedFileIds) : '',
-            implode(' ', $attrs), $allowedFileIds);
+            implode(' ', $attrs), $allowedFileIds,
+// Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
+            // the draft itself (or null) for getSubmittedBodyWithImages()
+            $draft ?: null);
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
 // Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
     }
+
+// Anpassung Anfang: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
+    /*
+     * Submitted editor text after a failed submit, for a <textarea> (escaped).
+     * Inline images uploaded to the user's draft are only viewable with a link
+     * referencing the draft (file.php checks :draftUploads) - without it the
+     * editor shows "cid:..." (or a link denied with 403).
+     */
+    static function getSubmittedBodyWithImages($body, $draft=null) {
+        global $cfg;
+        $body = ThreadEntryBody::clean(is_string($body) ? $body : '');
+        // Plain text is already escaped by clean()
+        if (!$cfg || !$cfg->isRichTextEnabled())
+            return $body;
+        return Format::viewableImages($body, $draft instanceof Draft ? [
+            'type' => 'D', 'object_id' => $draft->getId(), 'allow_file_only' => true,
+        ] : [], true);
+    }
+// Anpassung Ende: Agentenseite - eingefügte Bilder nach einem Fehler beim Absenden anzeigen
 
     function getBodyWithImages($format, $allowedFileIds) {
         // Drafts can also quote existing thread images and preview unsaved uploads.
