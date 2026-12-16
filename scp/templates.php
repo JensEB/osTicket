@@ -56,8 +56,12 @@ if($_POST){
                 $template = $new;
                 $msg=sprintf(__('Successfully updated %s.'), __('this message template'));
                 // Drop drafts for this user for this template
+// Anpassung Anfang: Entwurf beim Anlegen einer Vorlage löschen (Punkt vor der Set-ID fehlte)
+//                Draft::deleteForNamespace('tpl.'.$new->getCodeName()
+//                    .$new->getTplId(), $thisstaff->getId());
                 Draft::deleteForNamespace('tpl.'.$new->getCodeName()
-                    .$new->getTplId(), $thisstaff->getId());
+                    .'.'.$new->getTplId(), $thisstaff->getId());
+// Anpassung Ende: Entwurf beim Anlegen einer Vorlage löschen (Punkt vor der Set-ID fehlte)
             }elseif(!($errors['err'] ?? null)){
                 $errors['err']=sprintf('%s %s',
                     sprintf(__('Unable to update %s.'), __('this message template')),
