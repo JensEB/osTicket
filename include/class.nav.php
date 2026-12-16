@@ -61,6 +61,33 @@ class StaffNav {
         return Application::getStaffApps();
     }
 
+    // Navigation entry of an application (plugin). If the application
+    // registered a Font Awesome icon for the overview apps.php ('icon', e.g.
+    // 'icon-time'), the navigation shows it, too, instead of the sprite of
+    // 'iconclass' (often missing or not matching). Further classes of
+    // 'iconclass' (e.g. no-pjax) are kept. An entry without 'icon' gets the
+    // icon of the registered application with the same link ($apps), e.g.
+    // an entry a plugin adds to the built navigation itself.
+    static function getAppNavItem($app, $apps=null) {
+        if (!is_array($app) || in_array('app-fa',
+                explode(' ', (string) ($app['iconclass'] ?? '')), true))
+            return $app;
+        $icon = (string) ($app['icon'] ?? '');
+        if (!$icon && $apps && isset($app['href'])) {
+            foreach ($apps as $a) {
+                if (is_array($a) && ($a['href'] ?? null) === $app['href']) {
+                    $icon = (string) ($a['icon'] ?? '');
+                    break;
+                }
+            }
+        }
+        if (!preg_match('/^icon-[a-z0-9-]+$/', $icon))
+            return $app;
+        $app['iconclass'] = trim(($app['iconclass'] ?? '') . ' app-fa');
+        $app['desc'] = sprintf('<i class="%s"></i>%s', $icon, $app['desc']);
+        return $app;
+    }
+
     function setTabActive($tab, $menu=''){
 
         if(($this->tabs[$tab] ?? null)){
@@ -212,7 +239,15 @@ class StaffNav {
 
     function getSubMenu($tab=null){
         $tab=$tab?$tab:$this->activetab;
-        return ($this->submenus[$this->getPanel().'.'.$tab] ?? null);
+        $subnav = $this->submenus[$this->getPanel().'.'.$tab] ?? null;
+        // Applications: added here and not in getSubMenus(), plugins may
+        // add their entry to the built navigation (without 'icon')
+        if ($subnav && is_array($subnav) && !strcasecmp((string) $tab, 'apps')) {
+            $apps = $this->getRegisteredApps();
+            foreach ($subnav as $k => $item)
+                $subnav[$k] = static::getAppNavItem($item, $apps);
+        }
+        return $subnav;
     }
 
     function getSubNav($tab=null){

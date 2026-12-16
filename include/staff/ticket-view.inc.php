@@ -1517,7 +1517,7 @@ $(function() {
 });
 function saveDraft() {
     redactor = $('#response').redactor('plugin.draft');
-    if (redactor.opts.draftId)
+    if (redactor && redactor.opts && redactor.opts.draftId)
         $('#response').redactor('plugin.draft.saveDraft');
 }
 </script>

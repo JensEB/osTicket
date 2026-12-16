@@ -1009,6 +1009,11 @@ class CustomQueue extends VerySimpleModel {
 
             // Consider keyword searching
             if ($name === ':keywords') {
+                // An empty keyword (saved by older versions, also inherited
+                // from the parent queue) is no restriction. Since osTicket
+                // 1.18.5 MysqlSearchBackend::find() returns no tickets for it.
+                if (trim((string) $value) === '')
+                    continue;
                 global $ost;
                 $qs = $ost->searcher->find($value, $qs, false, ['boolean' => false]);
             }

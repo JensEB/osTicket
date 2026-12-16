@@ -1010,7 +1010,11 @@ class SavedQueue extends CustomQueue {
             }
 
             // Add extra tables joins  (if any)
-            if ($Q->extra && isset($Q->extra['tables'])) {
+            // A keyword too short to search only adds "1=0" (extra where, see
+            // MysqlSearchBackend::find()): the queue shows no tickets, so do
+            // not count its other criteria either
+            if ($Q->extra && (isset($Q->extra['tables'])
+                    || isset($Q->extra['where']))) {
                // skip counting keyword searches. Display them as '-'
                $counts['q'.$queue->getId()] = '-';
                continue;

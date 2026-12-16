@@ -380,7 +380,7 @@ if (!($ticket ?? null)) { ?>
                               data-redirect="tasks.php?id=<?php echo $task->getId(); ?>"
                               href="#tasks/<?php echo $task->getId(); ?>/transfer"
                               onclick="javascript:
-                                  saveDraft();"
+                                  if (typeof saveDraft == 'function') saveDraft();"
                               ><?php echo Format::htmlchars($task->dept->getName()); ?>
                         </td>
                         <?php }else {?>

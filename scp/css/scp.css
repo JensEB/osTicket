@@ -397,6 +397,29 @@ a time {
 #sub_nav .search   { background-image:url(../images/icons/search.gif) }
 #sub_nav .new      { background-image:url(../images/icons/new.gif) }
 
+/* Applications (plugins): Font Awesome icon of the application instead of
+   a sprite (see StaffNav::getAppNavItem()) */
+#sub_nav > li > a.app-fa,
+#nav .inactive li a.app-fa {
+    position: relative;
+    background-image: none;
+}
+#sub_nav > li > a.app-fa > i,
+#nav .inactive li a.app-fa > i {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 16px;
+    margin-top: -8px;
+    line-height: 16px;
+    font-size: 14px;
+    text-align: center;
+    color: #184E81;
+}
+#nav .inactive li a.app-fa > i {
+    left: 10px;
+}
+
 /**********************initiate Custom Queues Dropdown******************/
 
 #customQ_nav ul li.item div.customQ-dropdown {

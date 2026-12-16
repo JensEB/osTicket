@@ -536,13 +536,13 @@ class TicketsAjaxAPI extends AjaxController {
                              'collaborators' => SqlAggregate::COUNT('thread__collaborators__id', true),
                              'entries' => SqlAggregate::COUNT('thread__entries__id', true),));
 
-        if ($parent->getMergeType() == 'visual') {
+        if ($source->getMergeType() == 'visual') {
             $tickets = Ticket::getChildTickets($ticket_id);
             $tickets = $parentModel->union($tickets);
         } else
             $tickets = $parentModel;
 
-        return self::_updateMerge($parent, $tickets, $info);
+        return self::_updateMerge($source, $tickets, $info);
     }
 
     static private function _updateMerge($ticket, $tickets, $info) {

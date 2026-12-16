@@ -328,7 +328,13 @@ class PipeApiController extends TicketApiController {
 
     static function process($sapi=null) {
         $pipe = new PipeApiController($sapi);
-        if (($ticket=$pipe->processEmail()))
+        try {
+            $ticket = $pipe->processEmail();
+        } catch (TicketDenied $ex) {
+            // Already logged - tell the MTA "permission denied"
+            return $pipe->response(403, $ex->getMessage());
+        }
+        if ($ticket)
            return $pipe->response(201,
                    is_object($ticket) ? $ticket->getNumber() : $ticket);
 

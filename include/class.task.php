@@ -1662,6 +1662,10 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
     function delete($comments='') {
         global $ost, $thisstaff;
 
+        // ajax.tasks.php passes the posted form: use its comments field
+        if (is_array($comments))
+            $comments = $comments['comments'] ?? '';
+
         $thread = $this->getThread();
 
         if (!parent::delete())
