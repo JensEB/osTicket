@@ -41,8 +41,8 @@ return false;">
     <li <?php
     if ($selected) {
       echo 'class="active"';
-      $dir = ($sort_dir == '1') ? '0' : '1'; // Flip the direction
-      $icon = ($sort_dir == '1') ? 'icon-hand-up' : 'icon-hand-down';
+      $dir = (($sort_dir ?? null) == '1') ? '0' : '1'; // Flip the direction
+      $icon = (($sort_dir ?? null) == '1') ? 'icon-hand-up' : 'icon-hand-down';
     }
     ?>>
         <a href="#" data-mode="qs-<?php echo $qs->id; ?>" data-dir="<?php echo $dir; ?>">

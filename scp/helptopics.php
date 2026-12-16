@@ -69,6 +69,7 @@ if($_POST){
 
                 switch(strtolower($_POST['a'])) {
                     case 'enable':
+                        $num = 0;
                         $topics = Topic::objects()->filter(array(
                           'topic_id__in'=>$_POST['ids'],
                         ));

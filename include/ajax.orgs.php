@@ -295,7 +295,7 @@ class OrgsAjaxAPI extends AjaxController {
         if (!$info or !$info['title'])
             $info += array('title' => __('Organization Lookup'));
 
-        if ($_POST && ($org = Organization::lookup($_POST['orgid']))) {
+        if ($_POST && ($org = Organization::lookup($_POST['orgid'] ?? null))) {
             Http::response(201, $org->to_json(), 'application/json');
         }
 

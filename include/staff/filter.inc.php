@@ -5,7 +5,7 @@ $matches=Filter::getSupportedMatches();
 $match_types=Filter::getSupportedMatchTypes();
 
 $info = $qs = array();
-if($filter && $_REQUEST['a']!='add'){
+if($filter && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Update Filter');
     $action='update';
     $submit_text=__('Save Changes');
@@ -19,7 +19,7 @@ if($filter && $_REQUEST['a']!='add'){
     $submit_text=__('Add Filter');
     $info['isactive']=isset($info['isactive'])?$info['isactive']:0;
     $info['rules'] = array();
-    $qs += array('a' => $_REQUEST['a']);
+    $qs += array('a' => $_REQUEST['a'] ?? null);
 }
 $values = ($errors && $_POST) ? $_POST : $info;
 $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
@@ -27,7 +27,7 @@ $info = Format::htmlchars(array_diff_key($values, ['notes' => true]), true);
 <form action="filters.php?<?php echo Http::build_query($qs); ?>" method="post" class="save">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="<?php echo $action; ?>">
-    <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+    <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a'] ?? ''); ?>">
     <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
     <h2><?php echo $title; ?>
         <?php if (isset($info['name'])) { ?><small>

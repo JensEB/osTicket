@@ -17,7 +17,7 @@
   <div><?php echo mb_convert_case($prop, MB_CASE_TITLE); ?></div>
 <?php
     $F = QueueColumnConditionProperty::getField($prop);
-    $F->value = $v;
+    $F->value = $v ?? null;
     $form = new SimpleForm(array($F), false, array('id' => $id));
     echo $F->render();
     echo $form->getMedia();

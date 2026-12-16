@@ -865,7 +865,7 @@ class TicketsAjaxAPI extends AjaxController {
                     sprintf('%s %s',
                         $ticket->isAssigned() ?
                             __('Reassign') :  __('Assign'),
-                        !strcasecmp($target, 'agents') ?
+                        !strcasecmp((string) $target, 'agents') ?
                             __('to an Agent') : __('to a Team')
                     )),
                 ':action' => sprintf('#tickets/%d/assign%s',
@@ -1069,18 +1069,19 @@ class TicketsAjaxAPI extends AjaxController {
         $inc = null;
         $i = $count = 0;
         if ($_POST) {
-            if (!$_POST['tids'] || !($count=count($_POST['tids'])))
+            if (!is_array($_POST['tids'] ?? null) || !($count=count($_POST['tids'])))
                 $errors['err'] = sprintf(
                         __('You must select at least %s.'),
                         __('one ticket'));
         } else {
-            $count  =  $_REQUEST['count'];
+            $count  =  $_REQUEST['count'] ?? 0;
         }
         switch ($action) {
         case 'merge':
         case 'link':
             $inc = 'merge-tickets.tmpl.php';
-            $ticketIds = $_GET ? explode(',', $_GET['tids']) : explode(',', $_POST['tids']);
+            $tids = $_GET ? ($_GET['tids'] ?? '') : ($_POST['tids'] ?? '');
+            $ticketIds = is_string($tids) ? explode(',', $tids) : array();
             $tickets = array();
             $title = strpos($_SERVER['PATH_INFO'], 'link') !== false ? 'link' : 'merge';
             $eventName = ($title && $title == 'link') ? 'linked' : 'merged';
@@ -1153,8 +1154,8 @@ class TicketsAjaxAPI extends AjaxController {
                  ->annotate(array('tasks' => SqlAggregate::COUNT('tasks__id', true),
                                   'collaborators' => SqlAggregate::COUNT('thread__collaborators__id'),
                                   'entries' => SqlAggregate::COUNT('thread__entries__id'),))
-                 ->order_by($expr ?: 'sort');
-            $ticket = Ticket::lookup($parent[0] ?: $ticket[0]);
+                 ->order_by(($expr ?? null) ?: 'sort');
+            $ticket = Ticket::lookup(($parent ? $parent[0] : null) ?: $ticket[0]);
 
             $info['action'] = sprintf('#tickets/%s/merge', $ticket->getId());
             break;
@@ -1176,7 +1177,7 @@ class TicketsAjaxAPI extends AjaxController {
             switch ($w) {
                 case 'agents':
                     $depts = array();
-                    $tids = $_POST['tids'] ?: array_filter(explode(',', $_REQUEST['tids']));
+                    $tids = ($_POST['tids'] ?? null) ?: array_filter(explode(',', $_REQUEST['tids']));
                     if ($tids) {
                         $tickets = Ticket::objects()
                             ->distinct('dept_id')
@@ -1258,7 +1259,7 @@ class TicketsAjaxAPI extends AjaxController {
             if ($assignees != null)
                 $form->setAssignees($assignees);
 
-            if ($prompt && ($f=$form->getField('assignee')))
+            if (($prompt ?? null) && ($f=$form->getField('assignee')))
                 $f->configure('prompt', $prompt);
 
             if ($_POST && $form->isValid()) {
@@ -1781,8 +1782,8 @@ class TicketsAjaxAPI extends AjaxController {
 
     private static function _changeSelectedTicketsStatus($state, $info=array(), $errors=array()) {
 
-        $count = $_REQUEST['count'] ?:
-            ($_REQUEST['tids'] ?  count($_REQUEST['tids']) : 0);
+        $count = ($_REQUEST['count'] ?? null) ?:
+            (is_array($_REQUEST['tids'] ?? null) ?  count($_REQUEST['tids']) : 0);
 
         $info['title'] = sprintf(__('Change Status &mdash; %1$d %2$s selected'),
                  $count,
@@ -1805,7 +1806,7 @@ class TicketsAjaxAPI extends AjaxController {
                     _N('selected ticket', 'selected tickets', $count));
         }
 
-        $info['status_id'] = $info['status_id'] ?: $_REQUEST['status_id'];
+        $info['status_id'] = ($info['status_id'] ?? null) ?: ($_REQUEST['status_id'] ?? null);
         $info['comments'] = Format::htmlchars($_REQUEST['comments'] ?? null);
 
         return self::_changeStatus($state, $info, $errors);

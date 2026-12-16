@@ -335,12 +335,12 @@ class TasksAjaxAPI extends AjaxController {
         $inc = null;
         $i = $count = 0;
         if ($_POST) {
-            if (!$_POST['tids'] || !($count=count($_POST['tids'])))
+            if (!is_array($_POST['tids'] ?? null) || !($count=count($_POST['tids'])))
                 $errors['err'] = sprintf(
                         __('You must select at least %s.'),
                         __('one task'));
         } else {
-            $count  =  $_REQUEST['count'];
+            $count  =  $_REQUEST['count'] ?? 0;
         }
 
         switch ($action) {
@@ -362,7 +362,7 @@ class TasksAjaxAPI extends AjaxController {
             switch ($w) {
             case 'agents':
                 $depts = array();
-                $tids = $_POST['tids'] ?: array_filter(
+                $tids = ($_POST['tids'] ?? null) ?: array_filter(
                         explode(',', @$_REQUEST['tids'] ?: ''));
                 if ($tids) {
                     $tasks = Task::objects()
@@ -441,7 +441,7 @@ class TasksAjaxAPI extends AjaxController {
             if ($assignees != null)
                 $form->setAssignees($assignees);
 
-            if ($prompt && ($f=$form->getField('assignee')))
+            if (($prompt ?? null) && ($f=$form->getField('assignee')))
                 $f->configure('prompt', $prompt);
 
             if ($_POST && $form->isValid() && !$errors) {
@@ -494,7 +494,7 @@ class TasksAjaxAPI extends AjaxController {
         case 'close':
             $inc = 'task-status.tmpl.php';
             $info[':action'] = "#tasks/mass/$action";
-            $info['status'] = $info['status'] ?: 'closed';
+            $info['status'] = ($info['status'] ?? null) ?: 'closed';
             $perm = '';
             switch ($info['status']) {
             case 'open':
@@ -567,7 +567,7 @@ class TasksAjaxAPI extends AjaxController {
             if ($_POST && !$errors) {
                 foreach ($_POST['tids'] as $tid) {
                     if (($t=Task::lookup($tid))
-                            && $t->getDeptId() != $_POST['dept_id']
+                            && $t->getDeptId() != ($_POST['dept_id'] ?? null)
                             && $t->checkStaffPerm($thisstaff, Task::PERM_DELETE)
                             && $t->delete($_POST, $e)
                             )

@@ -31,7 +31,7 @@ if($category && ($_REQUEST['a'] ?? null)!='add'){
     $title=__('Add New Category');
     $action='create';
     $submit_text=__('Add');
-    $qs += array('a' => $_REQUEST['a']);
+    $qs += array('a' => $_REQUEST['a'] ?? null);
 }
 $values = ($errors && $_POST) ? $_POST : $info;
 $info = Format::htmlchars(array_diff_key($values, array_flip(['description', 'notes', 'trans'])), true);

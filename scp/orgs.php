@@ -57,8 +57,8 @@ if ($_POST) {
                 if (($u=User::lookup($v)) && $org->removeUser($u))
                     $i++;
             }
-            $num = count($_POST['ids']);
-            if ($i && $i == $num)
+            $count = count($_POST['ids']);
+            if ($i && $i == $count)
                 $msg = sprintf(__('Successfully removed %s.'),
                     _N('selected end user', 'selected end users', $count));
             elseif ($i > 0)

@@ -97,7 +97,7 @@ else
         $defaultPages=$cfg->getDefaultPages();
         foreach ($pages as $page) {
                 $sel=false;
-                if($ids && in_array($row['id'], $ids))
+                if($ids && in_array($page->id, $ids))
                     $sel=true;
                 $inuse = ($page->topics || in_array($page->id, $defaultPages));
                 ?>

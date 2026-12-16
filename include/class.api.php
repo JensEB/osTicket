@@ -107,6 +107,7 @@ class API {
         if($ip)
             $sql.=' AND ipaddr='.db_input($ip);
 
+        $id = null;
         if(($res=db_query($sql)) && db_num_rows($res))
             list($id) = db_fetch_row($res);
 

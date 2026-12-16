@@ -408,6 +408,9 @@ class SearchAjaxAPI extends AjaxController {
             Http::response(400, '`prop` and `condition` parameters required');
         }
 
+        if (!QueueColumnConditionProperty::getField($_GET['prop']))
+            Http::response(400, 'Unknown property');
+
         $prop = Format::htmlchars($_GET['prop']);
         $id = Format::htmlchars($_GET['condition']);
         include STAFFINC_DIR . 'templates/queue-column-condition-prop.tmpl.php';

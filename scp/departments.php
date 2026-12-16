@@ -54,6 +54,7 @@ if(($_REQUEST['id'] ?? null) && !($dept=Dept::lookup(($_REQUEST['id'] ?? null)))
                     $errors['err'] = __('You cannot disable/delete a default department. Select a new default department and try again.');
                 }else{
                     $count=count($_POST['ids']);
+                    $num = 0;
                     switch(strtolower($_POST['a'])) {
                         case 'make_public':
                             $sql='UPDATE '.DEPT_TABLE.' SET ispublic=1 '

@@ -5,9 +5,9 @@
 // $count - <int> number of records matching the search / filter part of the
 //      query
 
-$page = ($_GET['p'] && is_numeric($_GET['p']))?$_GET['p']:1;
+$page = (($_GET['p'] ?? null) && is_numeric($_GET['p']))?$_GET['p']:1;
 $pageNav = new Pagenate($count, $page, PAGE_LIMIT);
-$pageNav->setURL('tickets.php', $args);
+$pageNav->setURL('tickets.php', $args ?? null);
 $tickets = $pageNav->paginate($tickets);
 
 // Identify columns of output

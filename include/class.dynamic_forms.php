@@ -1545,7 +1545,7 @@ class SelectionField extends FormField {
     var $_list;
 
     function getListId() {
-        list(,$list_id) = explode('-', $this->get('type'));
+        list(,$list_id) = array_pad(explode('-', (string) $this->get('type')), 2, null);
         return $list_id ?: $this->get('list_id');
     }
 

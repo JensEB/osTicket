@@ -1939,7 +1939,7 @@ class ChoiceField extends FormField {
     function to_database($value) {
         if (!is_array($value)) {
             $choices = $this->getChoices();
-            if (isset($choices[$value]))
+            if ($value !== null && isset($choices[$value]))
                 $value = array($value => $choices[$value]);
         }
         if (is_array($value))

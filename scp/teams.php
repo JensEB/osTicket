@@ -97,6 +97,7 @@ if($_POST){
                         }
                         break;
                     case 'delete':
+                        $i = 0;
                         foreach($_POST['ids'] as $k=>$v) {
                             if(($t=Team::lookup($v))) {
                               $t->delete();

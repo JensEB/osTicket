@@ -412,7 +412,7 @@ foreach ($forms as $F) {
         <option value="<?php echo $F->get('id'); ?>"
            <?php if (in_array($F->id, $current_forms))
                echo 'disabled="disabled"'; ?>
-           <?php if ($F->get('id') == $info['form_id'])
+           <?php if ($F->get('id') == ($info['form_id'] ?? null))
                 echo 'selected="selected"'; ?>>
            <?php echo $F->getLocal('title'); ?>
         </option>

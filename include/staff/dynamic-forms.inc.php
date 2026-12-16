@@ -83,7 +83,7 @@ $showing=$pageNav->showing().' '._N('form','forms',$count);
                 ->limit($pageNav->getLimit())
                 ->offset($pageNav->getStart()) as $form) {
             $sel=false;
-            if($ids && in_array($form->get('id'),$ids))
+            if(($ids ?? null) && in_array($form->get('id'),$ids))
                 $sel=true; ?>
         <tr>
             <td align="center"><?php if ($form->isDeletable()) { ?>

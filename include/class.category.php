@@ -321,7 +321,7 @@ class Category extends VerySimpleModel {
                 $name = $info['name'];
                 $loop = array($id=>true);
                 $parent = false;
-                while ($info['category_pid'] && ($info = $categories[$info['category_pid']])) {
+                while ($info['category_pid'] && ($info = $categories[$info['category_pid']] ?? null)) {
                     $name = sprintf('%s / %s', $info['name'], $name);
                     // Top level: no parent (null), as key '' like before (null as array offset is deprecated)
                     if (isset($loop[$info['category_pid'] ?? '']))

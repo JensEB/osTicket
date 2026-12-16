@@ -1051,7 +1051,7 @@ implements TemplateVariable {
         else
         {
             $results['salutation'] = $r[0];
-            $results['first'] = $r[1];
+            $results['first'] = $r[1] ?? '';
         }
 
         //check last for period, assume suffix if so
@@ -1443,7 +1443,7 @@ class UserAccount extends VerySimpleModel {
             return false;
 
         //Require temp password.
-        if ((!$vars['backend'] || $vars['backend'] != 'client')
+        if ((!($vars['backend'] ?? null) || $vars['backend'] != 'client')
                 && !isset($vars['sendemail'])) {
             if (!$vars['passwd1'])
                 $errors['passwd1'] = 'Temporary password required';
@@ -1462,14 +1462,14 @@ class UserAccount extends VerySimpleModel {
 
         $account = new UserAccount(array(
             'user_id' => $user->getId(),
-            'timezone' => $vars['timezone'],
-            'backend' => $vars['backend'],
+            'timezone' => $vars['timezone'] ?? null,
+            'backend' => $vars['backend'] ?? null,
         ));
 
-        if ($vars['username'] && strcasecmp($vars['username'], $user->getEmail()))
+        if (($vars['username'] ?? null) && strcasecmp($vars['username'], $user->getEmail()))
             $account->set('username', Format::sanitize($vars['username']));
 
-        if ($vars['passwd1'] && !($vars['sendemail'] ?? null)) {
+        if (($vars['passwd1'] ?? null) && !($vars['sendemail'] ?? null)) {
             $account->set('passwd', Passwd::hash($vars['passwd1']));
             $account->setStatus(UserAccountStatus::CONFIRMED);
             if (($vars['pwreset-flag'] ?? null))
@@ -1477,7 +1477,7 @@ class UserAccount extends VerySimpleModel {
             if (($vars['forbid-pwreset-flag'] ?? null))
                 $account->setStatus(UserAccountStatus::FORBID_PASSWD_RESET);
         }
-        elseif ($vars['backend'] && $vars['backend'] != 'client') {
+        elseif (($vars['backend'] ?? null) && $vars['backend'] != 'client') {
             // Auto confirm remote accounts
             $account->setStatus(UserAccountStatus::CONFIRMED);
         }

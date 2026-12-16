@@ -89,7 +89,7 @@ if ($prop_fields) {
             $items = $pageNav->paginate($items);
             // Emit a marker for the first sort offset ?>
             <input type="hidden" id="sort-offset" value="<?php echo
-                max($items[0]->sort, $pageNav->getStart()); ?>"/>
+                max($items[0]->sort ?? 0, $pageNav->getStart()); ?>"/>
 <?php
             foreach ($items as $item) {
                 include STAFFINC_DIR . 'templates/list-item-row.tmpl.php';

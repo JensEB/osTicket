@@ -857,8 +857,8 @@ class CustomQueue extends VerySimpleModel {
                         array_flip($opts['fields']));
                 $exportableFields = CustomQueue::getExportableFields();
                 foreach ($opts['fields'] as $key => $name) {
-                    if (is_null($fields[$name]) && isset($exportableFields)) {
-                        $fields[$name] = $exportableFields[$name];
+                    if (!isset($fields[$name]) && isset($exportableFields)) {
+                        $fields[$name] = $exportableFields[$name] ?? null;
                     }
                  }
             }
@@ -1263,7 +1263,7 @@ class CustomQueue extends VerySimpleModel {
     function update($vars, &$errors=array()) {
 
         // Set basic search information
-        if (!$vars['queue-name'])
+        if (!($vars['queue-name'] ?? null))
             $errors['queue-name'] = __('A title is required');
         elseif (($q=CustomQueue::lookup(array(
                         'title' => Format::htmlchars($vars['queue-name']),
@@ -1273,7 +1273,7 @@ class CustomQueue extends VerySimpleModel {
                 )
             $errors['queue-name'] = __('Saved queue with same name exists');
 
-        $this->title = Format::htmlchars($vars['queue-name']);
+        $this->title = Format::htmlchars($vars['queue-name'] ?? null);
         $this->parent_id = @$vars['parent_id'] ?: 0;
         if ($this->parent_id && !$this->parent)
             $errors['parent_id'] = __('Select a valid queue');
@@ -2025,7 +2025,7 @@ class QueueColumnCondition {
     function __construct($config, $queue=null) {
         $this->config = $config;
         $this->queue = $queue;
-        if (is_array($config['prop']))
+        if (is_array($config['prop'] ?? null))
             $this->properties = $config['prop'];
     }
 
@@ -2060,12 +2060,12 @@ class QueueColumnCondition {
     }
 
     function getFieldName() {
-        list($name) = $this->config['crit'];
+        list($name) = $this->config['crit'] ?? array(null);
         return $name;
     }
 
     function getCriteria() {
-        return $this->config['crit'];
+        return $this->config['crit'] ?? null;
     }
 
     function getSearchQ($query) {
@@ -2202,7 +2202,7 @@ extends ChoiceField {
     }
 
     static function getField($prop) {
-        $choices = static::$properties[$prop];
+        $choices = static::$properties[$prop] ?? null;
         if (!isset($choices))
             return null;
         if (is_array($choices))

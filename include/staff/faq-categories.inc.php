@@ -114,13 +114,13 @@ if(($_REQUEST['q'] ?? null) || ($_REQUEST['cid'] ?? null) || ($_REQUEST['topicId
         ))
         ->order_by('question');
 
-    if ($_REQUEST['cid'])
+    if ($_REQUEST['cid'] ?? null)
         $faqs->filter(array('category_id'=>$_REQUEST['cid']));
 
-    if ($_REQUEST['topicId'])
+    if ($_REQUEST['topicId'] ?? null)
         $faqs->filter(array('topics__topic_id'=>$_REQUEST['topicId']));
 
-    if ($_REQUEST['q'])
+    if ($_REQUEST['q'] ?? null)
         $faqs->filter(Q::ANY(array(
             'question__contains'=>$_REQUEST['q'],
             'answer__contains'=>$_REQUEST['q'],

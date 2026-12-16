@@ -17,7 +17,7 @@ if(($_REQUEST['q'] ?? null) || ($_REQUEST['cid'] ?? null) || ($_REQUEST['topicId
     if ($_REQUEST['topicId'] ?? null)
         $faqs->filter(array('topics__topic_id'=>$_REQUEST['topicId']));
 
-    if ($_REQUEST['q'])
+    if ($_REQUEST['q'] ?? null)
         $faqs->filter(Q::all(array(
             Q::ANY(array(
                 'question__contains'=>$_REQUEST['q'],

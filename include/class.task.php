@@ -499,7 +499,7 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
         $prompt = $assignee = '';
         // Possible assignees
         $dept = $this->getDept();
-        switch (strtolower($options['target'])) {
+        switch (strtolower($options['target'] ?? '')) {
             case 'agents':
                 if (!$source && $this->isOpen() && $this->staff)
                     $assignee = sprintf('s%d', $this->staff->getId());
@@ -1279,7 +1279,7 @@ class Task extends TaskModel implements RestrictedAccess, Threadable {
             $options = array('thread' => $vars['threadentry']);
 
             // Activity details
-            if (!$vars['message'])
+            if (!($vars['message'] ?? null))
                 $vars['message'] = $vars['threadentry'];
 
             // Staff doing the activity

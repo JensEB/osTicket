@@ -125,6 +125,7 @@ if($_POST){
                         break;
 
                     case 'permissions':
+                        $i = 0;
                         foreach ($members as $s)
                             if ($s->updatePerms($_POST['perms'], $errors) && $s->save())
                                 $i++;
@@ -148,6 +149,7 @@ if($_POST){
                             $errors['err'] = __('Internal error occurred');
                             break;
                         }
+                        $i = 0;
                         foreach ($members as $s) {
                             $s->setDepartmentId((int) $_POST['dept_id'], $_POST['eavesdrop']);
                             $s->role_id = (int) $_POST['role_id'];

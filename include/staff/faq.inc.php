@@ -46,7 +46,7 @@ $qstr = Http::build_query($qs);
 <form action="faq.php?<?php echo $qstr; ?>" method="post" class="save" enctype="multipart/form-data">
  <?php csrf_token(); ?>
  <input type="hidden" name="do" value="<?php echo $action; ?>">
- <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a']); ?>">
+ <input type="hidden" name="a" value="<?php echo Format::htmlchars($_REQUEST['a'] ?? ''); ?>">
  <input type="hidden" name="id" value="<?php echo ($info['id'] ?? null); ?>">
  <h2><?php echo __('Frequently Asked Questions');?></h2>
 <?php if (($info['question'] ?? null)) { ?>

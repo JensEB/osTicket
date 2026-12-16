@@ -235,7 +235,7 @@ class DynamicFormsAjaxAPI extends AjaxController {
                 // Update basic information
                 $basic = $item_form->getClean();
                 $item->update([
-                    'name' =>   $basic['name'],
+                    'name' =>   $basic['name'] ?? null,
                     'value' =>  $basic['value'] ?? null,
                     'abbrev' =>  $basic['extra'],
                 ], $errors);

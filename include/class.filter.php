@@ -310,7 +310,7 @@ extends VerySimpleModel {
             // Entries have two or three elements
             list($func, $pos, $neg) = $how[$rule['h']] + array(null, null, null);
 
-            $result = call_user_func($func, $what[$rule['w']], $rule['v']);
+            $result = call_user_func($func, $what[$rule['w']] ?? '', $rule['v']);
             if (($pos === null && $result !== $neg) or ($result === $pos)) {
                 # Match.
                 $match = true;

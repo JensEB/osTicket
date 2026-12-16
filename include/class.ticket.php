@@ -1905,6 +1905,7 @@ implements RestrictedAccess, Threadable, Searchable {
             return true;
 
         //see if the ticket user is a recipient
+        $owner_recip = null;
         if ($owner->getEmail()->address != $poster->getEmail()->address && !in_array($owner->getEmail()->address, $skip))
           $owner_recip = $owner->getEmail()->address;
 

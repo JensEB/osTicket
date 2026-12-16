@@ -866,9 +866,9 @@ class EmailDataParser {
         if ($parser->isBounceNotice()) {
             // Fetch the original References and assign to 'references'
             if (($headers = $parser->getOriginalMessageHeaders())) {
-                $data['references'] = $headers['references'];
-                $data['in-reply-to'] = $headers['message-id']
-                    ?: ($data['in-reply-to'] ?: null);
+                $data['references'] = $headers['references'] ?? null;
+                $data['in-reply-to'] = ($headers['message-id'] ?? null)
+                    ?: (($data['in-reply-to'] ?? null) ?: null);
             }
             // Fetch deliver status report
             $data['message'] = $parser->getDeliveryStatusMessage() ?: $parser->getBody();

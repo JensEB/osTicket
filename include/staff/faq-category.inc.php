@@ -58,6 +58,7 @@ echo sprintf('<div class="pull-right flush-right">
     ?>
     </div>
 <?php
+$filter = false;
 if (!$thisstaff->hasPerm(Dept::PERM_DEPT)) {
     $staffTopics = $thisstaff->getTopicNames(false);
     $filter = true;

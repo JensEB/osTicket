@@ -149,6 +149,7 @@ abstract class TriggerAction {
     const FLAG_MULTI_USE    = 0x0001;   // Action can be used multiple times
 
     var $action;
+    var $_cform;
 
     function __construct($action=false) {
         $this->action = $action;
