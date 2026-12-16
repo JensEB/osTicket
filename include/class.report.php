@@ -299,11 +299,11 @@ class OverviewReport {
               $status = ' - '.__('Disabled');
           }
 
-            $T = $timings[$R[$pk]];
+            $T = $timings[$R[$pk]] ?? null;
             $rows[] = array($header($R) . ($status ?? null), $R['Opened'], $R['Assigned'],
                 $R['Overdue'], $R['Closed'], $R['Reopened'], $R['Deleted'],
-                number_format((float) $T['ServiceTime'], 1),
-                number_format((float) $T['ResponseTime'], 1));
+                number_format((float) ($T['ServiceTime'] ?? 0), 1),
+                number_format((float) ($T['ResponseTime'] ?? 0), 1));
         }
         return array("columns" => array_merge($headers, $dash_headers),
                      "data" => $rows);
