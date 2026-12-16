@@ -5446,14 +5446,26 @@ class ThreadEntryWidget extends Widget {
             $namespace = ($options['draft-namespace'] ?? null) ?: 'ticket.staff';
         }
 
+/* Anpassung Anfang: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
         list($draft, $attrs) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
+*/
+        list($draft, $attrs, $clientRefs) = Draft::getDraftAndDataAttrs($namespace, $object_id, $this->value);
+// Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
         ?>
         <textarea style="width:100%;" name="<?php echo $this->name; ?>"
             placeholder="<?php echo Format::htmlchars($this->field->get('placeholder')); ?>"
             class="<?php if ($config['html']) echo 'richtext';
                 ?> draft draft-delete" <?php echo $attrs; ?>
             cols="21" rows="8" style="width:80%;"><?php echo
-            ThreadEntryBody::clean($this->value ?: $draft); ?></textarea>
+            // Anpassung Anfang: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
+            // Portal: show the submitted text with the client's own draft images
+            // (old: ThreadEntryBody::clean($this->value ?: $draft);)
+            (($this->value && $clientRefs !== null)
+                ? Format::viewableImages(ThreadEntryBody::clean($this->value, null, true),
+                    [], false, $clientRefs)
+                : ThreadEntryBody::clean($this->value ?: $draft));
+            // Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
+            ?></textarea>
     <?php
         if (!$config['attachments'])
             return;

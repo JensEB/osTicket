@@ -130,8 +130,14 @@ class Draft extends VerySimpleModel {
         $attrs[] = sprintf('data-draft-original="%s"',
             Format::viewableImages($original, $imageOptions, true, $allowedFileIds));
 
+// Anpassung Anfang: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
+/* Also return the allowed image references (portal only, otherwise null)
         return array($draft ? $draft->getBodyWithImages(true, $allowedFileIds) : '',
             implode(' ', $attrs));
+*/
+        return array($draft ? $draft->getBodyWithImages(true, $allowedFileIds) : '',
+            implode(' ', $attrs), $allowedFileIds);
+// Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
     }
 
     function getBodyWithImages($format, $allowedFileIds) {

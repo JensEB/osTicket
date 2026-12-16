@@ -72,8 +72,16 @@ if ($_POST) {
     // checked against the files this client actually uploaded.
     $ticket = Ticket::create($vars, $errors, SOURCE);
     // If there are validation errors, submitted content is shown again.
+// Anpassung Anfang: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
+/* Keep the draft on validation errors - its inline images are only allowed
+ * while the draft exists (otherwise the image is shown as "cid:" and dropped
+ * when the corrected form is submitted).
     Draft::deleteForNamespace('ticket.client.'.substr(session_id(), -12));
     if($ticket){
+*/
+    if($ticket){
+        Draft::deleteForNamespace('ticket.client.'.substr(session_id(), -12));
+// Anpassung Ende: Kundenportal - eingefügte Bilder nach einem Feldfehler behalten
         $msg=__('Support ticket request created');
         // Drop session-backed form data
         unset($_SESSION[':form-data']);
