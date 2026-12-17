@@ -322,10 +322,29 @@ class StaffAjaxAPI extends AjaxController {
         if (!$thisstaff->isAdmin())
             Http::response(403, 'Access denied');
 
+// Anpassung Anfang: 2FA reset also removes the setup of all 2FA backends (e.g. authenticator app secret)
+// Bisher wurde nur default_2fa geloescht; die Einrichtung (z. B. TOTP-Geheimnis von auth-2fa unter
+// staff.<id>/auth.agent) blieb stehen, der Agent konnte 2FA nicht neu einrichten. Wirkt auch ohne default_2fa.
+/*
         $default_2fa = ConfigItem::getConfigsByNamespace('staff.'.$staffId, 'default_2fa');
 
         if ($default_2fa && $default_2fa->delete()
                 && ($staff = Staff::lookup((int) $staffId)))
             Signal::send('auth.clean', $staff, $thisstaff);
+*/
+        if (!($staff = Staff::lookup((int) $staffId)))
+            Http::response(404, 'Unknown agent');
+
+        $ns = 'staff.'.$staff->getId();
+        if ($default_2fa = ConfigItem::getConfigsByNamespace($ns, 'default_2fa'))
+            $default_2fa->delete();
+        // Einrichtung liegt unter getId() (nicht getBkId()), siehe Staff::get2FAConfig()
+        foreach (Staff2FABackend::allRegistered() ?: array() as $bk) {
+            if ($item = ConfigItem::getConfigsByNamespace($ns, $bk->getId()))
+                $item->delete();
+        }
+
+        Signal::send('auth.clean', $staff, $thisstaff);
+// Anpassung Ende: 2FA reset also removes the setup of all 2FA backends
     }
 }

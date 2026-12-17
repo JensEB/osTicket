@@ -162,14 +162,35 @@ if (($bks = StaffAuthenticationBackend::getInteractive())) {
 <?php
 } ?>
 <?php
+// Anpassung Anfang: show "Reset 2FA" also when a 2FA backend is set up but none is the default
+// Bisher nur mit Standardverfahren (default_2fa); eine eingerichtete App bei Standard "Deaktiviert" liess sich
+// so nicht zuruecksetzen. Nebenbei: $bks erhielt wegen der Operator-Rangfolge nur true/false.
+/*
 if ($bks=Staff2FABackend::allRegistered() && $current = $staff->get2FABackend()) {
+*/
+$current = $staff->getId() ? $staff->get2FABackend() : null;
+$has2fa = (bool) $current;
+if ($staff->getId() && !$has2fa) {
+    foreach (Staff2FABackend::allRegistered() ?: array() as $bk) {
+        if ($staff->get2FAConfig($bk->getId())) {
+            $has2fa = true;
+            break;
+        }
+    }
+}
+if ($has2fa) {
+// Anpassung Ende: show "Reset 2FA" also when a 2FA backend is set up but none is the default
     $_config = $staff->getConfig();
 ?>
         <tr>
           <td><?php echo __('Default 2FA'); ?>:</td>
           <td>
               <input type="text" size="40" style="width:300px"
-                name="default_2fa" disabled value="<?php echo $current->getName(); ?>" />
+                name="default_2fa" disabled value="<?php
+                    // Anpassung Anfang: no default 2FA backend -> show a dash
+                    echo $current ? Format::htmlchars($current->getName()) : '—';
+                    // Anpassung Ende: no default 2FA backend -> show a dash
+                ?>" />
             &nbsp;
             <button type="button" id="reset-2fa" class="action-button" onclick="javascript:
                 if (confirm('<?php echo __('You sure?'); ?>')) {
