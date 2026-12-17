@@ -202,7 +202,7 @@ class Mail_Parse {
         }
         $array = array();
         foreach ($headers as $hdr) {
-            list($name, $val) = explode(": ", $hdr, 2);
+            list($name, $val) = explode(": ", $hdr, 2) + array(null, null);
 // Anpassung Anfang: Add pull request #6927 - [FIX] mails will be fetched with empty bodies
             // decode header value like subject, from, to, cc, bcc ...
             if($val && is_string($val))
@@ -980,7 +980,8 @@ class EmailDataParser {
     }
 
     function lastError() {
-        return end($this->getErrors());
+        $errors = $this->getErrors();
+        return end($errors);
     }
 }
 ?>
