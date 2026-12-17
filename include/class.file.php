@@ -326,12 +326,39 @@ class AttachmentFile extends VerySimpleModel
         $access = $this->classifyDownload($attachment === null);
         if ($access === self::DETACHED_UPLOAD)
             return isset($_SESSION[':uploadedFiles'][$this->getId()]) ? self::DOWNLOAD_PRIVATE : false;
+// Anpassung Anfang: Datei-Link auf ein Bild, das auch eine Seite oder ein FAQ verwendet
+        /*
         if ($access === self::DOWNLOAD_PRIVATE
                 && (!$staff || !Attachment::staffCanDownloadFromParents($this->getId(), $staff)))
             return false;
+        */
+        if ($access === self::DOWNLOAD_PRIVATE
+                && (!$staff || !Attachment::staffCanDownloadFromParents($this->getId(), $staff))
+                && !$this->canDownloadFromPageOrFaq($staff, $client))
+            return false;
+// Anpassung Ende: Datei-Link auf ein Bild, das auch eine Seite oder ein FAQ verwendet
 
         return $access;
     }
+
+// Anpassung Anfang: Datei-Link auf ein Bild, das auch eine Seite oder ein FAQ verwendet
+    // A file-only link can show an image that a page or FAQ uses as well,
+    // e.g. the logo of the default texts in a content or email template not
+    // saved yet. Page and FAQ references count as private for such links,
+    // but staffCanDownloadFromParents() only checks thread and form parents.
+    // Allow the link under the same rules as a link through the page / FAQ.
+    private function canDownloadFromPageOrFaq($staff, $client) {
+        $refs = Attachment::objects()->filter(array(
+                'file_id' => $this->getId(),
+                'type__in' => array('P', 'F'),
+            ))->order_by('id')->limit(100);
+        foreach ($refs as $ref) {
+            if ($this->getDownloadAccess($staff, $client, $ref) !== false)
+                return true;
+        }
+        return false;
+    }
+// Anpassung Ende: Datei-Link auf ein Bild, das auch eine Seite oder ein FAQ verwendet
 
     function canDownload($staff, $client, $attachment=null) {
         return $this->getDownloadAccess($staff, $client, $attachment) !== false;
