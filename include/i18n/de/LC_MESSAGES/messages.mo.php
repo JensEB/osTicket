@@ -4589,6 +4589,12 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Email undeliverable' => 'E-Mail unzustellbar',
   'Email delivery delayed' => 'E-Mail-Zustellung verzögert',
 // Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+// Anpassung Anfang: unique key file_object (file_id, object_id) ignores the type
+  'Attachment index updated' => 'Index der Anhänge geändert',
+  'The unique key file_object (file_id, object_id) of the table %s was changed to a plain index. Images used by objects of different types with the same id can be attached again.' => 'Der eindeutige Schlüssel file_object (file_id, object_id) der Tabelle %s wurde in einen normalen Index geändert. Bilder, die Objekte verschiedenen Typs mit derselben ID verwenden, lassen sich wieder anhängen.',
+  'Attachment index could not be updated' => 'Index der Anhänge konnte nicht geändert werden',
+  'The unique key file_object (file_id, object_id) of the table %1$s could not be changed to a plain index (%2$s). Please run in the database: %3$s - and then set the config key %4$s to 1.' => 'Der eindeutige Schlüssel file_object (file_id, object_id) der Tabelle %1$s konnte nicht in einen normalen Index geändert werden (%2$s). Bitte in der Datenbank ausführen: %3$s - und danach den Konfigurationsschlüssel %4$s auf 1 setzen.',
+// Anpassung Ende: unique key file_object (file_id, object_id) ignores the type
 
   0 => 
   array (

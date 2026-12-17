@@ -299,11 +299,13 @@ extends InstrumentedList {
             // A file already referenced by another object type with the same id
             // (e.g. FAQ 13 and page 13) can not be referenced again - the INSERT
             // fails with "Duplicate entry" (DB error log and alert mail). Skip it.
+            // 1.18.5p3: only as long as the key is unique (AttachmentFileObjectIndex)
             if (!isset($existing) && isset($this->key['object_id'], $this->key['type'])
                     && Attachment::objects()->filter(array(
                         'file_id' => $fileId,
                         'object_id' => $this->key['object_id'],
-                    ))->exclude(array('type' => $this->key['type']))->exists()) {
+                    ))->exclude(array('type' => $this->key['type']))->exists()
+                    && AttachmentFileObjectIndex::isUnique()) {
                 $i[] = $fileId; // as before: the reference was never created
                 continue;
             }
@@ -381,4 +383,123 @@ extends InstrumentedList {
         ));
     }
 }
+
+// Anpassung Anfang: unique key file_object (file_id, object_id) ignores the type
+/**
+ * ost_attachment: since osTicket 1.11 a new installation creates the key
+ * `file_object` (file_id, object_id) as UNIQUE key, the upgrader as plain
+ * index. Unique, the same file can not be referenced by two objects of
+ * different type with the same id (e.g. draft and thread entry, FAQ and
+ * page): the image is missing, the INSERT fails ("Duplicate entry").
+ * Uniqueness per type is kept by the key `file-type` (object_id, file_id,
+ * type).
+ *
+ * fix() makes it a plain index like the upgrader - FREE once at the start
+ * (runOnce(), see osTicket::start()), PLUS with the PLUS-Update (patch 3).
+ * The config key MARKER ('1' done, 'error' failed) stops further runs.
+ */
+class AttachmentFileObjectIndex {
+    const MARKER = 'attachment_file_object_index';
+    const LOCK = 'ost_attachment_file_object_index';
+
+    static $unique = null;
+
+    /** Is `file_object` (still) a unique key? (cached per request) */
+    static function isUnique() {
+        if (!isset(self::$unique))
+            self::$unique = (self::getState() === 'unique');
+        return self::$unique;
+    }
+
+    /** 'unique', 'index' or 'missing' ('' on error) */
+    static function getState() {
+        $res = db_query(sprintf("SHOW INDEX FROM `%s` WHERE `Key_name` = 'file_object'",
+            ATTACHMENT_TABLE), false);
+        if (!$res)
+            return '';
+        $state = 'missing';
+        while ($row = db_fetch_array($res))
+            $state = ((int) $row['Non_unique']) ? 'index' : 'unique';
+        return $state;
+    }
+
+    /**
+     * Make `file_object` a plain index and set the marker in $cfg (default:
+     * global $cfg - not yet set during osTicket::start()).
+     * Returns true (changed or nothing to do) or an error message.
+     */
+    static function fix($cfg=null) {
+        if (!$cfg)
+            $cfg = $GLOBALS['cfg'] ?? null;
+
+        $state = self::getState();
+        $sql = null;
+        if ($state === 'unique')
+            $sql = sprintf('ALTER TABLE `%s` DROP INDEX `file_object`, '
+                .'ADD INDEX `file_object` (`file_id`,`object_id`)', ATTACHMENT_TABLE);
+        elseif ($state === 'missing')
+            $sql = sprintf('ALTER TABLE `%s` ADD INDEX `file_object` (`file_id`,`object_id`)',
+                ATTACHMENT_TABLE);
+        elseif ($state !== 'index')
+            return sprintf('SHOW INDEX: %s', db_error());
+
+        if ($sql && !db_query($sql, false))
+            return sprintf('%s: %s', $sql, db_error());
+
+        self::$unique = null;
+        if (self::getState() !== 'index')
+            return sprintf('%s: %s', $sql ?: 'SHOW INDEX', db_error() ?: 'file_object');
+
+        if ($cfg && !$cfg->update(self::MARKER, '1'))
+            return sprintf('Config key %s not saved', self::MARKER);
+
+        return true;
+    }
+
+    /** Text in the system language (the request may have another one) */
+    static function _S($msgid, $cfg) {
+        if ($cfg && ($lang = $cfg->getPrimaryLanguage()))
+            return TextDomain::lookup()
+                ->getTranslation(LC_MESSAGES, $lang)->translate($msgid);
+        return $msgid;
+    }
+
+    /**
+     * FREE only: run fix() once, if the marker is missing (PLUS: PLUS-Update).
+     * Logs the result in the system log.
+     */
+    static function runOnce($ost) {
+        if (!$ost || !($cfg = $ost->getConfig())
+                || $cfg->get(self::MARKER) !== null)
+            return;
+
+        // Only one request does it
+        $res = db_query(sprintf("SELECT GET_LOCK('%s', 0)", self::LOCK), false);
+        if (!$res || !db_result($res))
+            return;
+
+        $was = self::getState();
+        $result = self::fix($cfg);
+        if ($result === true) {
+            // forced: info messages are not logged with the default log level
+            if ($was !== 'index')
+                $ost->log(LOG_INFO, self::_S('Attachment index updated', $cfg), sprintf(
+                    self::_S('The unique key file_object (file_id, object_id) of the table %s was changed to a plain index. Images used by objects of different types with the same id can be attached again.', $cfg),
+                    ATTACHMENT_TABLE), false, true);
+        }
+        else {
+            // Do not try again on every request
+            $cfg->update(self::MARKER, 'error');
+            $ost->logError(self::_S('Attachment index could not be updated', $cfg), sprintf(
+                self::_S('The unique key file_object (file_id, object_id) of the table %1$s could not be changed to a plain index (%2$s). Please run in the database: %3$s - and then set the config key %4$s to 1.', $cfg),
+                ATTACHMENT_TABLE, $result,
+                sprintf('ALTER TABLE `%s` DROP INDEX `file_object`, ADD INDEX `file_object` (`file_id`,`object_id`);',
+                    ATTACHMENT_TABLE),
+                self::MARKER));
+        }
+
+        db_query(sprintf("SELECT RELEASE_LOCK('%s')", self::LOCK), false);
+    }
+}
+// Anpassung Ende: unique key file_object (file_id, object_id) ignores the type
 ?>

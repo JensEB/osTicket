@@ -710,6 +710,16 @@ class osTicket {
         if (!$ost->isUpgradePending())
             $ost->plugins->bootstrap();
 
+// Anpassung Anfang: unique key file_object (file_id, object_id) ignores the type
+        // FREE only, once (config marker): make it a plain index. PLUS does it
+        // with the PLUS-Update.
+        if (defined('DE_VERSION_TYPE') && DE_VERSION_TYPE === 'FREE'
+                && !$ost->isUpgradePending()) {
+            require_once INCLUDE_DIR.'class.attachment.php';
+            AttachmentFileObjectIndex::runOnce($ost);
+        }
+// Anpassung Ende: unique key file_object (file_id, object_id) ignores the type
+
         // Mirror content updates to the search backend
         $ost->searcher = new SearchInterface();
 
