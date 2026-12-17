@@ -3728,6 +3728,108 @@ implements RestrictedAccess, Threadable, Searchable {
         return $note;
     }
 
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+    /**
+     * Attach a non-delivery notice as internal note (called by
+     * TicketApiController::processBounce()).
+     *
+     * $notify - like a reply of the user, which the user does not see:
+     *      the ticket becomes unanswered, is reopened if closed and
+     *      reopenable, and the agents get the new message alert. No
+     *      auto-response, no collaborator notification, no SLA change.
+     *      Otherwise (delay notice, bounce of an email to an agent) the
+     *      note is only attached.
+     */
+    function postBounceNotice($vars, $poster, $notify=true) {
+        // Same as postMessage(): merged child tickets post to the parent
+        if ($this->isChild() && $this->getMergeType() != 'visual'
+                && ($parent = self::lookup($this->getPid())))
+            return $parent->postBounceNotice($vars, $poster, $notify);
+
+        $errors = array();
+        // The alert of postNote() is the internal note alert - not used here
+        if (!($note = $this->postNote($vars, $errors, $poster, false)))
+            return null;
+
+        if (!$notify)
+            return $note;
+
+        $this->isanswered = 0;
+        $this->lastupdate = SqlFunction::NOW();
+        $this->save();
+
+        if ($this->isClosed() && $this->isReopenable())
+            $this->reopen();
+
+        $this->sendNewMessageAlert($note, $poster);
+
+        return $note;
+    }
+
+    /**
+     * New message alert to the agents - same recipients and template as in
+     * postMessage().
+     */
+    private function sendNewMessageAlert($entry, $poster) {
+        global $cfg;
+
+        if (!$cfg || !$cfg->alertONNewMessage()
+                || !($dept = $this->getDept())
+                || !($email = $dept->getAlertEmail())
+                || !($tpl = $dept->getTemplate())
+                || !($msg = $tpl->getNewMessageAlertMsgTemplate()))
+            return;
+
+        $msg = $this->replaceVars($msg->asArray(), array(
+            'message' => $entry,
+            'poster' => $poster,
+        ));
+
+        $recipients = array();
+        // Last respondent
+        if ($cfg->alertLastRespondentONNewMessage()
+                && ($lr = $this->getLastRespondent()))
+            $recipients[] = $lr;
+
+        // Assigned staff or team - also if the ticket stays closed (status
+        // not reopenable): isAssigned() is false for closed tickets
+        if ($cfg->alertAssignedONNewMessage()
+                && ($this->isAssigned() || $this->isClosed())) {
+            if ($staff = $this->getStaff())
+                $recipients[] = $staff;
+            elseif ($team = $this->getTeam())
+                $recipients = array_merge($recipients, $team->getMembersForAlerts());
+        }
+
+        // Dept manager
+        if ($cfg->alertDeptManagerONNewMessage()
+                && ($manager = $dept->getManager()))
+            $recipients[] = $manager;
+
+        // Account manager
+        if ($cfg->alertAcctManagerONNewMessage()
+                && ($org = $this->getOwner()->getOrganization())
+                && ($acct_manager = $org->getAccountManager())) {
+            if ($acct_manager instanceof Team)
+                $recipients = array_merge($recipients, $acct_manager->getMembersForAlerts());
+            else
+                $recipients[] = $acct_manager;
+        }
+
+        $options = array('thread' => $entry);
+        $sentlist = array();
+        foreach ($recipients as $staff) {
+            if (!$staff || !$staff->getEmail()
+                    || !$staff->isAvailable()
+                    || in_array($staff->getEmail(), $sentlist))
+                continue;
+            $alert = $this->replaceVars($msg, array('recipient' => $staff));
+            $email->sendAlert($staff, $alert['subj'], $alert['body'], null, $options);
+            $sentlist[] = $staff->getEmail();
+        }
+    }
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+
     // Threadable interface
     function postThreadEntry($type, $vars, $options=array()) {
         $errors = array();

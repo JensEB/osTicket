@@ -247,6 +247,12 @@ class TicketApiController extends ApiController {
         }
 // Anpassung Ende: Email loop detection before thread matching
 
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+        if (($ticket = $this->processBounce($data)))
+            return $ticket;
+        unset($data['bounce-info']);
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+
         $seen = false;
         if (($entry = ThreadEntry::lookupByEmailHeaders($data, $seen))
             && ($message = $entry->postEmail($data))
@@ -288,6 +294,92 @@ class TicketApiController extends ApiController {
             }
         }
     }
+
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+    /**
+     * Attach a non-delivery notice for an email of this help desk to its
+     * ticket as an internal note.
+     *
+     * Since 1.18.5 an email continues a ticket only if the sender is the
+     * owner, a collaborator or an agent with access (Thread::getEmailSender()).
+     * Bounces come from MAILER-DAEMON, postmaster@ etc. and created new
+     * tickets. They are matched here only by a Message-ID signed by this
+     * help desk (Mailer::decodeMessageId()).
+     *
+     * Bounce of an email to the owner or a collaborator: note, ticket
+     * becomes unanswered, is reopened (if allowed) and the agents get the
+     * new message alert - like a reply of the user, which the user does not
+     * see. Delay notices and bounces of emails to agents: note only (no
+     * alert loop: alert -> bounce -> alert).
+     *
+     * Returns the ticket, or null to continue with the usual processing.
+     */
+    private function processBounce($data) {
+        if (!is_array($info = $data['bounce-info'] ?? null)
+                || empty($info['mids']))
+            return null;
+
+        $ticket = $mid_info = null;
+        foreach ($info['mids'] as $mid) {
+            $mid_info = osTicket\Mail\Mailer::decodeMessageId($mid);
+            if (!$mid_info || empty($mid_info['loopback'])
+                    || empty($mid_info['threadId'])
+                    || !($thread = Thread::lookup($mid_info['threadId']))
+                    || !(($object = $thread->getObject()) instanceof Ticket))
+                continue;
+            if (!empty($mid_info['entryId'])
+                    && (!($entry = ThreadEntry::lookup($mid_info['entryId']))
+                        || $entry->thread_id != $thread->getId()))
+                continue;
+            $ticket = $object;
+            break;
+        }
+        if (!$ticket)
+            return null;
+
+        // Sender belongs to the ticket - usual processing
+        if (Thread::getEmailSender($ticket->getThread(), $data['email'] ?? null))
+            return null;
+
+        // Email has been processed previously
+        if (!empty($data['mid'])
+                && ($entry = ThreadEntry::objects()
+                    ->filter(array('email_info__mid' => $data['mid']))
+                    ->first())
+                && ($object = $entry->getThread()->getObject()))
+            return $object;
+
+        global $cfg;
+        $failed = ($info['action'] === 'failed');
+        // Title in the system language: email fetching and piping run with
+        // en_US (_S() = __()), and _L() passes the locale as category
+        $title = $failed ? 'Email undeliverable' : 'Email delivery delayed';
+        if ($cfg && ($lang = $cfg->getPrimaryLanguage()))
+            $title = TextDomain::lookup()
+                ->getTranslation(LC_MESSAGES, $lang)->translate($title);
+        if (!empty($info['recipients']))
+            $title = mb_substr(sprintf('%s: %s', $title,
+                implode(', ', $info['recipients'])), 0, 250);
+
+        $vars = array(
+            'title' => $title,
+            'note' => $data['message'],
+            'mid' => $data['mid'] ?? null,
+            'header' => $data['header'] ?? null,
+            'source' => 'Email',
+            'origin' => 'Email',
+        );
+        if (!empty($data['attachments']))
+            $vars['attachments'] = $data['attachments'];
+
+        $poster = ($data['email'] ?? null) ?: (($data['name'] ?? null)
+            ?: 'MAILER-DAEMON');
+        $notify = $failed && ($mid_info['userClass'] ?? '') !== 'S';
+
+        return $ticket->postBounceNotice($vars, $poster, $notify)
+            ? $ticket : null;
+    }
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
 }
 
 //Local email piping controller - no API key required!

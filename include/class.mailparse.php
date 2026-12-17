@@ -377,6 +377,100 @@ class Mail_Parse {
         return null;
     }
 
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+    /**
+     * Detect a non-delivery (or delivery delay) notice.
+     *
+     * Delivery status reports (multipart/report, message/delivery-status)
+     * are classified by their "Action" fields, other bounces by
+     * TicketFilter::isBounce(). "Return-Path: <>" is ignored there, because
+     * out-of-office replies use it as well (RFC 3834).
+     *
+     * Returns:
+     * (array|null) array('action' => 'failed' | 'delayed',
+     *      'recipients' => list of affected addresses,
+     *      'mids' => Message-IDs found in the notice, the Message-ID of the
+     *          returned email first)
+     */
+    function getBounceInfo() {
+        if (!$this->struct)
+            return null;
+
+        $recipients = array('failed' => array(), 'delayed' => array());
+        if (($report = $this->getDeliveryStatusReport($this->struct))) {
+            // One block per message, then one block per recipient
+            $actions = array();
+            foreach (preg_split("/\r?\n[ \t]*\r?\n/", trim($report)) as $block) {
+                $fields = self::splitHeaders($block);
+                if (!is_string($fields['action'] ?? null))
+                    continue;
+                $action = strtolower(trim($fields['action']));
+                $actions[$action] = true;
+                $rcpt = $fields['final-recipient'] ?? $fields['original-recipient'] ?? null;
+                // e.g. "rfc822; user@example.com"
+                if (isset($recipients[$action]) && is_string($rcpt)
+                        && ($rcpt = trim(preg_replace('/^[^;]*;/', '', $rcpt), " \t<>")))
+                    $recipients[$action][] = $rcpt;
+            }
+            if (isset($actions['failed']))
+                $action = 'failed';
+            elseif (isset($actions['delayed']))
+                $action = 'delayed';
+            else
+                // Successful delivery report or no action at all
+                return null;
+        }
+        else {
+            $headers = self::splitHeaders($this->getHeader());
+            unset($headers['return-path']);
+            if (!TicketFilter::isBounce($headers))
+                return null;
+            $action = preg_match('/delay|verz(ö|oe)ger/iu',
+                (string) ($headers['subject'] ?? '')) ? 'delayed' : 'failed';
+            if (is_string($headers['x-failed-recipients'] ?? null))
+                $recipients[$action] = preg_split('/[\s,;]+/',
+                    $headers['x-failed-recipients'], -1, PREG_SPLIT_NO_EMPTY);
+        }
+
+        // Message-ID of the returned email (attached as message/rfc822 or
+        // text/rfc822-headers), then any Message-ID in the notice, e.g. if
+        // the returned email is quoted as text
+        $mids = array();
+        if (is_array($this->struct->parts ?? null)
+                && ($headers = $this->getOriginalMessageHeaders())
+                && is_string($headers['message-id'] ?? null))
+            $mids[] = trim($headers['message-id'], " \t<>");
+        if (preg_match_all('/<([^<>\s@]+@[^<>\s]+)>/', (string) $this->mime_message, $matches))
+            $mids = array_merge($mids, array_slice($matches[1], 0, 200));
+
+        return array(
+            'action' => $action,
+            'recipients' => array_values(array_unique($recipients[$action])),
+            'mids' => array_values(array_unique(array_filter($mids))),
+        );
+    }
+
+    /**
+     * Raw content of the message/delivery-status part. getPart() does not
+     * find it: Mail_mimeDecode parses the part like an email (first block
+     * as headers), so it has sub-parts.
+     */
+    private function getDeliveryStatusReport($struct) {
+        foreach ((is_object($struct) && is_array($struct->parts ?? null))
+                ? $struct->parts : array() as $part) {
+            $ctype = strtolower(($part->ctype_primary ?? '').'/'
+                .($part->ctype_secondary ?? ''));
+            if ($ctype === 'message/delivery-status')
+                return (string) ($part->body ?? '');
+            // Do not search the returned email
+            if ($ctype !== 'message/rfc822'
+                    && ($report = $this->getDeliveryStatusReport($part)))
+                return $report;
+        }
+        return '';
+    }
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+
     function getBody(){
         global $cfg;
 
@@ -862,6 +956,11 @@ class EmailDataParser {
 
         if (!($data = $parser->getHeaderInfo()))
             return false;
+
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+        // Evaluated by TicketApiController::processEmail()
+        $data['bounce-info'] = $parser->getBounceInfo();
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
 
         if ($parser->isBounceNotice()) {
             // Fetch the original References and assign to 'references'

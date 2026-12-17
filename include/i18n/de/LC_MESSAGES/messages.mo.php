@@ -4585,6 +4585,10 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'The plugin "%1$s" is installed more than once: %2$s.' => 'Das Plugin "%1$s" ist mehrfach installiert: %2$s.',
   'Please remove the surplus file from %1$s - usually the one without instances, because deleting an entry also deletes its instances including their configuration. Then delete the entry marked "%2$s" under %3$s.' => 'Bitte die überzählige Datei aus %1$s entfernen - in der Regel die ohne Instanzen, denn beim Löschen eines Eintrags gehen seine Instanzen samt Konfiguration verloren. Danach unter %3$s den Eintrag mit dem Vermerk "%2$s" löschen.',
 // PlusAnpassung Ende: stop on duplicate plugins before loading them
+// Anpassung Anfang: Unzustellbarkeitsmeldungen (Bounces) am Ticket
+  'Email undeliverable' => 'E-Mail unzustellbar',
+  'Email delivery delayed' => 'E-Mail-Zustellung verzögert',
+// Anpassung Ende: Unzustellbarkeitsmeldungen (Bounces) am Ticket
 
   0 => 
   array (
