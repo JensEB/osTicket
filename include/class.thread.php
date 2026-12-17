@@ -167,6 +167,66 @@ implements Searchable {
                     'thread_id'   => $this->getId()));
     }
 
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+    /**
+     * Role of the sender of an incoming email, taken from the signed
+     * Message-ID of the email of this help desk it answers. The sender
+     * address alone can be forged and may belong to an agent and a user at
+     * once; the Message-ID tells to whom the email answered was sent.
+     *
+     * Returns array with
+     *  'verified-staffId' - agent id, if the email answered was sent to the
+     *      agent with the sender address (e.g. an alert) and the agent is
+     *      active and has access. Otherwise 0.
+     *  'mid-userClass', 'mid-userId' - ticket owner (U) or collaborator (C)
+     *      the email answered was sent to, if still one of the ticket.
+     *      An email to several recipients (M, e.g. a response: owner in To,
+     *      collaborators in Cc) counts as sent to the owner. A user of
+     *      other class (?, e.g. a response sent to each recipient on its
+     *      own) counts, if owner or collaborator. Otherwise null / 0.
+     */
+    static function getEmailRoleInfo($thread, $mid_info, $email) {
+        $info = array('verified-staffId' => 0, 'mid-userClass' => null,
+            'mid-userId' => 0);
+        $class = $mid_info['userClass'] ?? null;
+        $uid = (int) ($mid_info['uid'] ?? 0);
+        if (!$thread || !$email || !($object = $thread->getObject()))
+            return $info;
+
+        if ($class === 'M') {
+            if ($object instanceof Ticket && $object->getUserId()) {
+                $info['mid-userClass'] = 'U';
+                $info['mid-userId'] = (int) $object->getUserId();
+            }
+        }
+        elseif (!$uid) {
+            // recipient unknown
+        }
+        elseif ($class === 'S') {
+            if (($staffId = Staff::getIdByEmail($email))
+                && (int) $staffId === $uid
+                && ($staff = Staff::lookup($staffId))
+                && $staff->isActive()
+                && ($object instanceof Ticket || $object instanceof Task)
+                && $object->checkStaffPerm($staff))
+                $info['verified-staffId'] = $uid;
+        }
+        elseif ($object instanceof Ticket
+            && in_array($class, array('U', 'C', '?'), true)
+        ) {
+            if ($class !== 'C' && $uid === (int) $object->getUserId())
+                $info['mid-userClass'] = 'U';
+            elseif ($class !== 'U' && Collaborator::lookup(array(
+                    'user_id' => $uid, 'thread_id' => $thread->getId())))
+                $info['mid-userClass'] = 'C';
+            if ($info['mid-userClass'])
+                $info['mid-userId'] = $uid;
+        }
+
+        return $info;
+    }
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+
     /** Resolve a signed email reply against the sender's current access. */
     static function getEmailSender($thread, $email) {
         if (!$thread || !$email || !($object = $thread->getObject()))
@@ -488,7 +548,15 @@ implements Searchable {
             return false;
         }
         elseif ($object instanceof Ticket && (
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+/*
                !($mailinfo['staffId'] ?? null)
+*/
+               // An agent who is also ticket owner or collaborator writes
+               // as agent when answering an email sent to him as agent
+               !($mailinfo['staffId'] ?? null)
+            && !($mailinfo['verified-staffId'] ?? null)
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
             && $object->isClosed()
             && !$object->isReopenable()
         )) {
@@ -530,15 +598,66 @@ implements Searchable {
 
 // Anpassung Anfang: Staff email reply is a response
           // detect, correct sender type
+          // 1.18.5p3: an address may belong to an agent and a user at once.
+          // The email answered decides (signed Message-ID, see
+          // Thread::getEmailRoleInfo()), not the address alone:
+          // agent answering an email sent to this very agent?
+          $verifiedStaffId = (int) ($mailinfo['verified-staffId'] ?? 0);
+          if ($verifiedStaffId && $verifiedStaffId === (int) $staffSenderId) {
+              $mailinfo['staffId'] = $verifiedStaffId;
+              $mailinfo['userClass'] = 'S';
+              $mailinfo['userId'] = 0;
+          }
           // ticket owner?
-          if ($object instanceof Ticket && strcasecmp($mailinfo['email'], $object->getEmail()) == 0 ) {
+          elseif ($object instanceof Ticket && strcasecmp($mailinfo['email'], $object->getEmail()) == 0 ) {
               $mailinfo['userClass'] = 'U';
               $mailinfo['userId'] = $object->getUserId();
           }
-          // responding agent?
-          // 1.18.5: nur hochstufen, wenn der Agent aktiv ist und Zugriff auf das
-          // Ticket/den Task hat (wie Thread::getEmailSender()). Sonst bleibt die
-          // upstream-Zuordnung bestehen (z. B. Collaborator).
+          // agent without a role as user of this ticket answering an email
+          // sent to the ticket owner or a collaborator (forged sender or
+          // agent replying to all): message of this user, marked with the
+          // real sender. Not if the ticket would refuse a message of the
+          // user (closed, not reopenable) - then a note as before.
+          elseif ($object instanceof Ticket
+                 && ($mailinfo['userClass'] ?? null) === 'S'
+                 && in_array($mailinfo['mid-userClass'] ?? null, array('U', 'C'), true)
+                 && ($midUser = User::lookup((int) $mailinfo['mid-userId']))
+                 && !($object->isClosed() && !$object->isReopenable())
+          ) {
+              $mailinfo['userClass'] = $mailinfo['mid-userClass'];
+              $mailinfo['userId'] = $midUser->getId();
+              $mailinfo['staffId'] = 0;
+              $vars['poster'] = (string) $midUser->getName();
+              // Escaped also for text: TextThreadEntryBody::getClean()
+              // balances HTML first and would take <address> as a tag. In
+              // HTML the sanitizer drops even &lt;address&gt; - a mailto
+              // link stays. prepend() adds the blank line.
+              if ($body instanceof HtmlThreadEntryBody)
+                  $header = sprintf(
+                      Format::htmlchars(_S('Received From: %1$s <%2$s>')),
+                      Format::htmlchars($mailinfo['name']),
+                      sprintf('<a href="mailto:%1$s">%1$s</a>',
+                          Format::htmlchars($mailinfo['email'])));
+              else
+                  $header = Format::htmlchars(sprintf(
+                      _S('Received From: %1$s <%2$s>'),
+                      $mailinfo['name'], $mailinfo['email']));
+              if ($body instanceof ThreadEntryBody)
+                  $body->prepend($header);
+          }
+          // agent, sender type not determined by the mail parsing system:
+          // note (see below, a response only to an email sent to him)
+          elseif (empty($mailinfo['userClass'])
+                 && $staffSenderId
+                 && ($senderStaff = Staff::lookup($staffSenderId))
+                 && $senderStaff->isActive()
+                 && ($object instanceof Ticket || $object instanceof Task)
+                 && $object->checkStaffPerm($senderStaff)
+          ) {
+              $mailinfo['staffId'] = $staffSenderId;
+              $mailinfo['userClass'] = 'S';
+          }
+          /* 1.18.5p2: responding agent - also an agent who is collaborator
           elseif($staffSenderId
                  && ($senderStaff = Staff::lookup($staffSenderId))
                  && $senderStaff->isActive()
@@ -548,7 +667,9 @@ implements Searchable {
               $mailinfo['staffId'] = $staffSenderId;
               $mailinfo['userClass'] = 'S';
           }
-          // collaborator?
+          */
+          // collaborator: as determined by Thread::getEmailSender()
+          // (collaborator before agent)
 // Anpassung Ende: Staff email reply is a response
           if (!$staffSenderId) {
             $senderId = UserEmailModel::getIdByEmail($mailinfo['email']);
@@ -586,11 +707,17 @@ implements Searchable {
             if ($vars['staffId'])
                 $vars['poster'] = Staff::lookup($mailinfo['staffId']);
 // Anpassung Anfang: Staff email reply is a response
+            // 1.18.5p3: only if the email answers an email of this help desk
+            // that was sent to this very agent (signed Message-ID) - the
+            // sender address alone can be forged, and a response is sent to
+            // the user (see Thread::getVerifiedStaffId()). Otherwise note.
             if($vars['poster']
                && $object instanceof Ticket
                && $GLOBALS['cfg']->config['agent_email_type']->ht['value'] == 'R'
                && ($role = $object->getRole($vars['poster']))
                && $role->hasPerm(Ticket::PERM_REPLY)
+               && $vars['staffId']
+               && (int) ($mailinfo['verified-staffId'] ?? 0) === (int) $vars['staffId']
             ) {
                 $vars['thread-type'] = 'R';
             }
@@ -751,6 +878,11 @@ implements Searchable {
      * tickets created without an initial message.
      */
     static function lookupByEmailHeaders(&$mailinfo) {
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+        // Set only below, never taken from the request
+        $mailinfo = array_merge($mailinfo,
+            self::getEmailRoleInfo(null, null, null));
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
         $possibles = array();
         foreach (array('mid', 'in-reply-to', 'references') as $header) {
             $matches = array();
@@ -795,6 +927,10 @@ implements Searchable {
                 // The marker locates the thread, but its recipient ID is
                 // not proof of who sent this inbound email.
                 $mailinfo = array_merge($mailinfo, $sender);
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+                $mailinfo = array_merge($mailinfo, self::getEmailRoleInfo($t,
+                    $mid_info, $mailinfo['email']));
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
                 // ThreadEntry was positively identified
                 return $t;
             }
@@ -1481,6 +1617,11 @@ implements TemplateVariable {
      *      with the email (if it was rejected for instance).
      */
     static function lookupByEmailHeaders(&$mailinfo, &$seen=false) {
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+        // Set only below, never taken from the request
+        $mailinfo = array_merge($mailinfo,
+            Thread::getEmailRoleInfo(null, null, null));
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
         // Search for messages using the References header, then the
         // in-reply-to header
         if ($mailinfo['mid'] &&
@@ -1545,6 +1686,10 @@ implements TemplateVariable {
             ) {
                 // The signed recipient is a routing hint, not the author.
                 $mailinfo = array_merge($mailinfo, $sender);
+// Anpassung Anfang: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
+                $mailinfo = array_merge($mailinfo, Thread::getEmailRoleInfo(
+                    $t->getThread(), $mid_info, $mailinfo['email']));
+// Anpassung Ende: Agenten-Antwort per Mail nur auf eine Mail an diesen Agenten
 
                 // ThreadEntry was positively identified
                 return $t;
