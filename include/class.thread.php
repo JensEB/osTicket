@@ -276,6 +276,14 @@ implements Searchable {
             return null;
 
         $c->active = true;
+// Anpassung Anfang: vom Collaborator per CC Hinzugefügte inaktiv
+        // Honour "isactive" of the caller: Ticket::postMessage() adds the
+        // CC/To recipients of an email not sent by the ticket owner as
+        // inactive (requires staff approval). Collaborator::add() ignores
+        // it; the caller stores $c->active (Collaborator::setCc()).
+        if (isset($vars['isactive']) && !$vars['isactive'])
+            $c->active = false;
+// Anpassung Ende: vom Collaborator per CC Hinzugefügte inaktiv
         // Disable Agent Collabs (if configured) for User created tickets
         if (!$thisstaff && $this->object_type === 'T'
                 && $cfg->disableAgentCollaborators()
