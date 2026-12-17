@@ -333,12 +333,28 @@ class PipeApiController extends TicketApiController {
         } catch (TicketDenied $ex) {
             // Already logged - tell the MTA "permission denied"
             return $pipe->response(403, $ex->getMessage());
+// Anpassung Anfang: Pipe - Fehler beim Lesen/Anlegen ohne Fatal Error
+        } catch (TicketApiError $ex) {
+            // Ticket could not be created (e.g. no usable sender) - already
+            // logged by ApiController::onError(). Exit with the code mapped
+            // in response(), e.g. 500 -> 75 (MTA retries later).
+            return $pipe->response($ex->getCode() ?: 500, $ex->getMessage());
+        } catch (EmailParseError $ex) {
+            // Email could not be read - already logged as API error (400)
+            return $pipe->response(400, $ex->getMessage());
+// Anpassung Ende: Pipe - Fehler beim Lesen/Anlegen ohne Fatal Error
         }
         if ($ticket)
            return $pipe->response(201,
                    is_object($ticket) ? $ticket->getNumber() : $ticket);
 
-        return $pipe->exerr(416, __('Request failed - retry again!'));
+// Anpassung Anfang: Pipe - Fehler beim Lesen/Anlegen ohne Fatal Error
+        // exerr() throws TicketApiError for CLI - log only, then exit
+        //return $pipe->exerr(416, __('Request failed - retry again!'));
+        $error = __('Request failed - retry again!');
+        $pipe->onError(416, $error, null, true);
+        return $pipe->response(416, $error);
+// Anpassung Ende: Pipe - Fehler beim Lesen/Anlegen ohne Fatal Error
     }
 
     static function local() {
