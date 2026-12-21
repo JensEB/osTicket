@@ -54,7 +54,16 @@ class FileManager extends Module {
 
     function run($args, $options) {
         Bootstrap::connect();
+// Anpassung Anfang: file CLI - set global $ost (system log for storage errors)
+/*
         osTicket::start();
+*/
+        // Without the global $ost, errors of the storage backends (e.g. a
+        // missing attachment file during migrate) are not written to the
+        // system log.
+        global $ost;
+        $ost = osTicket::start();
+// Anpassung Ende: file CLI - set global $ost (system log for storage errors)
 
         switch ($args['action']) {
         case 'backends':
