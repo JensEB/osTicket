@@ -41,6 +41,11 @@ class CliExporter extends Module {
 
         Bootstrap::connect();
 
+// Anpassung Anfang: CLI modules - set global $ost and $cfg
+        // Like the other CLI modules: the system log and plugins use the
+        // globals $ost and $cfg.
+        global $ost, $cfg;
+// Anpassung Ende: CLI modules - set global $ost and $cfg
         if (!($ost=osTicket::start()) || !($cfg = $ost->getConfig()))
             $this->fail('Unable to load config info!');
 
