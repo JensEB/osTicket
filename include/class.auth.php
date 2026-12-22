@@ -634,6 +634,17 @@ abstract class StaffAuthenticationBackend  extends AuthenticationBackend {
         if (!$bk || !($staff instanceof Staff))
             return false;
 
+// Anpassung Anfang: inaktive Agenten nicht anmelden
+        // Bisher verwarf erst getUser() den inaktiven Agenten. SSO-Backends
+        // (passthru, OAuth2, SAML2) lieferten ihn bei jedem Aufruf der
+        // Anmeldeseite erneut: Schleife login.php -> index.php, bei jedem
+        // Durchgang Signal person.login (Audit), 2FA-Code per Mail,
+        // Session-Rotation. Wie bei Kunden (UserAuthenticationBackend::login)
+        // als AccessDenied, damit die Anmeldeseite einen Grund nennt.
+        if (!$staff->isActive())
+            throw new AccessDenied(__('Account is administratively locked'));
+// Anpassung Ende: inaktive Agenten nicht anmelden
+
         // Ensure staff is allowed for realz to be authenticated via the backend.
         if (!static::isBackendAllowed($staff, $bk)
             || !($authkey=$bk->getAuthKey($staff)))
