@@ -3778,7 +3778,7 @@ verwendet werden, um Sequenzen für unterschiedliche Zwecke zu erzeugen.',
   'Select Type' => 'Typ auswählen',
   'Changing Oauth2 provider will overwrite existing credentials' => 'Beim Wechseln des oAuth2-Anbieters werden vorhandene Anmeldeinformationen überschrieben',
   'Any changes will require re-authorization' => 'Jede Änderung erfordert eine erneute Autorisierung',
-  'OAuth2 Authorization' => 'OAuth2 Autorisation',
+  'OAuth2 Authorization' => 'OAuth2-Autorisierung',
   'OAuth2 Instance is Disabled' => 'OAuth2 Instanz ist Deaktiviert',
   'Instance description and notes' => 'Beschreibung und Notizen der Instanz',
   'Expired Access Token gets auto-refreshed on use' => 'Abgelaufene Zugriffstoken werden bei Verwendung automatisch aktualisiert',
@@ -4595,6 +4595,9 @@ Thank you for choosing osTicket!' => 'Herzlichen Glückwunsch! Die osTicket-Grun
   'Attachment index could not be updated' => 'Index der Anhänge konnte nicht geändert werden',
   'The unique key file_object (file_id, object_id) of the table %1$s could not be changed to a plain index (%2$s). Please run in the database: %3$s - and then set the config key %4$s to 1.' => 'Der eindeutige Schlüssel file_object (file_id, object_id) der Tabelle %1$s konnte nicht in einen normalen Index geändert werden (%2$s). Bitte in der Datenbank ausführen: %3$s - und danach den Konfigurationsschlüssel %4$s auf 1 setzen.',
 // Anpassung Ende: unique key file_object (file_id, object_id) ignores the type
+// Anpassung Anfang: OAuth2-Autorisierung beim E-Mail-Konto (vorbelegte Notiz)
+  'OAuth2 Authorization for %s' => 'OAuth2-Autorisierung für %s',
+// Anpassung Ende: OAuth2-Autorisierung beim E-Mail-Konto (vorbelegte Notiz)
 
   0 => 
   array (
