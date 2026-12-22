@@ -47,7 +47,18 @@ $extras = new ArrayObject();
 
   <h2><?php echo $title; ?>
       <?php if (isset($staff->staff_id)) { ?><small>
+<?php
+// Anpassung Anfang: Agentenname in der Überschrift escapen
+// Das Formular entfernt HTML aus den Namen (Format::striptags), andere Wege
+// (manage.php agent, Import, Datenbank) nicht.
+/*
       — <?php echo $staff->getName(); ?></small>
+*/
+?>
+      — <?php echo Format::htmlchars((string) $staff->getName()); ?></small>
+<?php
+// Anpassung Ende: Agentenname in der Überschrift escapen
+?>
       <?php } ?>
 </h2>
 
