@@ -297,6 +297,14 @@ class StaffSession extends Staff {
 
     static function lookup($var) {
         global $cfg;
+// Anpassung Anfang: Agenten-Anmeldung - nie über die ID
+        // Anmeldung nur über Benutzername oder E-Mail, nie über die ID:
+        // Numerische Benutzernamen kann osTicket nicht speichern, eine Zahl
+        // träfe die staff_id und damit einen anderen Agenten (lokal, LDAP,
+        // Passthru, OAuth2). Auch Ints ablehnen (Attribute aus JSON).
+        if (!is_array($var) && is_numeric($var))
+            return null;
+// Anpassung Ende: Agenten-Anmeldung - nie über die ID
         if (($staff = parent::lookup($var))) {
             $staff->class = 'staff';
             $staff->session = new UserSession($staff->getId(), 'staff');
