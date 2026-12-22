@@ -841,7 +841,16 @@ abstract class UserAuthenticationBackend  extends AuthenticationBackend {
         $policies = PasswordPolicy::allActivePolicies();
         if ($cfg && ($policy = $cfg->getClientPasswordPolicy())) {
             foreach ($policies as $P)
+// Anpassung Anfang: Passwortrichtlinie für Kunden - Vergleich mit getBkId() wie bei Agenten
+                // Die Einstellung speichert getBkId() (settings-users.inc.php,
+                // Upgrader c37e1656). getId() ist bei Plugin-Richtlinien ohne
+                // Instanz ('ppp' statt 'ppp.p4i8'): Eine gewählte
+                // Plugin-Richtlinie griff nie allein, es galten alle aktiven.
+                /*
                 if ($policy == $P->getId())
+                */
+                if ($policy == $P->getBkId())
+// Anpassung Ende: Passwortrichtlinie für Kunden - Vergleich mit getBkId() wie bei Agenten
                     return array($P);
         }
 
