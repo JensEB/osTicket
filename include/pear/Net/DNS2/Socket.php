@@ -129,7 +129,12 @@ class Net_DNS2_Socket
         //
         // bind to a local IP/port if it's set
         //
+// Anpassung Anfang: PHP 8.1 - local_host ohne bindAddress() ist null (Deprecated bei strlen)
+/*
         if (strlen($this->local_host) > 0) {
+*/
+        if (strlen((string) $this->local_host) > 0) {
+// Anpassung Ende: PHP 8.1 - local_host ohne bindAddress() ist null (Deprecated bei strlen)
 
             $opts['socket']['bindto'] = $this->local_host;
             if ($this->local_port > 0) {

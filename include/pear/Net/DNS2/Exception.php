@@ -55,7 +55,15 @@ class Net_DNS2_Exception extends Exception
         //
         // call the parent constructor
         //
+// Anpassung Anfang: PHP 8.1 - Meldung null bei leerer UDP-Antwort (Deprecated bei Exception::__construct)
+        // Net_DNS2::generateError() übergibt $socket->last_error. Bei UDP setzt
+        // Socket::read() ihn nicht, wenn fread() nichts liefert (z. B. DNS-Server
+        // weist ab): dann kommt null an.
+/*
         parent::__construct($message, $code, $previous);
+*/
+        parent::__construct((string) $message, (int) $code, $previous);
+// Anpassung Ende: PHP 8.1 - Meldung null bei leerer UDP-Antwort (Deprecated bei Exception::__construct)
     }
 
     /**
