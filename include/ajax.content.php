@@ -31,7 +31,12 @@ class ContentAjaxAPI extends AjaxController {
                     style="width:500px;">&nbsp;<strong>%s</strong><br><p
                     style="white-space:pre-line;">%s</p>
                     <hr><strong>%s:</strong> <em>%s</em> <strong>%s:</strong> <em>%s</em></div>',
+// Anpassung Anfang: Systemprotokoll - Titel escapen
+/*
                     $log->getTitle(),
+*/
+                    Format::htmlchars($log->getTitle()),
+// Anpassung Ende: Systemprotokoll - Titel escapen
                     Format::display(str_replace(',',', ',Format::htmlchars($log->getText()))),
                     __('Log Date'),
                     Format::daydatetime($log->getCreateDate()),
