@@ -220,6 +220,13 @@ class AttachmentFile extends VerySimpleModel
                 && $this->getSize() <= $maxSourceBytes) {
             $data = '';
             $backend = $this->open();
+// Anpassung Anfang: Vorschaubild - fehlende oder nicht lesbare Datei als 404 wie sendData()
+            // Bisher landete die IOException des Backends im catch (Exception)
+            // von file.php: Eintrag "File download error" samt Admin-Mail und
+            // Antwort 500, bei jeder Seite mit diesem Vorschaubild. Der normale
+            // Download (sendData()) antwortet in diesem Fall mit 404; die
+            // Speicher-Plugins (storage-fs, storage-s3) protokollieren selbst.
+/*
             while (($chunk = $backend->read(131072)) !== false && $chunk !== '') {
                 if (strlen($data) + strlen($chunk) > $maxSourceBytes) {
                     $data = null;
@@ -227,6 +234,20 @@ class AttachmentFile extends VerySimpleModel
                 }
                 $data .= $chunk;
             }
+*/
+            try {
+                while (($chunk = $backend->read(131072)) !== false && $chunk !== '') {
+                    if (strlen($data) + strlen($chunk) > $maxSourceBytes) {
+                        $data = null;
+                        break;
+                    }
+                    $data .= $chunk;
+                }
+            }
+            catch (IOException $ex) {
+                Http::response(404, 'File not found');
+            }
+// Anpassung Ende: Vorschaubild - fehlende oder nicht lesbare Datei als 404 wie sendData()
             $size = $data !== null ? @getimagesizefromstring($data) : false;
             // GD expands compressed images into full bitmaps. Bound both the
             // source and output before allocating either bitmap.
