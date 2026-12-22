@@ -297,6 +297,15 @@ namespace osTicket\Session {
 
         #[\ReturnTypeWillChange]
         public function updateTimestamp($id, $data) {
+// Anpassung Anfang: Session - letzte Änderungen auch bei unveränderten Daten speichern
+            // Mit session.lazy_write (PHP-Standard) ruft PHP bei unveränderten
+            // Sitzungsdaten nur updateTimestamp() statt write() auf. Der
+            // Hook 'close' (Signal session.close) lief dann nie: Meldungen
+            // über Messages::success() u. ä. vor einer Weiterleitung gingen
+            // verloren (z. B. „Instanz erfolgreich aktualisiert“).
+            if ($this->onEvent('close'))
+                return $this->update($id, session_encode());
+// Anpassung Ende: Session - letzte Änderungen auch bei unveränderten Daten speichern
             return true;
         }
 

@@ -839,9 +839,23 @@ class Plugin extends VerySimpleModel {
             if (($i=PluginInstance::create($info)) && $i->save()) {
                 // clear temp config
                 $this->config = null;
+// Anpassung Anfang: Instanz hinzufügen - geprüftes Formular weiterverwenden, bei Fehler keine Instanz
+                /*
                 // update newly created instance...
                 $i->update($vars, $errors);
                 return $i;
+                */
+                // Bisher baute update() ein zweites Formular: Die Felder
+                // bekommen neue IDs (FormField::_uid()), die Häkchen aus
+                // _field-checkboxes[] passten nicht mehr und wurden als
+                // "aus" gespeichert. Fehler aus pre_save() (z. B.
+                // Mindestlänge >= Maximallänge) ließen eine Instanz ohne
+                // Einstellungen zurück.
+                $i->getConfig()->form = $form;
+                if ($i->update($vars, $errors))
+                    return $i;
+                $i->delete();
+// Anpassung Ende: Instanz hinzufügen - geprüftes Formular weiterverwenden, bei Fehler keine Instanz
             }
         }
         return false;

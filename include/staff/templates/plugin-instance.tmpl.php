@@ -1,7 +1,17 @@
 <?php
 $info = ($instance ?? null) ? $instance->getInfo() : $plugin->getNewInstanceDefaults($_GET);
 $info = Format::htmlchars(($errors && $_POST) ? array_merge($info, $_POST) : $info, true);
+// Anpassung Anfang: Instanz hinzufügen - nach Fehler das geprüfte Formular anzeigen
+/*
 $form = ($instance ?? null) ? $instance->getForm() : $plugin->getConfigForm($info);
+*/
+// Nach einem fehlgeschlagenen Hinzufügen enthält das zwischengespeicherte
+// Formular aus Plugin::addInstance() Eingaben und Feldfehler. Ein neu
+// gebautes Formular hätte neue Feld-IDs: Feldfehler und Häkchen gingen
+// verloren.
+$form = ($instance ?? null) ? $instance->getForm()
+    : (($errors && $_POST) ? $plugin->getConfigForm() : $plugin->getConfigForm($info));
+// Anpassung Ende: Instanz hinzufügen - nach Fehler das geprüfte Formular anzeigen
 ?>
 <ul class="clean tabs" id="instance-tabs"> <li class="<?php
     if (!($instance ?? null)) echo 'active '; ?> "><a href="#instance">
