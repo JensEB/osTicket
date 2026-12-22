@@ -583,6 +583,11 @@ class Plugin extends VerySimpleModel {
     var $info;
     var $form;
     var $defunct;
+// Anpassung Anfang: Pluginnamen übersetzen - Domäne und i18n-Pfad des Plugins
+    // Übersetzer für __() (siehe dort). Deklariert, damit der Wert nicht über
+    // VerySimpleModel::__set() als Datenbankfeld vorgemerkt wird.
+    var $translation;
+// Anpassung Ende: Pluginnamen übersetzen - Domäne und i18n-Pfad des Plugins
 
     /**
      * init
@@ -948,6 +953,16 @@ class Plugin extends VerySimpleModel {
      */
     function __($msgid) {
         if (!isset($this->translation)) {
+// Anpassung Anfang: Pluginnamen übersetzen - Domäne und i18n-Pfad des Plugins
+            // Bisher: \w+ schnitt den Namen am Bindestrich ab ("auth" statt
+            // "auth-ldap", "storage" statt "storage-fs"), und translate() ohne
+            // Pfad suchte im i18n-Ordner des Cores statt im Plugin. Die
+            // Pluginnamen in der Plugin-Liste blieben bei allen Plugins
+            // englisch. Jetzt: i18n-Ordner des Plugins (auch im Phar); Domäne
+            // ist der Name aus dem Installationspfad, wenn es dafür eine
+            // Sprachdatei gibt, sonst die einzige Domäne im Ordner (z. B.
+            // auth-2fa: "2fa-auth", time_recording: "TimeRecording").
+            /*
             // Detect the domain from the plugin install-path
             $groups = array();
             preg_match('`plugins/(\w+)(?:.phar)?`', $this->getInstallPath(), $groups);
@@ -957,7 +972,36 @@ class Plugin extends VerySimpleModel {
                 return $msgid;
 
             $this->translation = self::translate($domain);
+            */
+            $this->translation = false;
+            $groups = array();
+            if (preg_match('`plugins/([\w.-]+?)(?:\.phar)?$`', (string) $this->getInstallPath(), $groups)) {
+                $path = INCLUDE_DIR . $this->getInstallPath();
+                if ($this->isPhar())
+                    $path = 'phar://' . $path;
+                $path .= '/i18n';
+                $domains = array();
+                foreach (@scandir($path) ?: array() as $lang) {
+                    if ($lang[0] == '.')
+                        continue;
+                    foreach (@scandir("$path/$lang/LC_MESSAGES") ?: array() as $f)
+                        if (preg_match('/^(.+)\.mo\.php$/', $f, $m))
+                            $domains[$m[1]] = true;
+                }
+                if (isset($domains[$groups[1]]))
+                    $domain = $groups[1];
+                elseif (count($domains) == 1)
+                    $domain = key($domains);
+                else
+                    $domain = null;
+                if ($domain)
+                    $this->translation = self::translate($domain,
+                        array('path' => $path));
+            }
         }
+        if (!$this->translation)
+            return $msgid;
+// Anpassung Ende: Pluginnamen übersetzen - Domäne und i18n-Pfad des Plugins
         list($__, $_N) = $this->translation;
         return $__($msgid);
     }
