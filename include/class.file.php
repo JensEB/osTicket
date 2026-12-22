@@ -140,9 +140,34 @@ class AttachmentFile extends VerySimpleModel
             $bk->passthru();
         }
         catch (IOException $ex) {
+// Anpassung Anfang: Download - Kopfzeilen der Datei nicht mit der 404 senden
+            // download() und display() setzen Content-Disposition, Typ, Länge
+            // und Cache-Kopfzeilen, bevor feststeht, ob die Datei lesbar ist.
+            // Die 404 ging bisher mit "Content-Disposition: attachment;
+            // filename=<Anhang>" hinaus: Der Browser speicherte den Text
+            // "File not found" unter dem Namen des Anhangs, bei öffentlichen
+            // Dateien zudem zwischengespeichert (ETag, Expires, max-age).
+            // Http::response() setzt Typ und Länge neu.
+            /*
             Http::response(404, 'File not found');
+            */
+            static::sendNotFound();
+// Anpassung Ende: Download - Kopfzeilen der Datei nicht mit der 404 senden
         }
     }
+
+// Anpassung Anfang: Download - Kopfzeilen der Datei nicht mit der 404 senden
+    // 404 ohne die schon gesetzten Kopfzeilen der Datei (siehe sendData())
+    static function sendNotFound() {
+        if (!headers_sent()) {
+            foreach (array('Content-Disposition', 'Content-Transfer-Encoding',
+                    'ETag', 'Last-Modified', 'Expires', 'Pragma') as $h)
+                header_remove($h);
+            header('Cache-Control: no-store');
+        }
+        Http::response(404, 'File not found');
+    }
+// Anpassung Ende: Download - Kopfzeilen der Datei nicht mit der 404 senden
 
     function getData() {
         # XXX: This is horrible, and is subject to php's memory
@@ -245,7 +270,13 @@ class AttachmentFile extends VerySimpleModel
                 }
             }
             catch (IOException $ex) {
+// Anpassung Anfang: Download - Kopfzeilen der Datei nicht mit der 404 senden
+                // ohne die Cache-Kopfzeilen von makeCacheable() (siehe sendNotFound())
+                /*
                 Http::response(404, 'File not found');
+                */
+                static::sendNotFound();
+// Anpassung Ende: Download - Kopfzeilen der Datei nicht mit der 404 senden
             }
 // Anpassung Ende: Vorschaubild - fehlende oder nicht lesbare Datei als 404 wie sendData()
             $size = $data !== null ? @getimagesizefromstring($data) : false;
