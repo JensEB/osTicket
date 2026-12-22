@@ -30,8 +30,18 @@ foreach ($ost->plugins->allInfos() as $info) {
             } ?>
             </td>
         <td>
+<?php
+// Anpassung Anfang: Pluginnamen übersetzen - Name und Beschreibung aus der Sprachdatei des Plugins
+/*
         <div><strong><?php echo $info['name']; ?></strong><br/>
         <div><?php echo $info['description']; ?></div>
+*/
+?>
+        <div><strong><?php echo Plugin::translateForPath($info['install_path'], $info['name']); ?></strong><br/>
+        <div><?php echo Plugin::translateForPath($info['install_path'], $info['description']); ?></div>
+<?php
+// Anpassung Ende: Pluginnamen übersetzen - Name und Beschreibung aus der Sprachdatei des Plugins
+?>
         <div class="faded"><em><?php echo __('Version'); ?>: <?php echo $info['version']; ?></em></div>
         <?php
         if (isset($info['ost_version'])) { ?>
