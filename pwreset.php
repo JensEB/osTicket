@@ -56,6 +56,17 @@ if($_POST) {
             elseif (isset($errors['msg'])) {
                 $banner = $errors['msg'];
             }
+// Anpassung Anfang: Passwort zurücksetzen - Grund der Ablehnung anzeigen
+            // processSignOn() schreibt den Grund in $errors['err'] (z. B.
+            // gesperrtes oder nicht bestätigtes Konto), bisher blieb er
+            // stumm. Den allgemeinen Rückfall "Unknown user" (ungültiger Link
+            // bzw. Benutzer) wie auf der Agentenseite als "Invalid reset
+            // token" anzeigen: Er soll nicht nach fehlendem Konto klingen.
+            elseif (isset($errors['err'])) {
+                $banner = ($errors['err'] === __('Unknown user'))
+                    ? __('Invalid reset token') : $errors['err'];
+            }
+// Anpassung Ende: Passwort zurücksetzen - Grund der Ablehnung anzeigen
             break;
     }
 }
