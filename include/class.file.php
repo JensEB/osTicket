@@ -159,6 +159,8 @@ class AttachmentFile extends VerySimpleModel
         return $data;
     }
 
+// Anpassung Anfang: Anhänge löschen - erst die Datei, dann den Eintrag
+/*
     function delete() {
 
         if (!parent::delete())
@@ -169,6 +171,32 @@ class AttachmentFile extends VerySimpleModel
 
         return true;
     }
+*/
+    function delete() {
+        // Erst die Datei, dann den Eintrag: Scheitert das Löschen der Datei,
+        // bleibt der Eintrag stehen und das nächste Aufräumen versucht es
+        // erneut (sonst bliebe die Datei unbemerkt verwaist im Speicher).
+        try {
+            // Exception, wenn das Backend nicht registriert ist (z. B. Plugin
+            // deaktiviert), IOException, wenn die Datei nicht löschbar ist
+            $bk = $this->open();
+            $deleted = $bk->unlink();
+        }
+        catch (Exception $e) {
+            return false;
+        }
+        // Backend ohne eigenes unlink(): Die Grundklasse gibt immer false
+        // zurück. Wie bisher nur den Eintrag löschen, sonst bliebe er für
+        // immer stehen.
+        if ($deleted === false && (new ReflectionMethod($bk, 'unlink'))
+                ->getDeclaringClass()->getName() === 'FileStorageBackend')
+            $deleted = true;
+        if ($deleted === false)
+            return false;
+
+        return parent::delete();
+    }
+// Anpassung Ende: Anhänge löschen - erst die Datei, dann den Eintrag
 
     function makeCacheable($ttl=86400) {
         Http::cacheable($this->getSignature(true), $this->lastModified(), $ttl);
@@ -875,10 +903,18 @@ class AttachmentFile extends VerySimpleModel
                 'created__lt' => SqlFunction::NOW()->minus(SqlInterval::DAY(1)),
             ));
 
+// Anpassung Anfang: Anhänge löschen - eine nicht löschbare Datei hält das Aufräumen nicht an
+/*
         foreach ($files as $f) {
             if (!$f->delete())
                 break;
         }
+*/
+        // delete() fängt die Fehler der Backends selbst ab und gibt false
+        // zurück. Die übrigen verwaisten Dateien werden trotzdem gelöscht.
+        foreach ($files as $f)
+            $f->delete();
+// Anpassung Ende: Anhänge löschen - eine nicht löschbare Datei hält das Aufräumen nicht an
 
         return true;
     }
@@ -1249,6 +1285,8 @@ class OneSixAttachments extends FileStorageBackend {
         throw new IOException('This backend does not support new files');
     }
 
+// Anpassung Anfang: Anhänge löschen - Altanhänge (1.6) ohne Dauerfehler
+/*
     function unlink() {
         try {
             $filename = $this->getFilename();
@@ -1260,6 +1298,30 @@ class OneSixAttachments extends FileStorageBackend {
             throw new IOException('Unable to delete legacy attachment');
         return true;
     }
+*/
+    function unlink() {
+        // AttachmentFile::delete() löscht den Eintrag erst nach der Datei.
+        // Außerhalb der Konsole ist die Altdatei nicht erreichbar, bei einem
+        // unzulässigen Pfad gibt es nichts zu löschen: In beiden Fällen wie
+        // bisher nur den Eintrag löschen, sonst bliebe er für immer stehen
+        // (mit einer Admin-Mail bei jedem Aufräumen).
+        if (PHP_SAPI !== 'cli' || isset($_SERVER['REQUEST_METHOD']))
+            return true;
+        try {
+            $filename = $this->getFilename();
+        }
+        catch (IOException $e) {
+            return true;
+        }
+        if (!@unlink($filename)) {
+            // Datei schon weg: Ziel erreicht
+            clearstatcache(true, $filename);
+            if (file_exists($filename) || is_link($filename))
+                throw new IOException('Unable to delete legacy attachment');
+        }
+        return true;
+    }
+// Anpassung Ende: Anhänge löschen - Altanhänge (1.6) ohne Dauerfehler
 }
 FileStorageBackend::register('6', 'OneSixAttachments');
 
