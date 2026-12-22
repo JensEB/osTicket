@@ -84,6 +84,17 @@ if($_POST) {
             elseif (isset($errors['msg'])) {
                 $msg = $errors['msg'];
             }
+// Anpassung Anfang: Passwort zurücksetzen - Grund der Ablehnung anzeigen
+            // processSignOn() schreibt den Grund in $errors['err'] (z. B.
+            // inaktiver Agent, zu viele Fehlversuche), bisher blieb die
+            // Überschrift leer. Der allgemeine Rückfall "Unknown user" (deutsch
+            // "Unbekannter Kunde") passt hier nicht: Er steht für ungültigen
+            // Link bzw. Benutzer und erscheint als "Invalid reset token".
+            elseif (isset($errors['err'])) {
+                $msg = ($errors['err'] === __('Unknown user'))
+                    ? __('Invalid reset token') : $errors['err'];
+            }
+// Anpassung Ende: Passwort zurücksetzen - Grund der Ablehnung anzeigen
             break;
     }
 }
