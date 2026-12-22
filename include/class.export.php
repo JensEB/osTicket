@@ -332,7 +332,12 @@ static function departmentMembers($dept, $agents, $filename='', $how='csv') {
   static function audits($type, ?string $filename, ?string $tableInfo, ?string $object, ?string $how='csv', ?bool $show_viewed=true, ?array $data=array(), ?CsvExporter $exporter=null) {
       if (!$exporter)
           return false;
+// Anpassung Anfang: Audit-Export - Spaltenköpfe übersetzen (wie die Liste des audit-Plugins)
+/*
       $headings = array('Description', 'Timestamp', 'IP');
+*/
+      $headings = array(__('Description'), __('Timestamp'), __('IP Address'));
+// Anpassung Ende: Audit-Export - Spaltenköpfe übersetzen (wie die Liste des audit-Plugins)
       switch ($type) {
           case 'audit':
               $sql = AuditEntry::objects()->filter(array('object_type'=>$data['type']));
